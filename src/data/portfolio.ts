@@ -43,7 +43,7 @@ export const portfolioData = {
   navbar: {
     brandName: "Umesh Temburwar",
     brandRole: "Computer Science Engineer",
-    avatarUrl: "/umesh.jpg",
+    avatarUrl: "/umesh-cutout.png",
     ctaText: "Let's talk",
     ctaLink: "/contact",
     items: [
@@ -73,7 +73,7 @@ export const portfolioData = {
     linkedinUrl: "https://www.linkedin.com/in/umesh-temburwar",
     // Profile photo (Used for BOTH the Hero section and the dynamic NavBar logo)
     // To update your photo and logo, simply replace the file in the public/ folder or change this path.
-    profilePhoto: "/umesh.jpg",
+    profilePhoto: "/umesh-cutout.png",
   },
   about: {
     title: "About Me",

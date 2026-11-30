@@ -521,7 +521,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                     navbar: {
                       brandName: e.target.value,
                       brandRole: formData.navbar?.brandRole ?? formData.hero.role,
-                      avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                      avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                       ctaText: formData.navbar?.ctaText ?? "Let's talk",
                       ctaLink: formData.navbar?.ctaLink ?? "/contact",
                       items: formData.navbar?.items ?? defaultNavItems,
@@ -546,7 +546,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                     navbar: {
                       brandName: formData.navbar?.brandName ?? formData.hero.name,
                       brandRole: e.target.value,
-                      avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                      avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                       ctaText: formData.navbar?.ctaText ?? "Let's talk",
                       ctaLink: formData.navbar?.ctaLink ?? "/contact",
                       items: formData.navbar?.items ?? defaultNavItems,
@@ -564,7 +564,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
               </label>
               <input
                 type="text"
-                value={formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg'}
+                value={formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png'}
                 onChange={(e) =>
                   setFormData({
                     ...formData,
@@ -579,7 +579,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                   })
                 }
                 className="w-full bg-background border border-border text-textMain text-xs font-mono p-2.5 rounded focus:border-primary focus:outline-none"
-                placeholder="/umesh.jpg or image URL"
+                placeholder="/umesh-cutout.png or image URL"
               />
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 <span className="text-[10px] font-mono text-textMuted">Presets:</span>
@@ -634,7 +634,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                       navbar: {
                         brandName: formData.navbar?.brandName ?? formData.hero.name,
                         brandRole: formData.navbar?.brandRole ?? formData.hero.role,
-                        avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                        avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                         ctaText: e.target.value,
                         ctaLink: formData.navbar?.ctaLink ?? "/contact",
                         items: formData.navbar?.items ?? defaultNavItems,
@@ -653,7 +653,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                       navbar: {
                         brandName: formData.navbar?.brandName ?? formData.hero.name,
                         brandRole: formData.navbar?.brandRole ?? formData.hero.role,
-                        avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                        avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                         ctaText: formData.navbar?.ctaText ?? "Let's talk",
                         ctaLink: e.target.value,
                         items: formData.navbar?.items ?? defaultNavItems,
@@ -681,7 +681,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                     navbar: {
                       brandName: formData.navbar?.brandName ?? formData.hero.name,
                       brandRole: formData.navbar?.brandRole ?? formData.hero.role,
-                      avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                      avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                       ctaText: formData.navbar?.ctaText ?? "Let's talk",
                       ctaLink: formData.navbar?.ctaLink ?? "/contact",
                       items: defaultNavItems,
@@ -709,7 +709,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                         navbar: {
                           brandName: formData.navbar?.brandName ?? formData.hero.name,
                           brandRole: formData.navbar?.brandRole ?? formData.hero.role,
-                          avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                          avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                           ctaText: formData.navbar?.ctaText ?? "Let's talk",
                           ctaLink: formData.navbar?.ctaLink ?? "/contact",
                           items: updated,
@@ -730,7 +730,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                         navbar: {
                           brandName: formData.navbar?.brandName ?? formData.hero.name,
                           brandRole: formData.navbar?.brandRole ?? formData.hero.role,
-                          avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                          avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                           ctaText: formData.navbar?.ctaText ?? "Let's talk",
                           ctaLink: formData.navbar?.ctaLink ?? "/contact",
                           items: updated,
@@ -749,7 +749,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                         navbar: {
                           brandName: formData.navbar?.brandName ?? formData.hero.name,
                           brandRole: formData.navbar?.brandRole ?? formData.hero.role,
-                          avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                          avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                           ctaText: formData.navbar?.ctaText ?? "Let's talk",
                           ctaLink: formData.navbar?.ctaLink ?? "/contact",
                           items: updated,
@@ -791,7 +791,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                     navbar: {
                       brandName: formData.navbar?.brandName ?? formData.hero.name,
                       brandRole: formData.navbar?.brandRole ?? formData.hero.role,
-                      avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh.jpg',
+                      avatarUrl: formData.navbar?.avatarUrl ?? formData.hero.profilePhoto ?? '/umesh-cutout.png',
                       ctaText: formData.navbar?.ctaText ?? "Let's talk",
                       ctaLink: formData.navbar?.ctaLink ?? "/contact",
                       items: [...current, { name: newNavLink.name.trim(), href: newNavLink.href.trim() }],
@@ -1026,7 +1026,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authen
                     })
                   }
                   className="flex-1 bg-background border border-border text-textMain text-xs font-mono p-2.5 rounded focus:border-primary focus:outline-none"
-                  placeholder="/umesh.jpg or Supabase image URL"
+                  placeholder="/umesh-cutout.png or Supabase image URL"
                 />
                 <label className="px-3 py-2.5 rounded bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 cursor-pointer flex items-center gap-1.5 text-xs font-mono shrink-0">
                   <Upload size={12} className={isUploadingPhoto ? 'animate-spin' : ''} />

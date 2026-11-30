@@ -185,7 +185,7 @@ const FloatingNavBar = () => {
           >
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-white/20 group-hover:border-orange-500 group-hover:shadow-[0_0_12px_rgba(245,165,36,0.4)] transition-all duration-300 flex items-center justify-center bg-[#111317] shrink-0">
               <img
-                src={portfolioData.navbar?.avatarUrl || portfolioData.hero.profilePhoto || '/umesh-cutout.png'}
+                src={(portfolioData.navbar?.avatarUrl && portfolioData.navbar.avatarUrl !== '/umesh.jpg') ? portfolioData.navbar.avatarUrl : ((portfolioData.hero.profilePhoto && portfolioData.hero.profilePhoto !== '/umesh.jpg') ? portfolioData.hero.profilePhoto : '/umesh-cutout.png')}
                 alt={portfolioData.navbar?.brandName || portfolioData.hero.name || 'Umesh Temburwar'}
                 className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-300"
               />
@@ -525,7 +525,7 @@ const AppContent = () => {
                         >
                           {/* Interactive Colorful Studio Portrait */}
                           <ParticlePortrait
-                            imageSrc={portfolioData.hero.profilePhoto || '/umesh-cutout.png'}
+                            imageSrc={(portfolioData.hero.profilePhoto && portfolioData.hero.profilePhoto !== '/umesh.jpg') ? portfolioData.hero.profilePhoto : '/umesh-cutout.png'}
                             motionEnabled={motionEnabled}
                             className="w-full h-auto"
                           />

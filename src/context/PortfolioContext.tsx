@@ -12,16 +12,29 @@ export type PortfolioDataType = typeof defaultPortfolioData;
 function mergePortfolio(cloud: Partial<PortfolioDataType> | null | undefined): PortfolioDataType {
   if (!cloud) return defaultPortfolioData;
 
+  const mergedHero = {
+    ...defaultPortfolioData.hero,
+    ...cloud.hero,
+    idCard: { ...defaultPortfolioData.hero.idCard, ...cloud.hero?.idCard },
+  };
+  if (mergedHero.profilePhoto === '/umesh.jpg') {
+    mergedHero.profilePhoto = '/umesh-cutout.png';
+  }
+
+  const mergedNavbar = {
+    ...defaultPortfolioData.navbar,
+    ...cloud.navbar,
+  };
+  if (mergedNavbar.avatarUrl === '/umesh.jpg') {
+    mergedNavbar.avatarUrl = '/umesh-cutout.png';
+  }
+
   return {
     ...defaultPortfolioData,
     ...cloud,
     header: { ...defaultPortfolioData.header, ...cloud.header },
-    navbar: { ...defaultPortfolioData.navbar, ...cloud.navbar },
-    hero: {
-      ...defaultPortfolioData.hero,
-      ...cloud.hero,
-      idCard: { ...defaultPortfolioData.hero.idCard, ...cloud.hero?.idCard },
-    },
+    navbar: mergedNavbar,
+    hero: mergedHero,
     about: { ...defaultPortfolioData.about, ...cloud.about },
     skills: { ...defaultPortfolioData.skills, ...cloud.skills },
     resume: { ...defaultPortfolioData.resume, ...cloud.resume },

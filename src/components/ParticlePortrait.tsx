@@ -137,7 +137,9 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
   // Load portrait image
   useEffect(() => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (typeof window !== 'undefined' && !imageSrc.startsWith('/') && !imageSrc.startsWith(window.location.origin)) {
+      img.crossOrigin = 'anonymous';
+    }
     img.src = imageSrc;
 
     img.onload = () => {
@@ -375,6 +377,8 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
         <img
           src={imageSrc}
           alt="Umesh Temburwar"
+          fetchPriority="high"
+          decoding="async"
           className="w-full max-w-[500px] h-auto object-contain pointer-events-none drop-shadow-[0_22px_45px_rgba(0,0,0,0.95)] drop-shadow-[0_0_35px_rgba(245,165,36,0.22)] filter contrast-[1.08] brightness-[1.03]"
           style={{
             maskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
