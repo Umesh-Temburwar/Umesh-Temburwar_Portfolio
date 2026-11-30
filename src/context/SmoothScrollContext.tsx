@@ -49,9 +49,9 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
 
     // High performance responsive silky smooth Lenis configuration (zero lag)
     const lenis = new Lenis({
-      lerp: 0.1, // Immediate response: zero delay, instantaneous start, buttery smooth momentum
-      wheelMultiplier: 1.0, // Natural 1:1 distance per mouse notch
-      touchMultiplier: 1.2,
+      lerp: 0.09, // Immediate response: zero delay, instantaneous start, buttery smooth momentum
+      wheelMultiplier: 0.9, // Natural 1:1 distance per mouse notch
+      touchMultiplier: 1.0,
       smoothWheel: true,
       syncTouch: false,
       autoRaf: true, // Native Lenis internal RAF loop for perfect 60-144Hz timing

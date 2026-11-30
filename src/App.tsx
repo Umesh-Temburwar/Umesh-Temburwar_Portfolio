@@ -14,7 +14,6 @@ import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollCon
 import { Reveal } from '@/components/Reveal';
 import { SocialLinks } from '@/components/SocialLinks';
 import { ParticlePortrait } from '@/components/ParticlePortrait';
-import { DotMatrixWave } from '@/components/DotMatrixWave';
 import GatewayFlow from '@/components/ui/gateway-flow';
 import { SkillBadge3D } from '@/components/SkillBadge3D';
 import { TiltCard3D } from '@/components/TiltCard3D';
@@ -93,34 +92,32 @@ const FloatingNavBar = () => {
 
   const navItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
 
-  // Track active section with RAF throttling (zero layout thrashing)
+  // Track active section smoothly via IntersectionObserver (zero scroll lag or layout thrashing)
   useEffect(() => {
-    let ticking = false;
+    if (location.pathname !== '/') return;
     const sectionIds = ['hero', ...navItems.map((item) => item.href.replace('#', ''))];
 
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          if (location.pathname === '/') {
-            const scrollPos = window.scrollY + 220;
-            for (let i = sectionIds.length - 1; i >= 0; i--) {
-              const id = sectionIds[i];
-              const el = document.getElementById(id);
-              if (el && el.offsetTop <= scrollPos) {
-                setActiveSection((prev) => (prev !== id ? id : prev));
-                break;
-              }
-            }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
           }
-          ticking = false;
         });
-        ticking = true;
+      },
+      {
+        rootMargin: '-20% 0px -65% 0px',
+        threshold: 0,
       }
-    };
+    );
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [location, navItems]);
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [location.pathname, navItems]);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (location.pathname === '/') {
@@ -285,15 +282,12 @@ const AppContent = () => {
   const { data: portfolioData } = usePortfolio();
   const { scrollTo, stop, start } = useSmoothScroll();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | typeof portfolioData.projects[0] | null>(null);
-  const [motionEnabled, setMotionEnabled] = useState(true);
   const location = useLocation();
 
-  // Scroll Progress and Parallax
+  // Scroll Progress and Parallax (optimized 2D GPU acceleration)
   const { scrollY, scrollYProgress } = useScroll();
-  const heroParallaxY = useTransform(scrollY, [0, 600], [0, 80]);
+  const heroParallaxY = useTransform(scrollY, [0, 600], [0, 60]);
   const heroOpacity = useTransform(scrollY, [0, 500], [1, 0.4]);
-  const heroRotateX = useTransform(scrollY, [0, 600], [0, 8]);
-  const heroZ = useTransform(scrollY, [0, 600], [0, -50]);
 
   const experienceRef = useRef<HTMLElement>(null);
   const { scrollYProgress: expScrollY } = useScroll({ target: experienceRef, offset: ["start center", "end center"] });
@@ -374,16 +368,13 @@ const AppContent = () => {
                   </div>
 
                   {/* Row 2: Main Grid Row (Vertically centered, max py-8) */}
-                  <div className="w-full flex-1 flex items-center py-6 md:py-8 z-10" style={{ perspective: 1200 }}>
+                  <div className="w-full flex-1 flex items-center py-6 md:py-8 z-10">
                     <motion.div
                       style={{
                         y: heroParallaxY,
                         opacity: heroOpacity,
-                        rotateX: heroRotateX,
-                        z: heroZ,
-                        transformStyle: 'preserve-3d',
                       }}
-                      className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center transform-gpu"
+                      className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center"
                     >
                       {/* Left Column: Role, Name, Detailed Resume Summary, Tech Pills, & CTAs */}
                       <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-start text-left z-20">
@@ -508,10 +499,9 @@ const AppContent = () => {
                           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
                           className="relative w-full max-w-[420px] sm:max-w-[460px] md:max-w-[500px]"
                         >
-                          {/* Interactive Colorful Studio Portrait */}
+                          {/* Studio Cutout Portrait */}
                           <ParticlePortrait
                             imageSrc={(portfolioData.hero.profilePhoto && portfolioData.hero.profilePhoto !== '/umesh.jpg') ? portfolioData.hero.profilePhoto : '/umesh-cutout.png'}
-                            motionEnabled={motionEnabled}
                             className="w-full h-auto"
                           />
 
@@ -557,14 +547,6 @@ const AppContent = () => {
                       <span className="hidden sm:inline text-zinc-500">
                         AN ONGOING EXPLORATION ↗
                       </span>
-                      <button
-                        onClick={() => setMotionEnabled(!motionEnabled)}
-                        className="px-2.5 py-1 rounded border border-white/10 bg-white/5 text-zinc-300 hover:text-white hover:border-white/30 transition-all flex items-center gap-1.5"
-                        title="Toggle particle motion"
-                      >
-                        <span>{motionEnabled ? '⏸' : '▶'}</span>
-                        <span>{motionEnabled ? 'MOTION ON' : 'MOTION OFF'}</span>
-                      </button>
                     </div>
                   </div>
                 </section>
@@ -636,10 +618,7 @@ const AppContent = () => {
                     </Reveal>
                   </div>
 
-                  {/* Topographic Dot-Matrix Wave Banner */}
-                  <div className="mt-16 pt-8 border-t border-white/10">
-                    <DotMatrixWave motionEnabled={motionEnabled} />
-                  </div>
+
                 </section>
 
                 <Marquee items={allTech} />
