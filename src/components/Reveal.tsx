@@ -24,7 +24,7 @@ export function Reveal({
 
   return (
     <Component
-      ref={ref as any}
+      ref={ref as React.Ref<HTMLDivElement>}
       className={`reveal-wrapper ${isRevealed ? 'reveal-animate' : 'reveal-initial'} ${className}`}
       style={{
         ...style,

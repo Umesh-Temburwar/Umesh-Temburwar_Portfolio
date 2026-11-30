@@ -63,7 +63,7 @@ export const supabase = createClient(
 /**
  * Export type helpers for TypeScript support
  */
-export type Database = any; // Will be replaced with generated types from Supabase CLI
+export type Database = Record<string, unknown>; // Will be replaced with generated types from Supabase CLI
 
 /**
  * Health check function to verify database connection
@@ -352,22 +352,11 @@ export async function submitContactMessage(
   subjectArg?: string,
   messageArg?: string
 ): Promise<{ success: boolean; error?: string }> {
-  let name = '';
-  let email = '';
-  let subject: string | undefined = '';
-  let message = '';
-
-  if (typeof payloadOrName === 'object' && payloadOrName !== null) {
-    name = payloadOrName.name;
-    email = payloadOrName.email;
-    subject = payloadOrName.subject;
-    message = payloadOrName.message;
-  } else {
-    name = payloadOrName;
-    email = emailArg || '';
-    subject = subjectArg;
-    message = messageArg || '';
-  }
+  const isObj = typeof payloadOrName === 'object' && payloadOrName !== null;
+  const name = isObj ? payloadOrName.name : (payloadOrName || '');
+  const email = isObj ? payloadOrName.email : (emailArg || '');
+  const subject = isObj ? payloadOrName.subject : subjectArg;
+  const message = isObj ? payloadOrName.message : (messageArg || '');
 
   try {
     if (!isSupabaseConfigured()) {

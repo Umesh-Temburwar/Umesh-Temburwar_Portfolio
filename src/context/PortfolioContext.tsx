@@ -96,7 +96,9 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   const [cloudStatusText, setCloudStatusText] = useState<string>('Checking cloud sync...');
   const [lastSaved, setLastSaved] = useState<string | null>(null);
   const dataRef = useRef(data);
-  dataRef.current = data;
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   // Fetch data from Supabase cloud
   const fetchFromCloud = useCallback(async (): Promise<boolean> => {

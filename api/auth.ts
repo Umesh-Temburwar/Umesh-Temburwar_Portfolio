@@ -1,5 +1,6 @@
 import * as crypto from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 const COOKIE_NAME = 'resume_admin_session';
 const SESSION_EXPIRY_SECONDS = 60 * 60 * 24; // 24 hours
@@ -13,7 +14,7 @@ const DEFAULT_SESSION_SECRET = '4ce080a01c164e6fd88fb30f06c56ee70273ba42cd481845
 // In-memory rate limiting map
 const loginAttempts = new Map<string, { count: number; lastAttempt: number }>();
 
-function getClientIp(req: any): string {
+function getClientIp(req: VercelRequest): string {
   const forwarded = req.headers['x-forwarded-for'];
   if (typeof forwarded === 'string') {
     return forwarded.split(',')[0].trim();
@@ -98,7 +99,7 @@ async function verifySessionToken(token: string): Promise<{ username: string } |
   }
 }
 
-function parseCookies(req: any): Record<string, string> {
+function parseCookies(req: VercelRequest): Record<string, string> {
   const list: Record<string, string> = {};
   const cookieHeader = req.headers?.cookie;
   if (!cookieHeader) return list;
@@ -114,7 +115,7 @@ function parseCookies(req: any): Record<string, string> {
   return list;
 }
 
-function setSessionCookie(res: any, token: string) {
+function setSessionCookie(res: VercelResponse, token: string) {
   const isProd = process.env.NODE_ENV === 'production';
   const cookieValue = `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; Max-Age=${SESSION_EXPIRY_SECONDS}; HttpOnly; SameSite=Strict${
     isProd ? '; Secure' : ''
@@ -122,13 +123,13 @@ function setSessionCookie(res: any, token: string) {
   res.setHeader('Set-Cookie', cookieValue);
 }
 
-function clearSessionCookie(res: any) {
+function clearSessionCookie(res: VercelResponse) {
   const isProd = process.env.NODE_ENV === 'production';
   const cookieValue = `${COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict${isProd ? '; Secure' : ''}`;
   res.setHeader('Set-Cookie', cookieValue);
 }
 
-export async function authenticateRequest(req: any): Promise<{ username: string } | null> {
+export async function authenticateRequest(req: VercelRequest): Promise<{ username: string } | null> {
   const cookies = parseCookies(req);
   const token = cookies[COOKIE_NAME];
   if (!token) return null;
@@ -140,7 +141,7 @@ export function generateCsrfToken(sessionToken: string): string {
   return crypto.createHmac('sha256', secret).update(sessionToken).digest('hex');
 }
 
-export function verifyCsrf(req: any): boolean {
+export function verifyCsrf(req: VercelRequest): boolean {
   const requestedWith = req.headers?.['x-requested-with'];
   const csrfHeader = req.headers?.['x-csrf-token'];
   const origin = req.headers?.origin;
@@ -171,21 +172,21 @@ export function verifyCsrf(req: any): boolean {
   return false;
 }
 
-async function parseBody(req: any): Promise<any> {
-  if (req.body && typeof req.body === 'object') return req.body;
+async function parseBody(req: VercelRequest): Promise<Record<string, unknown>> {
+  if (req.body && typeof req.body === 'object') return req.body as Record<string, unknown>;
   if (typeof req.body === 'string') {
     try { return JSON.parse(req.body); } catch { return {}; }
   }
   return new Promise((resolve) => {
     let data = '';
-    req.on('data', (chunk: any) => { data += chunk; });
+    req.on('data', (chunk: Buffer | string) => { data += chunk; });
     req.on('end', () => {
       try { resolve(JSON.parse(data)); } catch { resolve({}); }
     });
   });
 }
 
-function resolveAction(req: any): string {
+function resolveAction(req: VercelRequest): string {
   if (req.query?.action) {
     return String(req.query.action);
   }
@@ -196,13 +197,13 @@ function resolveAction(req: any): string {
   return '';
 }
 
-export default async function handler(req: any, res: any) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Ensure response helper methods exist
   if (!res.status) {
-    res.status = (code: number) => { res.statusCode = code; return res; };
+    (res as unknown as { status: (code: number) => VercelResponse }).status = (code: number) => { res.statusCode = code; return res; };
   }
   if (!res.json) {
-    res.json = (data: any) => {
+    (res as unknown as { json: (data: unknown) => VercelResponse }).json = (data: unknown) => {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify(data));
       return res;
@@ -259,7 +260,7 @@ export default async function handler(req: any, res: any) {
     }
 
     const body = await parseBody(req);
-    const { username, password } = body;
+    const { username, password } = body as { username?: string; password?: string };
 
     const expectedUsername = process.env.ADMIN_USERNAME || DEFAULT_USERNAME;
     const expectedHash = process.env.ADMIN_PASSWORD_HASH || DEFAULT_PASSWORD_HASH;
@@ -278,7 +279,7 @@ export default async function handler(req: any, res: any) {
     }
 
     clearRateLimit(ip);
-    const token = await createSessionToken(username);
+    const token = await createSessionToken(username || '');
     setSessionCookie(res, token);
     const csrfToken = generateCsrfToken(token);
 

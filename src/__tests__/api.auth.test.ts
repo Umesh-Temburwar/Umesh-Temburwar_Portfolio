@@ -225,7 +225,7 @@ describe('Authentication - Token Refresh', () => {
       'some-long-refresh-token-string',
     ];
 
-    const invalidRefreshTokens: any[] = [
+    const invalidRefreshTokens: unknown[] = [
       '',
       '   ',
       null,

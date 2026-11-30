@@ -1,5 +1,6 @@
 import { head, put, del } from '@vercel/blob';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { authenticateRequest, verifyCsrf } from './auth.js';
 
 export const ACTIVE_RESUME_PATHNAME = 'resume/resume.pdf';
@@ -150,21 +151,21 @@ async function promoteValidatedBuffer(
   }
 }
 
-async function parseBody(req: any): Promise<any> {
-  if (req.body && typeof req.body === 'object') return req.body;
+async function parseBody(req: VercelRequest): Promise<Record<string, unknown>> {
+  if (req.body && typeof req.body === 'object') return req.body as Record<string, unknown>;
   if (typeof req.body === 'string') {
     try { return JSON.parse(req.body); } catch { return {}; }
   }
   return new Promise((resolve) => {
     let data = '';
-    req.on('data', (chunk: any) => { data += chunk; });
+    req.on('data', (chunk: Buffer | string) => { data += chunk; });
     req.on('end', () => {
       try { resolve(JSON.parse(data)); } catch { resolve({}); }
     });
   });
 }
 
-function resolveAction(req: any): string {
+function resolveAction(req: VercelRequest): string {
   if (req.query?.action) {
     return String(req.query.action);
   }
@@ -175,12 +176,12 @@ function resolveAction(req: any): string {
   return '';
 }
 
-export default async function handler(req: any, res: any) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!res.status) {
-    res.status = (code: number) => { res.statusCode = code; return res; };
+    (res as unknown as { status: (code: number) => VercelResponse }).status = (code: number) => { res.statusCode = code; return res; };
   }
   if (!res.json) {
-    res.json = (data: any) => {
+    (res as unknown as { json: (data: unknown) => VercelResponse }).json = (data: unknown) => {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify(data));
       return res;
@@ -239,7 +240,7 @@ export default async function handler(req: any, res: any) {
       }
 
       try {
-        const body = (await parseBody(req)) as HandleUploadBody;
+        const body = (await parseBody(req)) as unknown as HandleUploadBody;
         const jsonResponse = await handleUpload({
           body,
           request: req,
@@ -283,7 +284,7 @@ export default async function handler(req: any, res: any) {
       }
 
       const body = await parseBody(req);
-      const { stagingUrl, filename } = body;
+      const { stagingUrl, filename } = body as { stagingUrl?: string; filename?: string };
 
       if (!stagingUrl || typeof stagingUrl !== 'string') {
         return res.status(400).json({ error: 'Missing stagingUrl parameter' });
@@ -293,7 +294,9 @@ export default async function handler(req: any, res: any) {
       if (!validation.valid || !validation.buffer) {
         try {
           await del(stagingUrl);
-        } catch {}
+        } catch {
+          // Ignore deletion failure for invalid staging blob
+        }
         return res.status(400).json({
           error: validation.error || 'Uploaded file failed server security validation.',
         });

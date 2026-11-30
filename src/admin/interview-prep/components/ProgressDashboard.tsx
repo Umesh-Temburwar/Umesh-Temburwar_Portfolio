@@ -41,15 +41,22 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
     return allQuestions.filter((q) => bookmarkedIds.includes(q.id));
   }, [allQuestions, bookmarkedIds]);
 
-  // "Today's Revision": pick up to 10 from bookmarks (or random if bookmarks < 10)
+  // Deterministic stable ordering based on question ID
+  const getStableRank = (id: string) => {
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
+    return hash;
+  };
+
+  // "Today's Revision": pick up to 10 from bookmarks (or stable fills if bookmarks < 10)
   const todaysRevisionList = useMemo(() => {
     if (bookmarkedItems.length >= 10) {
-      return [...bookmarkedItems].sort(() => 0.5 - Math.random()).slice(0, 10);
+      return [...bookmarkedItems].sort((a, b) => getStableRank(a.id) - getStableRank(b.id)).slice(0, 10);
     }
     const needed = 10 - bookmarkedItems.length;
     const remaining = allQuestions.filter((q) => !bookmarkedIds.includes(q.id));
-    const randomFills = [...remaining].sort(() => 0.5 - Math.random()).slice(0, needed);
-    return [...bookmarkedItems, ...randomFills];
+    const stableFills = [...remaining].sort((a, b) => getStableRank(a.id) - getStableRank(b.id)).slice(0, needed);
+    return [...bookmarkedItems, ...stableFills];
   }, [bookmarkedItems, allQuestions, bookmarkedIds]);
 
   // Section-wise completion breakdown

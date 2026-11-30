@@ -95,7 +95,7 @@ export default function Contact() {
         setSubmitStatus('success');
         form.reset();
       })
-      .catch((_error: unknown) => {
+      .catch(() => {
         if (dbSaved) {
           // Message was saved to database anyway
           setSubmitStatus('success');

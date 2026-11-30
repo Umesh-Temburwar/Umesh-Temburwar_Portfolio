@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -7,7 +8,7 @@ function apiDevPlugin(): Plugin {
   return {
     name: 'api-dev-server',
     configureServer(server) {
-      server.middlewares.use(async (req: any, res: any, next: any) => {
+      server.middlewares.use(async (req: IncomingMessage & { query?: Record<string, string> }, res: ServerResponse & { status?: (code: number) => ServerResponse; json?: (data: unknown) => ServerResponse }, next: () => void) => {
         const url = req.url ? req.url.split('?')[0] : '';
 
         // Rewrite /resume.pdf to /api/resume/file in dev
@@ -42,7 +43,7 @@ function apiDevPlugin(): Plugin {
                   };
                 }
                 if (!res.json) {
-                  res.json = (data: any) => {
+                  res.json = (data: unknown) => {
                     res.setHeader('Content-Type', 'application/json');
                     res.end(JSON.stringify(data));
                     return res;

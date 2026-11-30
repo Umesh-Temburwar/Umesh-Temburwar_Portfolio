@@ -20,7 +20,7 @@ export function useResume() {
     if (!pdfUrl) return '';
     if (pdfUrl.startsWith('data:')) return pdfUrl;
     const separator = pdfUrl.includes('?') ? '&' : '?';
-    const version = lastSaved ? encodeURIComponent(lastSaved) : String(Date.now());
+    const version = lastSaved ? encodeURIComponent(lastSaved) : 'latest';
     return `${pdfUrl}${separator}v=${version}`;
   }, [pdfUrl, lastSaved]);
 

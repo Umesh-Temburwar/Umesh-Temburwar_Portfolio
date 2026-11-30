@@ -47,20 +47,20 @@ async function runTests() {
       query[key] = val;
     });
 
-    (req as any).query = query;
+    (req as unknown as { query: Record<string, string> }).query = query;
 
     const effectivePath = pathname === '/resume.pdf' ? '/api/resume/file' : pathname;
 
     try {
       if (effectivePath.startsWith('/api/auth')) {
         const action = effectivePath.replace('/api/auth/', '').replace('/api/auth', '');
-        if (action) (req as any).query.action = action;
+        if (action) (req as unknown as { query: Record<string, string> }).query.action = action;
         return await authHandler(req, res);
       }
 
       if (effectivePath.startsWith('/api/resume')) {
         const action = effectivePath.replace('/api/resume/', '').replace('/api/resume', '');
-        if (action) (req as any).query.action = action;
+        if (action) (req as unknown as { query: Record<string, string> }).query.action = action;
         return await resumeHandler(req, res);
       }
 

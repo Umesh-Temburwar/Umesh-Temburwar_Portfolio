@@ -77,7 +77,7 @@ export default function GatewayFlow({
     
     // Scale density based on mobile vs desktop for performance
     const isMobile = window.innerWidth < 768;
-    const isLowPower = typeof navigator !== 'undefined' && (navigator as any).hardwareConcurrency <= 4;
+    const isLowPower = typeof navigator !== 'undefined' && ((navigator.hardwareConcurrency ?? 4) <= 4);
     const basePaths = isLowPower ? 15 : (isMobile ? 25 : 55); 
     const numPaths = Math.max(10, Math.round(basePaths * density));
 
@@ -94,7 +94,12 @@ export default function GatewayFlow({
       });
     }
 
-    function getBezierPoint(t: number, p0: any, p1: any, p2: any, p3: any) {
+    interface BezierPoint {
+      x: number;
+      y: number;
+    }
+
+    function getBezierPoint(t: number, p0: BezierPoint, p1: BezierPoint, p2: BezierPoint, p3: BezierPoint) {
       const u = 1 - t;
       return {
         x: u ** 3 * p0.x + 3 * u ** 2 * t * p1.x + 3 * u * t ** 2 * p2.x + t ** 3 * p3.x,
@@ -156,16 +161,16 @@ export default function GatewayFlow({
             path.startY += (Math.random() - 0.5) * 10;
           }
 
-          let pos = getBezierPoint(p.t, p0, p1, p2, p3);
+          const pos = getBezierPoint(p.t, p0, p1, p2, p3);
 
           let dxTotal = 0, dyTotal = 0;
           for (let i = 0; i < explosions.length; i++) {
             const exp = explosions[i];
-            let dx = pos.x - exp.x;
-            let dy = pos.y - exp.y;
-            let dist = Math.hypot(dx, dy);
+            const dx = pos.x - exp.x;
+            const dy = pos.y - exp.y;
+            const dist = Math.hypot(dx, dy);
             if (dist < exp.radius + 120 && dist > exp.radius - 120) {
-              let force = (1 - Math.abs(dist - exp.radius) / 120) * exp.life;
+              const force = (1 - Math.abs(dist - exp.radius) / 120) * exp.life;
               dxTotal += (dx / dist) * force * 80;
               dyTotal += (dy / dist) * force * 80;
             }
