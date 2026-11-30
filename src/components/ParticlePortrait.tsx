@@ -377,7 +377,6 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
         <img
           src={imageSrc}
           alt="Umesh Temburwar"
-          fetchPriority="high"
           decoding="async"
           className="w-full max-w-[500px] h-auto object-contain pointer-events-none drop-shadow-[0_22px_45px_rgba(0,0,0,0.95)] drop-shadow-[0_0_35px_rgba(245,165,36,0.22)] filter contrast-[1.08] brightness-[1.03]"
           style={{
