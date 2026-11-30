@@ -4,7 +4,7 @@ export default function Resume() {
   const { url, downloadUrl, filename, exists, isLoading } = useResume();
 
   return (
-    <div className="pt-32 pb-16 px-4 md:px-6 w-full h-[calc(100vh-80px)] min-h-screen flex flex-col items-center justify-center bg-background text-textMain">
+    <div className="pt-24 sm:pt-32 pb-20 sm:pb-24 px-3 sm:px-6 w-full h-[calc(100vh-80px)] min-h-[600px] flex flex-col items-center justify-center bg-background text-textMain">
       {isLoading ? (
         <div className="flex flex-col items-center justify-center h-full gap-4">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />

@@ -47,13 +47,17 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
       return;
     }
 
-    // High performance responsive silky smooth Lenis configuration (zero lag)
+    // High performance responsive silky smooth Lenis configuration (zero lag on mobile & desktop)
+    const isTouch =
+      typeof window !== 'undefined' &&
+      ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches);
+
     const lenis = new Lenis({
-      lerp: 0.1, // Immediate response: zero delay, instantaneous start, buttery smooth momentum
+      lerp: isTouch ? 0.14 : 0.1, // Smooth, immediate response with zero input lag
       wheelMultiplier: 1.0, // Natural 1:1 distance per mouse notch
-      touchMultiplier: 1.2,
+      touchMultiplier: 1.0, // Natural 1:1 touch velocity
       smoothWheel: true,
-      syncTouch: false,
+      syncTouch: true, // Seamless touch sync with zero rubber-band jitter
       autoRaf: true, // Native Lenis internal RAF loop for perfect 60-144Hz timing
     });
 

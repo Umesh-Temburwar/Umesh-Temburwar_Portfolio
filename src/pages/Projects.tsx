@@ -48,9 +48,9 @@ export default function Projects() {
   }, [selectedProject]);
 
   return (
-    <div className="pt-32 px-6 max-w-7xl mx-auto min-h-screen text-textMain">
+    <div className="pt-24 sm:pt-32 px-4 sm:px-6 max-w-7xl mx-auto min-h-screen text-textMain pb-12">
       <SectionHeader num="02 /" title="Projects" />
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 mt-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 sm:gap-8 mt-6 sm:mt-8">
         {portfolioData.projects.map((project, idx) => (
           <Reveal
             key={project.id}

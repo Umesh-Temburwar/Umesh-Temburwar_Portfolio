@@ -76,8 +76,9 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
     const offCtx = offscreen.getContext('2d');
     if (!offCtx) return;
 
-    // Grid spacing for fine, elegant holographic dots overlay
-    const gridStep = 5.5;
+    // Grid spacing for fine, elegant holographic dots overlay (optimized for mobile GPU performance)
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const gridStep = isMobile ? 7.5 : 5.5;
     const sampleW = Math.floor(width / gridStep);
     const sampleH = Math.floor(height / gridStep);
 
@@ -143,12 +144,13 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
     img.src = imageSrc;
 
     img.onload = () => {
-      const targetW = 520;
+      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+      const targetW = isMobile ? 380 : 520;
       const targetH = Math.floor(targetW * (img.height / img.width));
 
       const canvas = canvasRef.current;
       if (canvas) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
         canvas.width = targetW * dpr;
         canvas.height = targetH * dpr;
         const ctx = canvas.getContext('2d');
@@ -290,7 +292,8 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
     if (!containerRef.current || e.touches.length === 0) return;
     const touch = e.touches[0];
     const rect = containerRef.current.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMobile = window.innerWidth < 768;
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     if (canvasRef.current) {
       const scaleX = (canvasRef.current.width / dpr) / rect.width;
@@ -322,8 +325,9 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
         rotateY: totalRotateY,
         z: scrollZ,
         scale: scrollScale,
+        touchAction: 'pan-y',
       }}
-      className={`relative flex items-center justify-center select-none transform-gpu ${className}`}
+      className={`relative flex items-center justify-center select-none transform-gpu touch-pan-y ${className}`}
     >
       {/* 3D Deep Layer: Ambient Radiant Flare (Separate depth on scroll) */}
       <motion.div
@@ -400,7 +404,7 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
 
       {/* 3D High-Elevation Floating Badge 1 (Top-Right): Detaches forward on scroll */}
       <motion.div
-        className="absolute -top-3 -right-2 sm:-right-4 z-30 pointer-events-none"
+        className="absolute -top-3 right-0 sm:-right-4 z-30 pointer-events-none"
         style={{
           z: badge1Z,
           x: badge1X,
@@ -408,10 +412,10 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
           transformStyle: 'preserve-3d',
         }}
       >
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0c0e12]/92 border border-orange-500/40 backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.9),0_0_20px_rgba(245,165,36,0.2)] font-mono text-[11px] text-white">
-          <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#0c0e12]/92 border border-orange-500/40 backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.9),0_0_20px_rgba(245,165,36,0.2)] font-mono text-[10px] sm:text-[11px] text-white">
+          <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-orange-500 animate-pulse" />
           <span className="tracking-wide font-medium">Full-Stack Architect</span>
-          <span className="text-[9px] uppercase tracking-wider text-orange-400 bg-orange-500/15 border border-orange-500/30 px-1.5 py-0.5 rounded font-bold">3D</span>
+          <span className="text-[8px] sm:text-[9px] uppercase tracking-wider text-orange-400 bg-orange-500/15 border border-orange-500/30 px-1 sm:px-1.5 py-0.5 rounded font-bold">3D</span>
         </div>
       </motion.div>
 
