@@ -150,16 +150,17 @@ async function runTests() {
       'GET /resume.pdf rewrite correctly routes to file handler'
     );
 
-    // I. Successful Login & Session Cookie with credentials UMESH / ARUNA7709
+    // I. Successful Login & Session Cookie with credentials UMESH / 08092002
+    const testPassword = process.env.ADMIN_PASSWORD || '08092002';
     const validLogin = await fetch(`${baseUrl}/api/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
       },
-      body: JSON.stringify({ username: 'UMESH', password: 'ARUNA7709' }),
+      body: JSON.stringify({ username: 'UMESH', password: testPassword }),
     });
-    assert(validLogin.status === 200, 'Login with UMESH / ARUNA7709 returns 200 OK');
+    assert(validLogin.status === 200, 'Login with UMESH / 08092002 returns 200 OK');
     const cookie = validLogin.headers.get('set-cookie');
     assert(
       Boolean(cookie && cookie.includes('resume_admin_session')),
@@ -229,7 +230,7 @@ async function runTests() {
         'Content-Type': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
       },
-      body: JSON.stringify({ username: 'umesh', password: 'ARUNA7709' }),
+      body: JSON.stringify({ username: 'umesh', password: testPassword }),
     });
     assert(caseInsensitiveLogin.status === 200, 'Login with lowercase "umesh" returns 200 OK');
 
@@ -239,7 +240,7 @@ async function runTests() {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ username: 'UMESH', password: 'ARUNA7709' }),
+      body: JSON.stringify({ username: 'UMESH', password: testPassword }),
     });
     assert(csrfBlocked.status === 403, 'Request without CSRF header or X-Requested-With returns 403 Forbidden');
 
