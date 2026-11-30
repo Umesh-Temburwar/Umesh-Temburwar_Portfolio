@@ -193,9 +193,8 @@ const FloatingNavBar = () => {
                   key={item.name}
                   href={item.href}
                   onClick={(e) => scrollToSection(e, targetId)}
-                  className={`relative py-1 whitespace-nowrap transition-colors ${
-                    isActive ? 'text-white font-medium' : 'hover:text-white text-white/70'
-                  }`}
+                  className={`relative py-1 whitespace-nowrap transition-colors ${isActive ? 'text-white font-medium' : 'hover:text-white text-white/70'
+                    }`}
                 >
                   {item.name}
                   {isActive && (

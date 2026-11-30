@@ -18,9 +18,9 @@ interface SmoothScrollContextType {
 
 const SmoothScrollContext = createContext<SmoothScrollContextType>({
   lenis: null,
-  scrollTo: () => {},
-  stop: () => {},
-  start: () => {},
+  scrollTo: () => { },
+  stop: () => { },
+  start: () => { },
 });
 
 export const useSmoothScroll = () => useContext(SmoothScrollContext);
