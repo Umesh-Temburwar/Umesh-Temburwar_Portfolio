@@ -111,63 +111,63 @@ export default function Contact() {
   };
 
   return (
-    <div className="pt-24 sm:pt-32 px-4 sm:px-6 max-w-7xl mx-auto min-h-[calc(100vh-80px)] text-textMain pb-12">
+    <div className="pt-32 px-6 max-w-7xl mx-auto min-h-[calc(100vh-80px)] text-textMain pb-12">
       <div className="grid grid-cols-12 gap-6">
 
-        <Reveal delay={200} className="col-span-12 lg:col-span-5 mb-10 lg:mb-0">
-          <h3 className="text-2xl sm:text-3xl font-bold mb-3 sm:mb-4 uppercase tracking-tighter">Let's Connect</h3>
-          <p className="text-base sm:text-xl text-textMuted mb-8 sm:mb-12">
+        <Reveal delay={200} className="col-span-12 lg:col-span-5 mb-12 lg:mb-0">
+          <h3 className="text-3xl font-bold mb-4 uppercase tracking-tighter">Let's Connect</h3>
+          <p className="text-xl text-textMuted mb-12">
             Find me on these platforms or reach out directly
           </p>
 
-          <div className="flex flex-col gap-4 sm:gap-6">
-            <a href={data.hero.githubUrl || 'https://github.com/Umesh-Temburwar'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 sm:gap-6 group">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors shrink-0">
-                <Github size={22} />
+          <div className="flex flex-col gap-6">
+            <a href={data.hero.githubUrl || 'https://github.com/Umesh-Temburwar'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-6 group">
+              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
+                <Github size={24} />
               </div>
               <div>
-                <div className="font-bold text-base sm:text-lg group-hover:text-primary transition-colors">GitHub</div>
-                <div className="text-textMuted font-mono text-xs sm:text-sm">Check out my code and projects</div>
+                <div className="font-bold text-lg group-hover:text-primary transition-colors">GitHub</div>
+                <div className="text-textMuted font-mono text-sm">Check out my code and projects</div>
               </div>
             </a>
 
-            <a href={data.hero.linkedinUrl || 'https://www.linkedin.com/in/umesh-temburwar'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 sm:gap-6 group">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors shrink-0">
-                <Linkedin className="w-5 h-5 sm:w-6 sm:h-6" />
+            <a href={data.hero.linkedinUrl || 'https://www.linkedin.com/in/umesh-temburwar'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-6 group">
+              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
+                <Linkedin className="w-6 h-6" />
               </div>
               <div>
-                <div className="font-bold text-base sm:text-lg group-hover:text-primary transition-colors">LinkedIn</div>
-                <div className="text-textMuted font-mono text-xs sm:text-sm">Connect with me professionally</div>
+                <div className="font-bold text-lg group-hover:text-primary transition-colors">LinkedIn</div>
+                <div className="text-textMuted font-mono text-sm">Connect with me professionally</div>
               </div>
             </a>
 
-            <a href="https://www.instagram.com/umesh_temburwar" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 sm:gap-6 group">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors shrink-0">
-                <Instagram className="w-5 h-5 sm:w-6 sm:h-6" />
+            <a href="https://www.instagram.com/umesh_temburwar" target="_blank" rel="noopener noreferrer" className="flex items-center gap-6 group">
+              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
+                <Instagram className="w-6 h-6" />
               </div>
               <div>
-                <div className="font-bold text-base sm:text-lg group-hover:text-primary transition-colors">Instagram</div>
-                <div className="text-textMuted font-mono text-xs sm:text-sm">Follow me for updates and behind-the-scenes</div>
+                <div className="font-bold text-lg group-hover:text-primary transition-colors">Instagram</div>
+                <div className="text-textMuted font-mono text-sm">Follow me for updates and behind-the-scenes</div>
               </div>
             </a>
 
-            <a href={`mailto:${data.contact.email || 'umeshtemburwar2002@gmail.com'}`} className="flex items-center gap-4 sm:gap-6 group">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors shrink-0">
-                <Mail size={22} />
+            <a href={`mailto:${data.contact.email || 'umeshtemburwar2002@gmail.com'}`} className="flex items-center gap-6 group">
+              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
+                <Mail size={24} />
               </div>
               <div>
-                <div className="font-bold text-base sm:text-lg group-hover:text-primary transition-colors">Email</div>
-                <div className="text-textMuted font-mono text-xs sm:text-sm">Send me a direct email</div>
+                <div className="font-bold text-lg group-hover:text-primary transition-colors">Email</div>
+                <div className="text-textMuted font-mono text-sm">Send me a direct email</div>
               </div>
             </a>
 
-            <a href={`tel:${(data.contact.phone || '+91 8856087984').replace(/\s+/g, '')}`} className="flex items-center gap-4 sm:gap-6 group">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors shrink-0">
-                <Phone size={22} />
+            <a href={`tel:${(data.contact.phone || '+91 8856087984').replace(/\s+/g, '')}`} className="flex items-center gap-6 group">
+              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
+                <Phone size={24} />
               </div>
               <div>
-                <div className="font-bold text-base sm:text-lg group-hover:text-primary transition-colors">Phone</div>
-                <div className="text-textMuted font-mono text-xs sm:text-sm">{data.contact.phone || '+91 8856087984'}</div>
+                <div className="font-bold text-lg group-hover:text-primary transition-colors">Phone</div>
+                <div className="text-textMuted font-mono text-sm">{data.contact.phone || '+91 8856087984'}</div>
               </div>
             </a>
           </div>
