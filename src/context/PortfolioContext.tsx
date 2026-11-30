@@ -207,7 +207,6 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
 
     const refreshFromCloud = () => {
       if (document.visibilityState !== 'visible') return;
-      if (window.location.pathname.startsWith('/admin')) return;
       void fetchFromCloud();
     };
 

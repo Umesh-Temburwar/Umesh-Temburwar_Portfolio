@@ -8,9 +8,6 @@ import Resume from './pages/Resume';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 
-const AdminPortal = React.lazy(() => import('./pages/admin/AdminPortal'));
-const InterviewPrepPage = React.lazy(() => import('./admin/interview-prep/InterviewPrepPage'));
-
 import { type ProjectItem } from './data/portfolio';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollContext';
@@ -95,18 +92,6 @@ const FloatingNavBar = () => {
   const navigate = useNavigate();
 
   const navItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
-
-  // Hidden Master Admin Shortcut: Ctrl + Shift + A or Cmd + Shift + A
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        navigate('/admin');
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate]);
 
   // Track active section with RAF throttling (zero layout thrashing)
   useEffect(() => {
@@ -1085,66 +1070,6 @@ const AppContent = () => {
             <Route path="/resume" element={<Resume />} />
             <Route path="/contact" element={<Contact />} />
 
-            <Route
-              path="/admin/interview-prep"
-              element={
-                <React.Suspense
-                  fallback={
-                    <div className="min-h-screen bg-slate-50 text-slate-800 flex items-center justify-center p-6 font-mono text-sm">
-                      Loading Interview Prep Hub...
-                    </div>
-                  }
-                >
-                  <InterviewPrepPage />
-                </React.Suspense>
-              }
-            />
-
-            <Route
-              path="/admin"
-              element={
-                <React.Suspense
-                  fallback={
-                    <div className="min-h-screen bg-[#070708] text-zinc-400 flex items-center justify-center p-6 font-mono text-sm">
-                      Loading Admin Portal...
-                    </div>
-                  }
-                >
-                  <AdminPortal />
-                </React.Suspense>
-              }
-            />
-
-            <Route
-              path="/admin/*"
-              element={
-                <React.Suspense
-                  fallback={
-                    <div className="min-h-screen bg-[#070708] text-zinc-400 flex items-center justify-center p-6 font-mono text-sm">
-                      Loading Admin Portal...
-                    </div>
-                  }
-                >
-                  <AdminPortal />
-                </React.Suspense>
-              }
-            />
-
-            <Route
-              path="/admin/resume"
-              element={
-                <React.Suspense
-                  fallback={
-                    <div className="min-h-screen bg-[#070708] text-zinc-400 flex items-center justify-center p-6 font-mono text-sm">
-                      Loading Admin Portal...
-                    </div>
-                  }
-                >
-                  <AdminPortal />
-                </React.Suspense>
-              }
-            />
-
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
@@ -1154,13 +1079,9 @@ const AppContent = () => {
           <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-4 md:gap-6 font-mono text-xs text-zinc-500 uppercase tracking-widest text-center">
             {/* Left Column: Copyright */}
             <div className="md:text-left">
-              <Link
-                to="/admin"
-                className="hover:text-orange-400 transition-colors cursor-pointer"
-                title="Admin Portal (Shortcut: Ctrl+Shift+A)"
-              >
+              <span>
                 &copy; {new Date().getFullYear()} {portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED
-              </Link>
+              </span>
             </div>
 
             {/* Center Column: GitHub · LinkedIn · Resume */}
