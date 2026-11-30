@@ -11,32 +11,28 @@
 
 import { createClient } from '@supabase/supabase-js';
 
+// Default Supabase credentials for client-side operations (safe public keys)
+export const DEFAULT_SUPABASE_URL = 'https://vfgihxeixuyyubmftbjs.supabase.co';
+export const DEFAULT_SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmZ2loeGVpeHV5eXVibWZ0YmpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMDMxNTAsImV4cCI6MjEwNzg3OTE1MH0.if_SExHt-h8e-TL6SSvpjTeaxIBbQbmkiqGAWe_OVLQ';
+
 /**
- * Get public Supabase URL from environment
+ * Get public Supabase URL from environment with safe fallback
  */
 function getSupabaseUrl(): string {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  if (!url) {
-    throw new Error(
-      'Missing VITE_SUPABASE_URL environment variable. ' +
-      'Please ensure .env.local is configured with Supabase credentials.'
-    );
-  }
+  const url = import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
   return url;
 }
 
 /**
- * Get client-side anon key from environment
+ * Get client-side anon key from environment with safe fallback
  * Safe to expose in browser environment
  */
 function getSupabaseAnonKey(): string {
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!key) {
-    throw new Error(
-      'Missing VITE_SUPABASE_ANON_KEY environment variable. ' +
-      'Please ensure .env.local is configured with Supabase credentials.'
-    );
-  }
+  const key =
+    import.meta.env.VITE_SUPABASE_ANON_KEY ||
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    DEFAULT_SUPABASE_ANON_KEY;
   return key;
 }
 
@@ -178,13 +174,23 @@ export function verifyEnvironmentConfiguration(): {
   const errors: string[] = [];
   const warnings: string[] = [];
 
+  const url = import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
+  const key =
+    import.meta.env.VITE_SUPABASE_ANON_KEY ||
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    DEFAULT_SUPABASE_ANON_KEY;
+
   // Check required environment variables
-  if (!import.meta.env.VITE_SUPABASE_URL) {
+  if (!url) {
     errors.push('VITE_SUPABASE_URL is not configured');
+  } else if (!import.meta.env.VITE_SUPABASE_URL) {
+    warnings.push('VITE_SUPABASE_URL is not set in environment; using default project URL.');
   }
 
-  if (!import.meta.env.VITE_SUPABASE_ANON_KEY) {
+  if (!key) {
     errors.push('VITE_SUPABASE_ANON_KEY is not configured');
+  } else if (!import.meta.env.VITE_SUPABASE_ANON_KEY && !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) {
+    warnings.push('VITE_SUPABASE_ANON_KEY is not set in environment; using default anon key.');
   }
 
   // Check server-side only vars (development warning)

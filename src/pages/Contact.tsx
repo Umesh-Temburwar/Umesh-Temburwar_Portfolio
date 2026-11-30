@@ -65,9 +65,9 @@ export default function Contact() {
     }
 
     // 2. Also send via EmailJS if configured
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_wj63ist';
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_epchntq';
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'nM0f7KJ9W89tIlqZB';
 
     if (!serviceId || !templateId || !publicKey) {
       if (dbSaved) {
