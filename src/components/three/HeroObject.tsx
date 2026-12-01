@@ -109,7 +109,7 @@ export const HeroObject: React.FC<HeroObjectProps> = ({ reducedMotion = false })
           color={THEME_CONFIG.colors.accent}
           wireframe
           transparent
-          opacity={0.42}
+          opacity={0.62}
         />
       </mesh>
 

@@ -116,12 +116,12 @@ html.lenis body {
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 65%, transparent 100%);
 }
 
-/* Subtle edge-less radial readability scrim behind content without heavy AI box borders */
+/* Subtle edge-less radial readability scrim behind content without hiding 3D tech background */
 .content-scrim {
   background: radial-gradient(
     ellipse at center,
-    rgba(10, 10, 11, 0.72) 0%,
-    rgba(10, 10, 11, 0.45) 65%,
+    rgba(10, 10, 11, 0.5) 0%,
+    rgba(10, 10, 11, 0.25) 60%,
     transparent 100%
   );
 }

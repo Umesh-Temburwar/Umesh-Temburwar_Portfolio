@@ -79,7 +79,7 @@ export const SectionLandmarks: React.FC<{ reducedMotion?: boolean }> = ({
             }
             wireframe
             transparent
-            opacity={0.14}
+            opacity={0.34}
           />
         </mesh>
       ))}

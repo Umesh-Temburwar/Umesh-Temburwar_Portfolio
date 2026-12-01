@@ -83,10 +83,10 @@ export const GridFloor: React.FC = () => {
         />
       </mesh>
 
-      {/* Thin grid lines at subtle orange (~10-22% opacity), fading into fog */}
+      {/* Thin grid lines at crisp orange (~28-42% opacity), fading into fog */}
       <gridHelper
         ref={gridRef}
-        args={[64, 56, THEME_3D_CONFIG.colors.gridAccentHex, '#1A1614']}
+        args={[64, 56, THEME_3D_CONFIG.colors.gridAccentHex, '#2A221D']}
         position={[0, 0, 0]}
       />
     </group>

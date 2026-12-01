@@ -18,22 +18,26 @@ import { PostEffects } from './PostEffects';
 const LightweightGridFallback: React.FC = () => (
   <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none bg-[#0A0A0B]" aria-hidden="true">
     <div
-      className="absolute inset-0 opacity-20"
+      className="absolute inset-0 opacity-40"
       style={{
         backgroundImage:
-          'linear-gradient(to right, rgba(255,122,26,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,122,26,0.10) 1px, transparent 1px)',
-        backgroundSize: '48px 48px',
-        transform: 'perspective(600px) rotateX(62deg) translateY(20%) scale(1.6)',
+          'linear-gradient(to right, rgba(255,122,26,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,122,26,0.18) 1px, transparent 1px)',
+        backgroundSize: '42px 42px',
+        transform: 'perspective(540px) rotateX(62deg) translateY(18%) scale(1.65)',
         transformOrigin: 'bottom center',
-        maskImage: 'linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 72%)',
-        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 72%)',
+        maskImage: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 78%)',
+        WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 78%)',
       }}
+    />
+    <div
+      className="absolute top-24 right-8 w-56 h-56 rounded-full border border-[#FF7A1A]/20 opacity-45"
+      style={{ transform: 'perspective(400px) rotateX(60deg) rotateZ(20deg)' }}
     />
     <div
       className="fixed inset-0 pointer-events-none"
       style={{
         background:
-          'radial-gradient(ellipse at center, transparent 20%, rgba(10,10,11,0.72) 80%, #0A0A0B 100%)',
+          'radial-gradient(ellipse at center, transparent 30%, rgba(10,10,11,0.55) 85%, #0A0A0B 100%)',
       }}
     />
   </div>
@@ -86,11 +90,10 @@ export const GlobalScene: React.FC = () => {
 
   return (
     <div className="fixed inset-0 -z-10 pointer-events-none bg-[#0A0A0B] overflow-hidden" aria-hidden="true">
-      {/* Subtle 3D Canvas layer with soft depth-of-field blur & 0.2x parallax */}
+      {/* Crisp 3D Canvas layer with 0.2x parallax */}
       <div
         ref={bgLayerRef}
         className="w-full h-full will-change-transform"
-        style={{ filter: 'blur(0.6px)' }}
       >
         <Canvas
           dpr={THEME_CONFIG.performance.dpr}
@@ -131,12 +134,12 @@ export const GlobalScene: React.FC = () => {
         </Canvas>
       </div>
 
-      {/* Radial Vignette Overlay so content always leads */}
+      {/* Soft Radial Vignette Overlay so 3D tech stays visible while content leads */}
       <div
         className="fixed inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(10,10,11,0.12) 0%, rgba(10,10,11,0.58) 68%, rgba(10,10,11,0.92) 100%)',
+            'radial-gradient(ellipse at center, rgba(10,10,11,0.0) 0%, rgba(10,10,11,0.34) 72%, rgba(10,10,11,0.76) 100%)',
         }}
       />
     </div>
