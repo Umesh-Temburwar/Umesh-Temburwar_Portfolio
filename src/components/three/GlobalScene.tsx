@@ -9,6 +9,7 @@ import { CameraRail } from './CameraRail';
 import { GridFloor } from './GridFloor';
 import { ParticlesField } from './ParticlesField';
 import { HeroObject } from './HeroObject';
+import { SectionLandmarks } from './SectionLandmarks';
 import { PostEffects } from './PostEffects';
 
 /**
@@ -124,6 +125,7 @@ export const GlobalScene: React.FC = () => {
               reducedMotion={caps.prefersReducedMotion}
             />
             <HeroObject reducedMotion={caps.prefersReducedMotion} />
+            <SectionLandmarks reducedMotion={caps.prefersReducedMotion} />
             {caps.enablePostprocessing && !degraded && <PostEffects />}
           </Suspense>
         </Canvas>

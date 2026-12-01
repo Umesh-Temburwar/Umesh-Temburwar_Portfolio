@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform, useMotionValue, useAnimationFrame, LayoutGroup } from 'framer-motion';
-import { ArrowRight, ExternalLink, X, Menu, Mail, Phone } from 'lucide-react';
+import { ArrowRight, ExternalLink, X, Menu, Mail, Phone, Copy, Check } from 'lucide-react';
 import { IconLinkedin } from './components/icons/BrandIcons';
 import { useLocation, Link, Routes, Route, useNavigate } from 'react-router-dom';
 import Projects from './pages/Projects';
@@ -11,7 +11,6 @@ import NotFound from './pages/NotFound';
 import { type ProjectItem } from './data/portfolio';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollContext';
-import { Reveal } from '@/components/Reveal';
 import { SkillBadge3D } from '@/components/SkillBadge3D';
 import { TiltCard3D } from '@/components/TiltCard3D';
 import { CustomCursor } from '@/components/CustomCursor';
@@ -19,6 +18,8 @@ import { Preloader } from '@/components/three/Preloader';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { SectionDotIndicator } from '@/components/SectionDotIndicator';
 import { AnimatedTable } from '@/components/AnimatedTable';
+import { MagneticButton } from '@/components/MagneticButton';
+import { CertificationFlipCard } from '@/components/CertificationFlipCard';
 import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
 
 const GlobalScene = React.lazy(() => import('@/components/three/GlobalScene'));
@@ -344,7 +345,16 @@ const AppContent = () => {
   const { scrollTo, stop, start } = useSmoothScroll();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | typeof portfolioData.projects[0] | null>(null);
   const [activeSection, setActiveSection] = useState('hero');
+  const [copyToast, setCopyToast] = useState<string | null>(null);
   const location = useLocation();
+
+  const handleCopy = (value: string, label: string) => {
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(value);
+      setCopyToast(`${label} copied to clipboard`);
+      window.setTimeout(() => setCopyToast(null), 2200);
+    }
+  };
 
   // Scroll Progress and Parallax (optimized 2D GPU acceleration)
   const { scrollY, scrollYProgress } = useScroll();
@@ -435,58 +445,67 @@ const AppContent = () => {
                     subtitle={portfolioData.about.subtitle || "THE PERSON BEHIND THE WORK"}
                   />
 
-                  {/* Impact Metrics Row */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16 border border-white/10 bg-[#0c0e12] p-6 sm:p-8 rounded-lg">
-                    {(portfolioData.about.metrics || [
-                      { value: "3+", label: "Years Building & Coding" },
-                      { value: "10+", label: "Full-Stack & AI Projects" },
-                      { value: "2,000+", label: "ByteFest Daily Visitors" },
-                      { value: "THE WORK", label: "REAL-WORLD IMPACT." }
-                    ]).map((metric, idx) => (
-                      <div key={idx} className="border-l-2 border-orange-500/60 pl-4 flex flex-col justify-between">
-                        <div>
-                          <div className="font-editorial text-4xl sm:text-5xl text-white">
-                            {metric.value}
+                  {/* Impact Metrics Row (AnimatedTable stats count-up at 60% visible) */}
+                  <AnimatedTable variant="stats" className="mb-16 rounded-xl">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6 border border-white/10 bg-[#111114]/90 p-6 sm:p-8 rounded-xl">
+                      {(portfolioData.about.metrics || [
+                        { value: "3+", label: "Years Building & Coding" },
+                        { value: "10+", label: "Full-Stack & AI Projects" },
+                        { value: "2,000+", label: "ByteFest Daily Visitors" },
+                        { value: "THE WORK", label: "REAL-WORLD IMPACT." }
+                      ]).map((metric, idx) => (
+                        <div key={idx} data-table-row className="border-l-2 border-[#FF7A1A]/60 pl-4 flex flex-col justify-between rounded-r">
+                          <div>
+                            <div
+                              data-table-counter={/^[0-9]/.test(metric.value) ? metric.value : undefined}
+                              className="font-editorial text-4xl sm:text-5xl text-white"
+                            >
+                              {metric.value}
+                            </div>
+                            <p className="font-mono text-xs text-zinc-400 mt-2 uppercase tracking-wider">
+                              {metric.label}
+                            </p>
                           </div>
-                          <p className="font-mono text-xs text-zinc-400 mt-2 uppercase tracking-wider">
-                            {metric.label}
-                          </p>
+                          {idx === 3 && (
+                            <a href="#projects" className="text-[#FF7A1A] font-mono text-xs hover:underline mt-2 flex items-center gap-1 w-fit">
+                              EXPLORE WORK ↗
+                            </a>
+                          )}
                         </div>
-                        {idx === 3 && (
-                          <a href="#projects" className="text-orange-500 font-mono text-xs hover:underline mt-2 flex items-center gap-1 w-fit">
-                            EXPLORE WORK ↗
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  </AnimatedTable>
 
                   <div className="grid grid-cols-12 gap-8 items-start">
-                    <Reveal delay={0} className="col-span-12 lg:col-span-8 pr-0 lg:pr-12">
-                      <p className="text-xl sm:text-2xl font-editorial italic text-zinc-200 leading-relaxed mb-6">
-                        {portfolioData.about.content}
-                      </p>
-                      <p className="text-sm md:text-base text-zinc-400 font-sans leading-relaxed mb-6">
-                        {portfolioData.about.bio || "I am dedicated to building robust, accessible, and high-performance digital solutions. My experience ranges from architecting end-to-end full-stack web platforms with React and Node.js to designing resilient REST APIs, automated backend workers, and cloud storage workflows."}
-                      </p>
-                    </Reveal>
+                    <div className="col-span-12 lg:col-span-8 pr-0 lg:pr-12">
+                      <TiltCard3D maxTilt={4} scale={1.006} className="p-6 sm:p-8 rounded-xl border border-white/[0.08] bg-[#111114]/80">
+                        <p className="text-xl sm:text-2xl font-editorial italic text-zinc-200 leading-relaxed mb-6">
+                          {portfolioData.about.content}
+                        </p>
+                        <p className="text-sm md:text-base text-zinc-400 font-sans leading-relaxed">
+                          {portfolioData.about.bio || "I am dedicated to building robust, accessible, and high-performance digital solutions. My experience ranges from architecting end-to-end full-stack web platforms with React and Node.js to designing resilient REST APIs, automated backend workers, and cloud storage workflows."}
+                        </p>
+                      </TiltCard3D>
+                    </div>
 
-                    <Reveal delay={200} className="col-span-12 lg:col-span-4 flex flex-col gap-5 font-mono text-xs border-l-0 lg:border-l border-white/10 pl-0 lg:pl-10 mt-6 lg:mt-0">
-                      <div className="p-4 border border-white/10 bg-[#0d0f12] rounded">
-                        <span className="text-zinc-500 uppercase tracking-wider block mb-1">Academic Degree</span>
-                        <span className="text-white text-sm font-sans">{portfolioData.education[0]?.degree}</span>
-                      </div>
+                    <AnimatedTable variant="default" className="col-span-12 lg:col-span-4 border-l-0 lg:border-l border-white/10 pl-0 lg:pl-10 mt-6 lg:mt-0">
+                      <div className="flex flex-col gap-4 font-mono text-xs">
+                        <div data-table-row className="p-4 border border-white/10 bg-[#111114]/90 rounded-lg">
+                          <span className="text-zinc-500 uppercase tracking-wider block mb-1">Academic Degree</span>
+                          <span className="text-white text-sm font-sans">{portfolioData.education[0]?.degree}</span>
+                        </div>
 
-                      <div className="p-4 border border-white/10 bg-[#0d0f12] rounded">
-                        <span className="text-zinc-500 uppercase tracking-wider block mb-1">Institution</span>
-                        <span className="text-white text-sm font-sans">{portfolioData.education[0]?.institution}</span>
-                      </div>
+                        <div data-table-row className="p-4 border border-white/10 bg-[#111114]/90 rounded-lg">
+                          <span className="text-zinc-500 uppercase tracking-wider block mb-1">Institution</span>
+                          <span className="text-white text-sm font-sans">{portfolioData.education[0]?.institution}</span>
+                        </div>
 
-                      <div className="p-4 border border-white/10 bg-[#0d0f12] rounded">
-                        <span className="text-zinc-500 uppercase tracking-wider block mb-1">Location</span>
-                        <span className="text-white text-sm font-sans">{portfolioData.experience[0]?.location || "Maharashtra, India"}</span>
+                        <div data-table-row className="p-4 border border-white/10 bg-[#111114]/90 rounded-lg">
+                          <span className="text-zinc-500 uppercase tracking-wider block mb-1">Location</span>
+                          <span className="text-white text-sm font-sans">{portfolioData.experience[0]?.location || "Maharashtra, India"}</span>
+                        </div>
                       </div>
-                    </Reveal>
+                    </AnimatedTable>
                   </div>
 
 
@@ -550,98 +569,97 @@ const AppContent = () => {
                     subtitle="SELECT CASE STUDIES & PRODUCTION WORK"
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {portfolioData.projects.slice(0, 4).map((project, idx) => (
-                      <Reveal
-                        key={project.id}
-                        delay={Math.min(idx * 90, 360)}
-                        className="h-full"
-                      >
-                        <TiltCard3D
-                          maxTilt={7}
-                          scale={1.015}
-                          className="h-full border border-white/10 bg-[#0c0e12] rounded-xl flex flex-col justify-between group hover:border-orange-500/40 transition-all overflow-hidden shadow-xl"
-                        >
-                          {project.coverImage && (
-                            <div
-                              className="w-full h-52 overflow-hidden bg-black/80 relative"
-                              style={{ transform: 'translateZ(20px)' }}
-                            >
-                              <img
-                                src={project.coverImage}
-                                alt={project.title}
-                                className="w-full h-full object-cover object-top opacity-70 group-hover:opacity-95 group-hover:scale-105 transition-all duration-700"
-                                onError={(e) => {
-                                  (e.target as HTMLElement).style.display = 'none';
-                                }}
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#0c0e12] via-transparent to-transparent" />
-                            </div>
-                          )}
-
-                          <div className="p-7 flex flex-col flex-grow" style={{ transform: 'translateZ(25px)' }}>
-                            <div className="flex items-center justify-between mb-3 font-mono text-[11px] text-orange-400 uppercase tracking-widest">
-                              <span>{project.category || 'Full-Stack Application'}</span>
-                              <span className="text-zinc-500">{project.status}</span>
-                            </div>
-
-                            <h3 className="font-editorial text-2xl sm:text-3xl text-white mb-3 group-hover:text-orange-400 transition-colors">
-                              {project.title}
-                            </h3>
-
-                            <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-                              {project.shortDescription || project.description}
-                            </p>
-
-                            <div className="flex flex-wrap gap-2 mb-8 mt-auto" style={{ transform: 'translateZ(15px)' }}>
-                              {project.tech.slice(0, 5).map((t) => (
-                                <span
-                                  key={t}
-                                  className="font-mono text-[11px] text-zinc-400 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded"
-                                >
-                                  {t}
-                                </span>
-                              ))}
-                            </div>
-
-                            <div className="flex items-center justify-between pt-5 border-t border-white/10" style={{ transform: 'translateZ(18px)' }}>
-                              <button
-                                onClick={() => setSelectedProject(project)}
-                                className="font-mono text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                  <AnimatedTable variant="projects" className="rounded-xl">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      {portfolioData.projects.slice(0, 4).map((project) => (
+                        <div key={project.id} data-table-row data-cursor="project" className="h-full rounded-xl">
+                          <TiltCard3D
+                            maxTilt={7}
+                            scale={1.015}
+                            className="h-full border border-white/10 bg-[#111114]/90 rounded-xl flex flex-col justify-between group hover:border-[#FF7A1A]/40 transition-all overflow-hidden shadow-xl"
+                          >
+                            {project.coverImage && (
+                              <div
+                                className="w-full h-52 overflow-hidden bg-black/80 relative"
+                                style={{ transform: 'translateZ(20px)' }}
                               >
-                                Case Study Details <ArrowRight size={14} />
-                              </button>
+                                <img
+                                  src={project.coverImage}
+                                  alt={project.title}
+                                  className="w-full h-full object-cover object-top opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
+                                  onError={(e) => {
+                                    (e.target as HTMLElement).style.display = 'none';
+                                  }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-transparent to-transparent" />
+                              </div>
+                            )}
 
-                              <div className="flex items-center gap-3">
-                                {project.liveUrl && (
-                                  <a
-                                    href={project.liveUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="p-2 border border-white/10 hover:border-orange-500 hover:text-orange-400 rounded transition-colors"
-                                    title="Live Demo"
+                            <div className="p-7 flex flex-col flex-grow" style={{ transform: 'translateZ(25px)' }}>
+                              <div className="flex items-center justify-between mb-3 font-mono text-[11px] text-[#FF7A1A] uppercase tracking-widest">
+                                <span>{project.category || 'Full-Stack Application'}</span>
+                                <span className="text-zinc-500">{project.status}</span>
+                              </div>
+
+                              <h3 className="font-editorial text-2xl sm:text-3xl text-white mb-3 group-hover:text-[#FF7A1A] transition-colors">
+                                {project.title}
+                              </h3>
+
+                              <p className="text-zinc-400 text-sm leading-relaxed mb-6">
+                                {project.shortDescription || project.description}
+                              </p>
+
+                              <div className="flex flex-wrap gap-2 mb-8 mt-auto" style={{ transform: 'translateZ(15px)' }}>
+                                {project.tech.slice(0, 5).map((t) => (
+                                  <span
+                                    key={t}
+                                    data-table-chip
+                                    className="font-mono text-[11px] text-zinc-400 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded"
                                   >
-                                    <ExternalLink size={16} />
-                                  </a>
-                                )}
-                                {project.githubUrl && (
-                                  <a
-                                    href={project.githubUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="p-2 border border-white/10 hover:border-orange-500 hover:text-orange-400 rounded transition-colors"
-                                    title="Source Code"
-                                  >
-                                    <Github size={16} />
-                                  </a>
-                                )}
+                                    {t}
+                                  </span>
+                                ))}
+                              </div>
+
+                              <div className="flex items-center justify-between pt-5 border-t border-white/10" style={{ transform: 'translateZ(18px)' }}>
+                                <button
+                                  onClick={() => setSelectedProject(project)}
+                                  className="font-mono text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                                >
+                                  Case Study Details <ArrowRight size={14} />
+                                </button>
+
+                                <div className="flex items-center gap-3">
+                                  {project.liveUrl && (
+                                    <a
+                                      href={project.liveUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
+                                      title="Live Demo"
+                                    >
+                                      <ExternalLink size={16} />
+                                    </a>
+                                  )}
+                                  {project.githubUrl && (
+                                    <a
+                                      href={project.githubUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
+                                      title="Source Code"
+                                    >
+                                      <Github size={16} />
+                                    </a>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </TiltCard3D>
-                      </Reveal>
-                    ))}
-                  </div>
+                          </TiltCard3D>
+                        </div>
+                      ))}
+                    </div>
+                  </AnimatedTable>
 
                   <div className="mt-12 text-center">
                     <Link
@@ -669,35 +687,37 @@ const AppContent = () => {
                       style={{ scaleY: expScrollY }}
                     />
 
-                    <div className="space-y-16">
-                      {/* Work Experience */}
-                      {portfolioData.experience.map((exp, idx) => (
-                        <Reveal
-                          key={idx}
-                          delay={Math.min(idx * 80, 480)}
-                          className="relative flex flex-col md:flex-row items-start justify-between w-full"
-                        >
-                          <div className="absolute left-0 md:left-1/2 top-0 w-3.5 h-3.5 bg-black border-2 border-orange-500 rounded-full -translate-x-1/2 mt-1.5 z-10 shadow-[0_0_8px_rgba(245,165,36,0.8)]" />
+                    <AnimatedTable variant="experience">
+                      <div className="space-y-16">
+                        {/* Work Experience */}
+                        {portfolioData.experience.map((exp, idx) => (
+                          <div
+                            key={idx}
+                            data-table-row
+                            className="relative flex flex-col md:flex-row items-start justify-between w-full rounded-xl p-4"
+                          >
+                            <div className="absolute left-0 md:left-1/2 top-4 w-3.5 h-3.5 bg-[#0A0A0B] border-2 border-[#FF7A1A] rounded-full -translate-x-1/2 mt-1.5 z-10 shadow-[0_0_8px_rgba(255,122,26,0.7)]" />
 
-                          <div className="w-full md:w-[45%] pl-8 md:pl-0 md:pr-12 text-left md:text-right mb-4 md:mb-0">
-                            <h3 className="font-editorial text-2xl md:text-3xl text-white mb-1">{exp.role}</h3>
-                            <div className="font-mono text-xs text-orange-400 mb-2">{exp.company}</div>
-                            <div className="font-mono text-xs text-zinc-500">{exp.duration} • {exp.location}</div>
-                          </div>
+                            <div className="w-full md:w-[45%] pl-8 md:pl-0 md:pr-12 text-left md:text-right mb-4 md:mb-0">
+                              <h3 className="font-editorial text-2xl md:text-3xl text-white mb-1">{exp.role}</h3>
+                              <div className="font-mono text-xs text-[#FF7A1A] mb-2">{exp.company}</div>
+                              <div className="font-mono text-xs text-zinc-500">{exp.duration} • {exp.location}</div>
+                            </div>
 
-                          <div className="w-full md:w-[45%] pl-8 md:pl-12">
-                            <ul className="space-y-3">
-                              {(exp.highlights || []).map((h, i) => (
-                                <li key={i} className="text-zinc-400 text-sm leading-relaxed flex items-start gap-2">
-                                  <span className="text-orange-500 mt-1">✦</span>
-                                  <span>{h}</span>
-                                </li>
-                              ))}
-                            </ul>
+                            <div className="w-full md:w-[45%] pl-8 md:pl-12">
+                              <ul className="space-y-3">
+                                {(exp.highlights || []).map((h, i) => (
+                                  <li key={i} className="text-zinc-400 text-sm leading-relaxed flex items-start gap-2">
+                                    <span className="text-[#FF7A1A] mt-1">✦</span>
+                                    <span>{h}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           </div>
-                        </Reveal>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    </AnimatedTable>
                   </div>
                 </section>
 
@@ -709,66 +729,64 @@ const AppContent = () => {
                     subtitle="ACADEMIC BACKGROUND & FORMAL STUDIES"
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-                    {portfolioData.education.map((edu, idx) => (
-                      <Reveal
-                        key={idx}
-                        delay={150}
-                        className="md:col-span-12"
-                      >
-                        <TiltCard3D
-                          maxTilt={4}
-                          scale={1.008}
-                          className="border border-white/10 bg-[#0c0e12]/80 backdrop-blur-md rounded-xl p-8 hover:border-orange-500/40 transition-all shadow-xl"
-                        >
-                          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b border-white/10" style={{ transform: 'translateZ(18px)' }}>
-                            <div>
-                              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-orange-500/30 bg-orange-500/10 font-mono text-xs text-orange-400 mb-3">
-                                <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-                                <span>{edu.degreeType || 'Bachelor of Technology (B.Tech)'}</span>
+                  <AnimatedTable variant="default" className="rounded-xl">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                      {portfolioData.education.map((edu, idx) => (
+                        <div key={idx} data-table-row className="md:col-span-12 rounded-xl">
+                          <TiltCard3D
+                            maxTilt={4}
+                            scale={1.008}
+                            className="border border-white/10 bg-[#111114]/90 backdrop-blur-md rounded-xl p-8 hover:border-[#FF7A1A]/40 transition-all shadow-xl"
+                          >
+                            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b border-white/10" style={{ transform: 'translateZ(18px)' }}>
+                              <div>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#FF7A1A]/30 bg-[#FF7A1A]/10 font-mono text-xs text-[#FF7A1A] mb-3">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A]" />
+                                  <span>{edu.degreeType || 'Bachelor of Technology (B.Tech)'}</span>
+                                </div>
+                                <h3 className="font-editorial text-3xl sm:text-4xl text-white mb-2">{edu.degree}</h3>
+                                <div className="font-mono text-sm text-zinc-300">{edu.institution}</div>
+                                <div className="font-mono text-xs text-zinc-500 mt-1">{edu.location}</div>
                               </div>
-                              <h3 className="font-editorial text-3xl sm:text-4xl text-white mb-2">{edu.degree}</h3>
-                              <div className="font-mono text-sm text-zinc-300">{edu.institution}</div>
-                              <div className="font-mono text-xs text-zinc-500 mt-1">{edu.location}</div>
-                            </div>
 
-                            <div className="flex flex-col lg:items-end font-mono text-xs gap-2">
-                              <span className="px-3 py-1.5 rounded border border-white/10 bg-white/5 text-orange-400">
-                                {edu.duration}
-                              </span>
-                              <span className="text-zinc-400">
-                                CGPA: <strong className="text-white">{edu.cgpa || '6.06'}</strong> / 10.0
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6" style={{ transform: 'translateZ(12px)' }}>
-                            <div>
-                              <h4 className="font-mono text-xs text-orange-400 uppercase tracking-widest mb-3">
-                                Core Focus & Fundamentals
-                              </h4>
-                              <p className="text-zinc-400 text-sm leading-relaxed">
-                                {edu.coreFocus || 'Focusing on Computer Science fundamentals: Data Structures, Algorithms, DBMS, Operating Systems, Computer Networks, and Full-Stack Engineering.'}
-                              </p>
-                            </div>
-
-                            <div>
-                              <h4 className="font-mono text-xs text-orange-400 uppercase tracking-widest mb-3">
-                                Key Competencies Developed
-                              </h4>
-                              <div className="flex flex-wrap gap-2">
-                                {(edu.competencies || ["Data Structures", "Algorithms", "DBMS & SQL", "Operating Systems", "Computer Networks", "OOP", "Full-Stack Web Dev", "REST APIs"]).map((sub) => (
-                                  <span key={sub} className="px-3 py-1 rounded bg-black/60 border border-white/10 font-mono text-xs text-zinc-300">
-                                    {sub}
-                                  </span>
-                                ))}
+                              <div className="flex flex-col lg:items-end font-mono text-xs gap-2">
+                                <span className="px-3 py-1.5 rounded border border-white/10 bg-white/5 text-[#FF7A1A]">
+                                  {edu.duration}
+                                </span>
+                                <span className="text-zinc-400">
+                                  CGPA: <strong className="text-white">{edu.cgpa || '6.06'}</strong> / 10.0
+                                </span>
                               </div>
                             </div>
-                          </div>
-                        </TiltCard3D>
-                      </Reveal>
-                    ))}
-                  </div>
+
+                            <div className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-6" style={{ transform: 'translateZ(12px)' }}>
+                              <div>
+                                <h4 className="font-mono text-xs text-[#FF7A1A] uppercase tracking-widest mb-3">
+                                  Core Focus & Fundamentals
+                                </h4>
+                                <p className="text-zinc-400 text-sm leading-relaxed">
+                                  {edu.coreFocus || 'Focusing on Computer Science fundamentals: Data Structures, Algorithms, DBMS, Operating Systems, Computer Networks, and Full-Stack Engineering.'}
+                                </p>
+                              </div>
+
+                              <div>
+                                <h4 className="font-mono text-xs text-[#FF7A1A] uppercase tracking-widest mb-3">
+                                  Key Competencies Developed
+                                </h4>
+                                <div className="flex flex-wrap gap-2">
+                                  {(edu.competencies || ["Data Structures", "Algorithms", "DBMS & SQL", "Operating Systems", "Computer Networks", "OOP", "Full-Stack Web Dev", "REST APIs"]).map((sub) => (
+                                    <span key={sub} data-table-chip className="px-3 py-1 rounded bg-black/60 border border-white/10 font-mono text-xs text-zinc-300">
+                                      {sub}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </TiltCard3D>
+                        </div>
+                      ))}
+                    </div>
+                  </AnimatedTable>
                 </section>
 
                 {/* 6. CERTIFICATIONS */}
@@ -779,50 +797,13 @@ const AppContent = () => {
                     subtitle="VERIFIED TECHNICAL ACHIEVEMENTS"
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {portfolioData.certifications.map((cert, idx) => (
-                      <Reveal
-                        key={idx}
-                        delay={Math.min(idx * 80, 480)}
-                        className="border border-white/10 bg-[#0c0e12] rounded-lg flex flex-col justify-between group hover:border-orange-500/40 transition-all p-7"
-                      >
-                        <div>
-                          {cert.credentialType && (
-                            <span className="font-mono text-[10px] text-orange-400 uppercase tracking-widest block mb-2">
-                              {cert.credentialType}
-                            </span>
-                          )}
-                          <h4 className="font-editorial text-2xl text-white mb-2 group-hover:text-orange-400 transition-colors">
-                            {cert.title}
-                          </h4>
-                          <div className="font-mono text-xs text-zinc-500 mb-5">
-                            {cert.issuer} • {cert.date}
-                          </div>
-                          {cert.topics && (
-                            <div className="flex flex-wrap gap-2 mb-6">
-                              {cert.topics.slice(0, 4).map((t) => (
-                                <span key={t} className="font-mono text-[10px] text-zinc-400 bg-white/[0.03] border border-white/10 px-2 py-0.5 rounded">
-                                  {t}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        {cert.link && (
-                          <a
-                            href={cert.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-xs text-orange-400 hover:text-orange-300 flex items-center gap-1.5 pt-4 border-t border-white/10 mt-auto"
-                          >
-                            <span>View Certificate</span>
-                            <ExternalLink size={13} />
-                          </a>
-                        )}
-                      </Reveal>
-                    ))}
-                  </div>
+                  <AnimatedTable variant="certifications" className="rounded-xl">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {portfolioData.certifications.map((cert, idx) => (
+                        <CertificationFlipCard key={idx} cert={cert} />
+                      ))}
+                    </div>
+                  </AnimatedTable>
                 </section>
 
                 {/* 7. CONTACT */}
@@ -844,49 +825,59 @@ const AppContent = () => {
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-10">
-                      <Link
-                        to="/contact"
-                        className="h-12 md:h-14 px-8 rounded-full bg-white text-black font-mono text-xs md:text-sm uppercase tracking-wider font-semibold hover:bg-orange-500 hover:text-white transition-all shadow-xl hover:shadow-[0_0_24px_rgba(245,165,36,0.4)] hover:-translate-y-0.5 flex items-center justify-center gap-2 w-full sm:w-auto"
-                      >
-                        <span>Send a message</span>
-                        <span className="text-base">↗</span>
-                      </Link>
+                      <MagneticButton>
+                        <Link
+                          to="/contact"
+                          className="h-12 md:h-14 px-8 rounded-full bg-white text-black font-mono text-xs md:text-sm uppercase tracking-wider font-semibold hover:bg-[#FF7A1A] hover:text-white transition-all shadow-xl hover:shadow-[0_0_24px_rgba(255,122,26,0.4)] flex items-center justify-center gap-2 w-full sm:w-auto"
+                        >
+                          <span>Send a message</span>
+                          <span className="text-base">↗</span>
+                        </Link>
+                      </MagneticButton>
 
                       {portfolioData.resume.exists && (
-                        <Link
-                          to="/resume"
-                          className="h-12 md:h-14 px-8 rounded-full border border-white/20 bg-white/[0.03] text-white font-mono text-xs md:text-sm uppercase tracking-wider hover:border-orange-500 hover:text-orange-400 hover:shadow-[0_0_24px_rgba(245,165,36,0.25)] hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 w-full sm:w-auto"
-                        >
-                          <span>Review full CV</span>
-                        </Link>
+                        <MagneticButton>
+                          <Link
+                            to="/resume"
+                            className="h-12 md:h-14 px-8 rounded-full border border-white/20 bg-white/[0.03] text-white font-mono text-xs md:text-sm uppercase tracking-wider hover:border-[#FF7A1A] hover:text-[#FF7A1A] hover:shadow-[0_0_24px_rgba(255,122,26,0.25)] transition-all flex items-center justify-center gap-2 w-full sm:w-auto"
+                          >
+                            <span>Review full CV</span>
+                          </Link>
+                        </MagneticButton>
                       )}
                     </div>
 
-                    {/* Contact Info Row: Two equal clickable pill-cards + social icons */}
+                    {/* Contact Info Row: Copy-to-clipboard chips with toast + social icons */}
                     <div className="mt-12 pt-10 border-t border-white/10 w-full flex flex-col sm:flex-row items-center justify-center gap-4">
-                      <a
-                        href={`mailto:${portfolioData.contact.email}`}
-                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-5 py-3 bg-white/[0.02] hover:border-orange-500 hover:bg-orange-500/[0.04] transition-all flex items-center gap-3.5 group shadow-sm justify-center sm:justify-start"
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(portfolioData.contact.email, 'Email')}
+                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-5 py-3 bg-white/[0.02] hover:border-[#FF7A1A] hover:bg-[#FF7A1A]/[0.04] transition-all flex items-center gap-3.5 group shadow-sm justify-center sm:justify-start cursor-pointer"
+                        title="Click to copy email"
                       >
-                        <div className="w-9 h-9 rounded-full bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 group-hover:bg-orange-500 group-hover:text-black transition-colors shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-black transition-colors shrink-0">
                           <Mail size={16} />
                         </div>
                         <span className="text-sm md:text-base font-mono text-zinc-300 group-hover:text-white transition-colors">
                           {portfolioData.contact.email}
                         </span>
-                      </a>
+                        <Copy size={14} className="text-zinc-500 group-hover:text-[#FF7A1A] ml-1 shrink-0" />
+                      </button>
 
-                      <a
-                        href={`tel:${portfolioData.contact.phone?.replace(/\s+/g, '') || '+918856087984'}`}
-                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-5 py-3 bg-white/[0.02] hover:border-orange-500 hover:bg-orange-500/[0.04] transition-all flex items-center gap-3.5 group shadow-sm justify-center sm:justify-start"
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(portfolioData.contact.phone || '+91 8856087984', 'Phone')}
+                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-5 py-3 bg-white/[0.02] hover:border-[#FF7A1A] hover:bg-[#FF7A1A]/[0.04] transition-all flex items-center gap-3.5 group shadow-sm justify-center sm:justify-start cursor-pointer"
+                        title="Click to copy phone"
                       >
-                        <div className="w-9 h-9 rounded-full bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 group-hover:bg-orange-500 group-hover:text-black transition-colors shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-black transition-colors shrink-0">
                           <Phone size={16} />
                         </div>
                         <span className="text-sm md:text-base font-mono text-zinc-300 group-hover:text-white transition-colors">
                           {portfolioData.contact.phone}
                         </span>
-                      </a>
+                        <Copy size={14} className="text-zinc-500 group-hover:text-[#FF7A1A] ml-1 shrink-0" />
+                      </button>
 
                       <div className="flex items-center gap-3 justify-center">
                         {portfolioData.hero.githubUrl && (
@@ -928,6 +919,23 @@ const AppContent = () => {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
+
+        {/* Copy-to-Clipboard Toast */}
+        <AnimatePresence>
+          {copyToast && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              className="fixed bottom-6 right-6 z-[85] flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#111114]/95 border border-[#FF7A1A]/50 text-white font-mono text-xs shadow-2xl backdrop-blur-md"
+              role="status"
+              aria-live="polite"
+            >
+              <Check size={14} className="text-[#FF7A1A]" />
+              <span>{copyToast}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* 3-COLUMN FOOTER */}
         <footer className="py-8 border-t border-white/10 px-6 md:px-10 lg:px-12 bg-[#070708]/85 backdrop-blur-md">

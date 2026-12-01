@@ -204,21 +204,21 @@ export function useTableReveal(
         }
       }
 
-      // 4. Chips / tags pop in (scale 0.8 -> 1)
+      // 4. Chips / tags pop in (scale 0.85 -> 1, always visible once triggered)
       if (chips.length > 0) {
         gsap.fromTo(
           chips,
-          { opacity: 0, scale: 0.8 },
+          { opacity: 0, scale: 0.85 },
           {
             opacity: 1,
             scale: 1,
-            duration: 0.45,
-            stagger: 0.025,
+            duration: 0.4,
+            stagger: 0.015,
             ease,
             scrollTrigger: {
               trigger: root,
-              start: triggerStart,
-              once: false,
+              start: 'top 92%',
+              once: true,
             },
           }
         );
