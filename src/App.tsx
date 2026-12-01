@@ -19,6 +19,7 @@ import { Preloader } from '@/components/three/Preloader';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { SectionDotIndicator } from '@/components/SectionDotIndicator';
 import { AnimatedTable } from '@/components/AnimatedTable';
+import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
 
 const GlobalScene = React.lazy(() => import('@/components/three/GlobalScene'));
 
@@ -60,13 +61,13 @@ const Marquee = ({ items }: { items: string[] }) => {
 // --- SECTION HEADER (CINEMATIC EDITORIAL) ---
 const SectionHeader = ({ num, title, subtitle }: { num: string; title: string; subtitle?: string }) => (
   <div className="col-span-12 mb-14 border-b border-white/10 pb-6">
-    <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-orange-500 mb-3">
-      <span className="inline-block w-2 h-2 bg-orange-500" />
+    <div data-section-num className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF7A1A] mb-3">
+      <span className="inline-block w-2 h-2 bg-[#FF7A1A]" />
       <span>{num}</span>
     </div>
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial tracking-tight text-white uppercase">{title}</h2>
-      {subtitle && <span className="font-mono text-xs text-zinc-500 uppercase tracking-widest">{subtitle}</span>}
+      {subtitle && <span data-section-sub className="font-mono text-xs text-zinc-500 uppercase tracking-widest">{subtitle}</span>}
     </div>
   </div>
 );
@@ -90,34 +91,57 @@ const FloatingNavBar = ({
   setActiveSection: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const { data: portfolioData } = usePortfolio();
-  const { scrollTo } = useSmoothScroll();
+  const { lenis, scrollTo } = useSmoothScroll();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isCompact, setIsCompact] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const lastScrollY = useRef(0);
+  const lastDir = useRef<'up' | 'down'>('up');
+  const isNavClickLocked = useRef(false);
+  const unlockTimerRef = useRef<number | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
   const navItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
 
-  // Shrink navbar on scroll down, expand on scroll up
+  // Single Lenis scroll source with ref + transform-only class toggle (zero React re-renders on scroll)
   useEffect(() => {
-    const onScroll = () => {
-      const currentY = window.scrollY || 0;
-      if (currentY <= 60) {
-        setIsCompact(false);
-      } else if (currentY > lastScrollY.current + 6) {
-        setIsCompact(true);
-      } else if (currentY < lastScrollY.current - 6) {
-        setIsCompact(false);
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const applyNavState = (y: number) => {
+      const el = headerRef.current;
+      if (!el || isNavClickLocked.current) return;
+
+      if (y < 40) {
+        el.classList.remove('navbar-compact');
+        lastDir.current = 'up';
+        lastScrollY.current = y;
+        return;
       }
-      lastScrollY.current = currentY;
+
+      const delta = y - lastScrollY.current;
+      if (Math.abs(delta) < 10) return;
+
+      if (delta > 0 && y > 120 && lastDir.current !== 'down') {
+        lastDir.current = 'down';
+        el.classList.add('navbar-compact');
+      } else if (delta < 0 && lastDir.current !== 'up') {
+        lastDir.current = 'up';
+        el.classList.remove('navbar-compact');
+      }
+
+      lastScrollY.current = y;
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    if (!lenis) return;
+    const onLenisScroll = (e: { scroll: number }) => applyNavState(e.scroll);
+    lenis.on('scroll', onLenisScroll);
+    return () => {
+      lenis.off('scroll', onLenisScroll);
+    };
+  }, [lenis]);
 
-  // Track active section smoothly via IntersectionObserver (zero scroll lag or layout thrashing)
+  // Track active section via single IntersectionObserver (-45% 0px -45% 0px)
   useEffect(() => {
     if (location.pathname !== '/') return;
     const sectionIds = ['hero', ...navItems.map((item) => item.href.replace('#', ''))];
@@ -131,7 +155,7 @@ const FloatingNavBar = ({
         });
       },
       {
-        rootMargin: '-20% 0px -65% 0px',
+        rootMargin: '-45% 0px -45% 0px',
         threshold: 0,
       }
     );
@@ -147,7 +171,20 @@ const FloatingNavBar = ({
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (location.pathname === '/') {
       e.preventDefault();
-      scrollTo(`#${id}`, { offset: -70, duration: 1.1 });
+      isNavClickLocked.current = true;
+      headerRef.current?.classList.remove('navbar-compact');
+      if (unlockTimerRef.current) window.clearTimeout(unlockTimerRef.current);
+      unlockTimerRef.current = window.setTimeout(() => {
+        isNavClickLocked.current = false;
+      }, 1300);
+
+      scrollTo(`#${id}`, {
+        offset: -96,
+        duration: 1.2,
+        onComplete: () => {
+          isNavClickLocked.current = false;
+        },
+      });
     } else {
       navigate('/' + '#' + id);
     }
@@ -163,28 +200,21 @@ const FloatingNavBar = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsMobileMenuOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden pointer-events-auto"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[65] lg:hidden pointer-events-auto"
           />
         )}
       </AnimatePresence>
 
-      <motion.header
-        initial={{ y: -50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        style={{ x: '-50%' }}
-        className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] pointer-events-none transition-[max-width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isCompact ? 'max-w-4xl' : 'max-w-6xl'
-        }`}
-      >
-        <nav
-          className={`w-full flex items-center justify-between gap-6 rounded-full border border-white/10 pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.6)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            isCompact
-              ? 'px-4 py-1.5 bg-black/65 backdrop-blur-2xl'
-              : 'px-5 py-2.5 bg-black/40 backdrop-blur-xl'
-          }`}
-          aria-label="Main Navigation"
+      {/* Fixed height wrapper to prevent layout shift */}
+      <div className="fixed top-4 left-0 right-0 h-14 z-[70] pointer-events-none">
+        <header
+          ref={headerRef}
+          className="navbar-gpu-layer top-0 left-1/2 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
         >
+          <nav
+            className="w-full h-14 flex items-center justify-between gap-6 px-5 rounded-full border border-white/10 bg-[#0A0A0B]/70 backdrop-blur-xl pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
+            aria-label="Main Navigation"
+          >
           {/* Zone 1: Logo + Brand Identity */}
           <Link
             to="/"
@@ -302,7 +332,8 @@ const FloatingNavBar = ({
             )}
           </AnimatePresence>
         </nav>
-      </motion.header>
+      </header>
+      </div>
     </>
   );
 };
@@ -321,7 +352,13 @@ const AppContent = () => {
   const heroOpacity = useTransform(scrollY, [0, 500], [1, 0.4]);
 
   const experienceRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const { scrollYProgress: expScrollY } = useScroll({ target: experienceRef, offset: ["start center", "end center"] });
+
+  useEffect(() => {
+    if (location.pathname !== '/') return;
+    return initSectionScrollOrchestrator(mainRef.current);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (location.hash) {
@@ -373,7 +410,7 @@ const AppContent = () => {
         <FloatingNavBar activeSection={activeSection} setActiveSection={setActiveSection} />
         {location.pathname === '/' && <SectionDotIndicator activeSection={activeSection} />}
 
-        <main>
+        <main ref={mainRef}>
           <Routes>
             <Route path="/" element={
               <>
@@ -391,7 +428,7 @@ const AppContent = () => {
                 {/* ========================================================================= */}
 
                 {/* 1. ABOUT ME (WITH METRICS STRIP & DOT MATRIX WAVE) */}
-                <section id="about" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
+                <section id="about" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="01 / ABOUT ME"
                     title={portfolioData.about.title || "About Me"}
@@ -458,7 +495,7 @@ const AppContent = () => {
                 <Marquee items={allTech} />
 
                 {/* 2. SKILLS & TECHNOLOGIES */}
-                <section id="skills" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
+                <section id="skills" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="02 / SKILLS"
                     title="Skills & Technologies"
@@ -506,7 +543,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 3. FEATURED PROJECTS */}
-                <section id="projects" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
+                <section id="projects" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="03 / PROJECTS"
                     title="Featured Projects"
@@ -617,7 +654,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 4. WORK EXPERIENCE */}
-                <section id="experience" ref={experienceRef} className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
+                <section id="experience" ref={experienceRef} className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="04 / EXPERIENCE"
                     title="Work Experience"
@@ -665,7 +702,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 5. EDUCATION (DEDICATED SECTION) */}
-                <section id="education" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
+                <section id="education" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="05 / EDUCATION"
                     title="Education"
@@ -735,7 +772,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 6. CERTIFICATIONS */}
-                <section id="certifications" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
+                <section id="certifications" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="06 / CERTIFICATIONS"
                     title="Certifications & Credentials"

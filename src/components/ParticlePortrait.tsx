@@ -73,38 +73,18 @@ export const ParticlePortrait: React.FC<ParticlePortraitProps> = ({
         }}
       />
 
-      {/* Crystal-Clear Cutout Portrait Image (NO DOTS OVERLAY) */}
+      {/* Crystal-Clear Cutout Portrait Image */}
       <div className="relative z-10 w-full flex items-center justify-center">
         <img
           src={imageSrc}
           alt="Umesh Temburwar"
           decoding="async"
-          className="w-full max-w-[500px] h-auto object-contain pointer-events-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)] drop-shadow-[0_0_30px_rgba(245,165,36,0.18)] filter contrast-[1.06] brightness-[1.02]"
+          className="w-full max-w-[500px] h-auto object-contain pointer-events-none drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)] drop-shadow-[0_0_24px_rgba(255,122,26,0.16)] filter contrast-[1.06] brightness-[1.02]"
           style={{
             maskImage: 'linear-gradient(to bottom, black 0%, black 82%, transparent 100%)',
             WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 82%, transparent 100%)',
           }}
         />
-      </div>
-
-      {/* Floating Badge 1 (Top-Right): Full-Stack Architect */}
-      <div className="absolute -top-3 -right-2 sm:-right-4 z-30 pointer-events-none">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0c0e12]/92 border border-orange-500/40 backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.9),0_0_20px_rgba(245,165,36,0.2)] font-mono text-[11px] text-white">
-          <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-          <span className="tracking-wide font-medium">Full-Stack Architect</span>
-          <span className="text-[9px] uppercase tracking-wider text-orange-400 bg-orange-500/15 border border-orange-500/30 px-1.5 py-0.5 rounded font-bold">
-            PRO
-          </span>
-        </div>
-      </div>
-
-      {/* Floating Badge 2 (Mid-Left): Tech Stack */}
-      <div className="hidden sm:flex items-center gap-2.5 absolute top-[42%] -left-4 sm:-left-6 -translate-y-1/2 z-30 pointer-events-none px-3.5 py-2 rounded-xl bg-[#0c0e12]/92 border border-white/15 backdrop-blur-xl shadow-[0_14px_32px_rgba(0,0,0,0.9),0_0_22px_rgba(245,165,36,0.18)] font-mono text-[11px]">
-        <span className="text-orange-400 text-sm animate-pulse">⚛</span>
-        <div className="flex flex-col text-left">
-          <span className="text-white font-medium leading-tight">React · Node · Supabase</span>
-          <span className="text-[10px] text-zinc-400 font-mono">Real-time Architecture</span>
-        </div>
       </div>
     </motion.div>
   );

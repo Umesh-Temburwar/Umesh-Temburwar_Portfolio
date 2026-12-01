@@ -43,19 +43,25 @@ export const HeroObject: React.FC<HeroObjectProps> = ({ reducedMotion = false })
   useFrame((state, delta) => {
     if (!rootRef.current) return;
 
-    // Fade/recede gracefully as user scrolls past hero
+    // Scroll choreography: rotateY 0->180deg, scale 1->0.6, drift toward corner
+    const heroProgress = Math.min(1, scrollRailState.progress * 4.5);
     const heroFade = Math.max(0, 1 - scrollRailState.progress * 3.6);
     rootRef.current.visible = heroFade > 0.02;
     if (!rootRef.current.visible) return;
 
-    const targetScale = 0.72 + heroFade * 0.28;
+    const targetScale = THREE.MathUtils.lerp(1.0, 0.6, heroProgress);
     rootRef.current.scale.setScalar(
       THREE.MathUtils.lerp(rootRef.current.scale.x, targetScale, Math.min(1, delta * 5))
     );
 
-    // Mouse tilt reaction
+    const targetPosX = THREE.MathUtils.lerp(2.25, 3.6, heroProgress);
+    const targetPosY = THREE.MathUtils.lerp(0.35, 1.3, heroProgress);
+    rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, targetPosX, Math.min(1, delta * 5));
+    rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, targetPosY, Math.min(1, delta * 5));
+
+    // Mouse tilt + scroll 180deg rotation
     const targetRotX = scrollRailState.pointerY * 0.35;
-    const targetRotY = scrollRailState.pointerX * 0.45;
+    const targetRotY = scrollRailState.pointerX * 0.45 + heroProgress * Math.PI;
     rootRef.current.rotation.x = THREE.MathUtils.lerp(
       rootRef.current.rotation.x,
       targetRotX,

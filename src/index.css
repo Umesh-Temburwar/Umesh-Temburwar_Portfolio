@@ -116,15 +116,45 @@ html.lenis body {
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 65%, transparent 100%);
 }
 
-/* Dark gradient scrim behind content blocks to guarantee >= 4.5:1 contrast over 3D background */
+/* Subtle edge-less radial readability scrim behind content without heavy AI box borders */
 .content-scrim {
-  background: linear-gradient(
-    180deg,
-    rgba(10, 10, 11, 0.56) 0%,
-    rgba(10, 10, 11, 0.72) 100%
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 10, 11, 0.72) 0%,
+    rgba(10, 10, 11, 0.45) 65%,
+    transparent 100%
   );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Isolated GPU-composited navbar layer (transform & opacity ONLY, never height/padding/backdrop-filter) */
+.navbar-gpu-layer {
+  position: fixed;
+  will-change: transform, opacity;
+  transform: translate3d(-50%, 0, 0);
+  contain: layout paint;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.navbar-gpu-layer.navbar-hidden {
+  transform: translate3d(-50%, -115%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.navbar-gpu-layer.navbar-compact {
+  transform: translate3d(-50%, 0, 0) scale(0.96);
+  opacity: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-gpu-layer,
+  .navbar-gpu-layer.navbar-hidden,
+  .navbar-gpu-layer.navbar-compact {
+    transform: translate3d(-50%, 0, 0);
+    opacity: 1;
+    transition: none;
+  }
 }
 
 /* AnimatedTable hover, sweep, sticky header & sibling dim effects */

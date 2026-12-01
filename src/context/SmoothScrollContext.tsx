@@ -12,6 +12,7 @@ interface ScrollToOptions {
   duration?: number;
   immediate?: boolean;
   lock?: boolean;
+  onComplete?: () => void;
 }
 
 interface SmoothScrollContextType {
@@ -94,10 +95,11 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
   const scrollTo = (target: string | number | HTMLElement, options?: ScrollToOptions) => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(target, {
-        offset: options?.offset ?? -70,
-        duration: options?.duration ?? 1.1,
+        offset: options?.offset ?? -96,
+        duration: options?.duration ?? 1.2,
         immediate: options?.immediate ?? false,
         lock: options?.lock ?? false,
+        onComplete: options?.onComplete,
       });
     } else {
       if (typeof target === 'string') {
@@ -108,6 +110,7 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
       } else if (target instanceof HTMLElement) {
         target.scrollIntoView({ behavior: 'smooth' });
       }
+      options?.onComplete?.();
     }
   };
 

@@ -51,7 +51,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center"
         >
           {/* Left Column: Role, Line-by-Line Mask Name, Summary, Tech Pills, & CTAs */}
-          <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-start text-left p-5 sm:p-7 rounded-2xl content-scrim border border-white/[0.08]">
+          <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-start text-left p-2 sm:p-4 content-scrim">
             {/* Open to Work Badge */}
             <motion.div
               initial={{ opacity: 0, y: 15 }}
