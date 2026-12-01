@@ -17,6 +17,7 @@ import { TiltCard3D } from '@/components/TiltCard3D';
 import { CustomCursor } from '@/components/CustomCursor';
 import { Preloader } from '@/components/three/Preloader';
 import { HeroSection } from '@/components/sections/HeroSection';
+import { SectionDotIndicator } from '@/components/SectionDotIndicator';
 
 const GlobalScene = React.lazy(() => import('@/components/three/GlobalScene'));
 
@@ -80,15 +81,40 @@ const defaultNavItems = [
   { name: 'Contact', href: '#contact' },
 ];
 
-const FloatingNavBar = () => {
+const FloatingNavBar = ({
+  activeSection,
+  setActiveSection,
+}: {
+  activeSection: string;
+  setActiveSection: React.Dispatch<React.SetStateAction<string>>;
+}) => {
   const { data: portfolioData } = usePortfolio();
   const { scrollTo } = useSmoothScroll();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
+  const [isCompact, setIsCompact] = useState(false);
+  const lastScrollY = useRef(0);
   const location = useLocation();
   const navigate = useNavigate();
 
   const navItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
+
+  // Shrink navbar on scroll down, expand on scroll up
+  useEffect(() => {
+    const onScroll = () => {
+      const currentY = window.scrollY || 0;
+      if (currentY <= 60) {
+        setIsCompact(false);
+      } else if (currentY > lastScrollY.current + 6) {
+        setIsCompact(true);
+      } else if (currentY < lastScrollY.current - 6) {
+        setIsCompact(false);
+      }
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Track active section smoothly via IntersectionObserver (zero scroll lag or layout thrashing)
   useEffect(() => {
@@ -115,7 +141,7 @@ const FloatingNavBar = () => {
     });
 
     return () => observer.disconnect();
-  }, [location.pathname, navItems]);
+  }, [location.pathname, navItems, setActiveSection]);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (location.pathname === '/') {
@@ -146,10 +172,16 @@ const FloatingNavBar = () => {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         style={{ x: '-50%' }}
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
+        className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] pointer-events-none transition-[max-width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          isCompact ? 'max-w-4xl' : 'max-w-6xl'
+        }`}
       >
         <nav
-          className="w-full flex items-center justify-between gap-8 px-5 py-2.5 rounded-full border border-white/10 bg-black/40 backdrop-blur-xl pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
+          className={`w-full flex items-center justify-between gap-6 rounded-full border border-white/10 pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.6)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            isCompact
+              ? 'px-4 py-1.5 bg-black/65 backdrop-blur-2xl'
+              : 'px-5 py-2.5 bg-black/40 backdrop-blur-xl'
+          }`}
           aria-label="Main Navigation"
         >
           {/* Zone 1: Logo + Brand Identity */}
@@ -279,6 +311,7 @@ const AppContent = () => {
   const { data: portfolioData } = usePortfolio();
   const { scrollTo, stop, start } = useSmoothScroll();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | typeof portfolioData.projects[0] | null>(null);
+  const [activeSection, setActiveSection] = useState('hero');
   const location = useLocation();
 
   // Scroll Progress and Parallax (optimized 2D GPU acceleration)
@@ -336,7 +369,8 @@ const AppContent = () => {
           style={{ scaleX: scrollYProgress }}
         />
 
-        <FloatingNavBar />
+        <FloatingNavBar activeSection={activeSection} setActiveSection={setActiveSection} />
+        {location.pathname === '/' && <SectionDotIndicator activeSection={activeSection} />}
 
         <main>
           <Routes>

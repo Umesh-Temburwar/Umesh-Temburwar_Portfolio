@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { THEME_CONFIG } from '@/config/theme';
+import { MOTION_CONFIG } from '@/config/motion.config';
 import { scrollRailState } from '@/hooks/useScrollRail';
 
 interface CameraRailProps {
@@ -15,7 +15,7 @@ export const CameraRail: React.FC<CameraRailProps> = ({ reducedMotion = false })
   const currentLook = useRef(new THREE.Vector3(0, 0.4, 0));
 
   useFrame((_, delta) => {
-    const waypoints = THEME_CONFIG.cameraRail;
+    const waypoints = MOTION_CONFIG.cameraRail;
     const p = reducedMotion ? 0 : scrollRailState.progress;
 
     let from: (typeof waypoints)[number] = waypoints[0];
@@ -33,12 +33,13 @@ export const CameraRail: React.FC<CameraRailProps> = ({ reducedMotion = false })
     const localT = THREE.MathUtils.clamp((p - from.progress) / span, 0, 1);
     const easedT = localT * localT * (3 - 2 * localT);
 
+    // Subtle pointer parallax clamped so background stays calm
     const px =
       THREE.MathUtils.lerp(from.position[0], to.position[0], easedT) +
-      (reducedMotion ? 0 : scrollRailState.pointerX * 0.25);
+      (reducedMotion ? 0 : THREE.MathUtils.clamp(scrollRailState.pointerX * 0.14, -0.14, 0.14));
     const py =
       THREE.MathUtils.lerp(from.position[1], to.position[1], easedT) +
-      (reducedMotion ? 0 : scrollRailState.pointerY * 0.14);
+      (reducedMotion ? 0 : THREE.MathUtils.clamp(scrollRailState.pointerY * 0.08, -0.08, 0.08));
     const pz = THREE.MathUtils.lerp(from.position[2], to.position[2], easedT);
 
     targetPos.current.set(px, py, pz);

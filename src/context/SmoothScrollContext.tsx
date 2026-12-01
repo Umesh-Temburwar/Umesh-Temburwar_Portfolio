@@ -1,6 +1,11 @@
 import React, { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import 'lenis/dist/lenis.css';
+import { scrollRailState } from '@/hooks/useScrollRail';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ScrollToOptions {
   offset?: number;
@@ -18,9 +23,9 @@ interface SmoothScrollContextType {
 
 const SmoothScrollContext = createContext<SmoothScrollContextType>({
   lenis: null,
-  scrollTo: () => { },
-  stop: () => { },
-  start: () => { },
+  scrollTo: () => {},
+  stop: () => {},
+  start: () => {},
 });
 
 export const useSmoothScroll = () => useContext(SmoothScrollContext);
@@ -40,28 +45,45 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Respect user's reduced-motion preference if enabled
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     if (prefersReducedMotion) {
       return;
     }
 
-    // High performance responsive silky smooth Lenis configuration (zero lag)
+    // Single RAF loop: Lenis autoRaf disabled, driven exclusively by gsap.ticker
     const lenis = new Lenis({
-      lerp: 0.09, // Immediate response: zero delay, instantaneous start, buttery smooth momentum
-      wheelMultiplier: 0.9, // Natural 1:1 distance per mouse notch
+      lerp: 0.09,
+      wheelMultiplier: 0.9,
       touchMultiplier: 1.0,
       smoothWheel: true,
       syncTouch: false,
-      autoRaf: true, // Native Lenis internal RAF loop for perfect 60-144Hz timing
+      autoRaf: false,
     });
 
     lenisRef.current = lenis;
     setLenisInstance(lenis);
     window.__lenis = lenis;
 
+    const handleLenisScroll = (e: Lenis) => {
+      ScrollTrigger.update();
+      const limit = e.limit || document.documentElement.scrollHeight - window.innerHeight;
+      scrollRailState.scrollY = e.scroll;
+      scrollRailState.velocity = e.velocity;
+      scrollRailState.progress = limit > 0 ? Math.min(1, Math.max(0, e.scroll / limit)) : 0;
+    };
+
+    lenis.on('scroll', handleLenisScroll);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
     return () => {
+      gsap.ticker.remove(tick);
+      lenis.off('scroll', handleLenisScroll);
       lenis.destroy();
       lenisRef.current = null;
       setLenisInstance(null);
@@ -73,7 +95,7 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
     if (lenisRef.current) {
       lenisRef.current.scrollTo(target, {
         offset: options?.offset ?? -70,
-        duration: options?.duration ?? 1.0,
+        duration: options?.duration ?? 1.1,
         immediate: options?.immediate ?? false,
         lock: options?.lock ?? false,
       });
@@ -103,4 +125,3 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
     </SmoothScrollContext.Provider>
   );
 };
-
