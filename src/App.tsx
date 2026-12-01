@@ -356,7 +356,7 @@ const AppContent = () => {
                 {/* ========================================================================= */}
 
                 {/* 1. ABOUT ME (WITH METRICS STRIP & DOT MATRIX WAVE) */}
-                <section id="about" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10">
+                <section id="about" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
                   <SectionHeader
                     num="01 / ABOUT ME"
                     title={portfolioData.about.title || "About Me"}
@@ -423,7 +423,7 @@ const AppContent = () => {
                 <Marquee items={allTech} />
 
                 {/* 2. SKILLS & TECHNOLOGIES */}
-                <section id="skills" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10">
+                <section id="skills" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
                   <SectionHeader
                     num="02 / SKILLS"
                     title="Skills & Technologies"
@@ -466,7 +466,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 3. FEATURED PROJECTS */}
-                <section id="projects" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10">
+                <section id="projects" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
                   <SectionHeader
                     num="03 / PROJECTS"
                     title="Featured Projects"
@@ -577,7 +577,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 4. WORK EXPERIENCE */}
-                <section id="experience" ref={experienceRef} className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10">
+                <section id="experience" ref={experienceRef} className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
                   <SectionHeader
                     num="04 / EXPERIENCE"
                     title="Work Experience"
@@ -625,7 +625,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 5. EDUCATION (DEDICATED SECTION) */}
-                <section id="education" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10">
+                <section id="education" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
                   <SectionHeader
                     num="05 / EDUCATION"
                     title="Education"
@@ -695,7 +695,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 6. CERTIFICATIONS */}
-                <section id="certifications" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10">
+                <section id="certifications" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim rounded-2xl my-6">
                   <SectionHeader
                     num="06 / CERTIFICATIONS"
                     title="Certifications & Credentials"

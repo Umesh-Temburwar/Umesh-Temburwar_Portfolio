@@ -115,3 +115,14 @@ html.lenis body {
   mask-image: linear-gradient(to bottom, black 0%, black 65%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 65%, transparent 100%);
 }
+
+/* Dark gradient scrim behind content blocks to guarantee >= 4.5:1 contrast over 3D background */
+.content-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 11, 0.56) 0%,
+    rgba(10, 10, 11, 0.72) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}

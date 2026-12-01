@@ -1,58 +1,94 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { THEME_CONFIG } from '@/config/theme';
+import { THEME_3D_CONFIG, getInterpolated3DIntensity } from '@/config/theme3d';
 import { scrollRailState } from '@/hooks/useScrollRail';
 
 export const GridFloor: React.FC = () => {
   const gridRef = useRef<THREE.GridHelper>(null);
-  const glowMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const floorMatRef = useRef<THREE.ShaderMaterial>(null);
 
-  const glowPlaneGeo = useMemo(() => new THREE.PlaneGeometry(42, 42), []);
+  const floorGeo = useMemo(() => new THREE.PlaneGeometry(60, 60), []);
+
+  // Subtle dark gradient (#0A0A0B -> #140A04) with zero solid orange fill
+  const floorShader = useMemo(
+    () => ({
+      uniforms: {
+        uColorOuter: { value: new THREE.Color(THEME_3D_CONFIG.colors.base) },
+        uColorInner: { value: new THREE.Color(THEME_3D_CONFIG.colors.warmFloor) },
+        uWarmth: { value: 0.25 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColorOuter;
+        uniform vec3 uColorInner;
+        uniform float uWarmth;
+        varying vec2 vUv;
+        void main() {
+          float dist = length(vUv - vec2(0.5)) * 2.0;
+          float radial = smoothstep(1.0, 0.0, dist);
+          vec3 col = mix(uColorOuter, uColorInner, radial * uWarmth);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    }),
+    []
+  );
 
   useEffect(() => {
     return () => {
-      glowPlaneGeo.dispose();
+      floorGeo.dispose();
     };
-  }, [glowPlaneGeo]);
+  }, [floorGeo]);
 
   useFrame((_, delta) => {
-    // Grid floor glows brighter as the camera settles into the Contact section
-    const p = scrollRailState.progress;
-    const contactBoost = p > 0.78 ? (p - 0.78) / 0.22 : 0;
-    if (glowMatRef.current) {
-      const targetOpacity = 0.04 + contactBoost * 0.14;
-      glowMatRef.current.opacity = THREE.MathUtils.lerp(
-        glowMatRef.current.opacity,
-        targetOpacity,
+    const sectionState = getInterpolated3DIntensity(scrollRailState.progress);
+
+    if (floorMatRef.current) {
+      floorMatRef.current.uniforms.uWarmth.value = THREE.MathUtils.lerp(
+        floorMatRef.current.uniforms.uWarmth.value,
+        sectionState.warmth,
         Math.min(1, delta * 3)
       );
     }
+
     if (gridRef.current) {
       const mat = gridRef.current.material as THREE.Material & { opacity?: number };
-      if (mat && typeof mat.opacity === 'number') {
+      if (mat) {
         mat.transparent = true;
-        mat.opacity = THREE.MathUtils.lerp(mat.opacity, 0.24 + contactBoost * 0.26, Math.min(1, delta * 3));
+        // Thin 1px-feel grid lines kept subtle (~10-22% opacity)
+        mat.opacity = THREE.MathUtils.lerp(
+          mat.opacity ?? 0.14,
+          sectionState.gridOpacity,
+          Math.min(1, delta * 3)
+        );
       }
     }
   });
 
   return (
     <group position={[0, -2.15, -3.5]}>
-      <gridHelper
-        ref={gridRef}
-        args={[64, 54, THEME_CONFIG.colors.accent, '#222229']}
-        position={[0, 0, 0]}
-      />
-      {/* Subtle orange horizon glow plane */}
-      <mesh geometry={glowPlaneGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -4]}>
-        <meshBasicMaterial
-          ref={glowMatRef}
-          color={THEME_CONFIG.colors.accent}
-          transparent
-          opacity={0.05}
+      {/* Dark gradient floor (#0A0A0B to #140A04) */}
+      <mesh geometry={floorGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -2]}>
+        <shaderMaterial
+          ref={floorMatRef}
+          args={[floorShader]}
+          depthWrite={false}
         />
       </mesh>
+
+      {/* Thin grid lines at subtle orange (~10-22% opacity), fading into fog */}
+      <gridHelper
+        ref={gridRef}
+        args={[64, 56, THEME_3D_CONFIG.colors.gridAccentHex, '#1A1614']}
+        position={[0, 0, 0]}
+      />
     </group>
   );
 };
