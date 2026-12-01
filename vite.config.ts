@@ -84,6 +84,19 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       chunkSizeWarningLimit: 1500,
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (
+              id.includes('node_modules/three') ||
+              id.includes('@react-three') ||
+              id.includes('node_modules/postprocessing')
+            ) {
+              return 'three-vendor';
+            }
+          },
+        },
+      },
     },
   };
 })

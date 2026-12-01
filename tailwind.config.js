@@ -4,13 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#0B0D10',
-        surface: '#11151B',
+        background: '#0A0A0B',
+        surface: '#111114',
         border: 'rgba(255, 255, 255, 0.08)',
         textMain: '#EDEDED',
         textMuted: '#8A8F98',
-        primary: '#F5A524',
-        primaryHover: '#F5A524',
+        primary: '#FF7A1A',
+        primaryHover: '#FF7A1A',
       },
       fontFamily: {
         sans: ['Space Grotesk', 'sans-serif'],
