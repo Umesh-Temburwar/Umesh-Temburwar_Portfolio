@@ -18,6 +18,7 @@ import { CustomCursor } from '@/components/CustomCursor';
 import { Preloader } from '@/components/three/Preloader';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { SectionDotIndicator } from '@/components/SectionDotIndicator';
+import { AnimatedTable } from '@/components/AnimatedTable';
 
 const GlobalScene = React.lazy(() => import('@/components/three/GlobalScene'));
 
@@ -464,39 +465,44 @@ const AppContent = () => {
                     subtitle="CORE ARSENAL & MODERN TOOLING"
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {portfolioData.skills.core.map((group, idx) => (
-                      <Reveal
-                        key={idx}
-                        delay={Math.min(idx * 70, 420)}
-                        className="h-full"
-                      >
-                        <TiltCard3D
-                          maxTilt={6}
-                          scale={1.01}
-                          className="h-full p-6 sm:p-7 border border-white/10 bg-[#0c0e12]/80 backdrop-blur-md rounded-xl hover:border-orange-500/40 transition-all flex flex-col justify-between shadow-lg"
-                        >
-                          <div>
-                            <div className="flex items-center justify-between mb-5 pb-3 border-b border-white/10" style={{ transform: 'translateZ(15px)' }}>
-                              <h3 className="font-mono text-xs text-orange-400 uppercase tracking-[0.2em] font-semibold">
-                                {group.category}
-                              </h3>
-                              <span className="text-xs font-mono text-zinc-500 bg-white/5 px-2 py-0.5 rounded">0{idx + 1}</span>
+                  <AnimatedTable variant="skills" className="rounded-xl overflow-hidden">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {portfolioData.skills.core.map((group, idx) => (
+                        <div key={idx} data-table-row className="h-full rounded-xl">
+                          <TiltCard3D
+                            maxTilt={6}
+                            scale={1.01}
+                            className="h-full p-6 sm:p-7 border border-white/10 bg-[#0c0e12]/80 backdrop-blur-md rounded-xl hover:border-orange-500/40 transition-all flex flex-col justify-between shadow-lg"
+                          >
+                            <div>
+                              <div
+                                data-table-header
+                                className="flex items-center justify-between mb-5 pb-3 border-b border-white/10"
+                                style={{ transform: 'translateZ(15px)' }}
+                              >
+                                <h3 className="font-mono text-xs text-[#FF7A1A] uppercase tracking-[0.2em] font-semibold">
+                                  {group.category}
+                                </h3>
+                                <span
+                                  data-table-counter={`0${idx + 1}`}
+                                  className="text-xs font-mono text-zinc-500 bg-white/5 px-2 py-0.5 rounded"
+                                >
+                                  0{idx + 1}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap gap-2.5" style={{ transform: 'translateZ(20px)' }}>
+                                {group.items.map((item, itemIdx) => (
+                                  <div key={item} data-table-chip>
+                                    <SkillBadge3D name={item} index={itemIdx} />
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                            <div className="flex flex-wrap gap-2.5" style={{ transform: 'translateZ(20px)' }}>
-                              {group.items.map((item, itemIdx) => (
-                                <SkillBadge3D
-                                  key={item}
-                                  name={item}
-                                  index={itemIdx}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        </TiltCard3D>
-                      </Reveal>
-                    ))}
-                  </div>
+                          </TiltCard3D>
+                        </div>
+                      ))}
+                    </div>
+                  </AnimatedTable>
                 </section>
 
                 {/* 3. FEATURED PROJECTS */}

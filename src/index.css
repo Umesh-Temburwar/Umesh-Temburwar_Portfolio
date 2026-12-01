@@ -126,3 +126,78 @@ html.lenis body {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
+
+/* AnimatedTable hover, sweep, sticky header & sibling dim effects */
+.animated-table-wrapper {
+  perspective: 1200px;
+}
+
+.animated-table-wrapper[data-sticky-header="true"] thead,
+.animated-table-wrapper[data-sticky-header="true"] [data-table-header] {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 15;
+  background: rgba(10, 10, 11, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.animated-table-wrapper tbody tr,
+.animated-table-wrapper [data-table-row] {
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  border-left: 2px solid transparent;
+}
+
+.animated-table-wrapper:has(tbody tr:hover) tbody tr:not(:hover),
+.animated-table-wrapper:has([data-table-row]:hover) [data-table-row]:not(:hover) {
+  opacity: 0.7;
+}
+
+.animated-table-wrapper tbody tr:hover,
+.animated-table-wrapper [data-table-row]:hover {
+  transform: translate3d(0, 0, 6px);
+  background-color: rgba(255, 122, 26, 0.06);
+  border-left-color: #FF7A1A;
+  opacity: 1 !important;
+}
+
+@keyframes tableRowSweep {
+  0% {
+    background-position: -120% 0;
+    opacity: 0.9;
+  }
+  100% {
+    background-position: 220% 0;
+    opacity: 0;
+  }
+}
+
+.table-row-swept::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 122, 26, 0.14) 50%,
+    transparent 100%
+  );
+  background-size: 60% 100%;
+  background-repeat: no-repeat;
+  animation: tableRowSweep 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-row-swept::after {
+    display: none;
+  }
+  .animated-table-wrapper tbody tr:hover,
+  .animated-table-wrapper [data-table-row]:hover {
+    transform: none;
+  }
+}

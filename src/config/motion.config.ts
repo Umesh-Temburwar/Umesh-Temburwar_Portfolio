@@ -27,6 +27,12 @@ export const MOTION_CONFIG = {
     medium: 0.08,
     slow: 0.12,
   },
+  tableReveal: {
+    duration: 0.8,
+    stagger: 0.06,
+    ease: 'power3.out',
+    triggerStart: 'top 85%',
+  },
   scrollVelocity: {
     maxSkewDeg: 2,
   },
