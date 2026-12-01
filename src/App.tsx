@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform, useMotionValue, useAnimationFrame, LayoutGroup } from 'framer-motion';
-import { ArrowRight, ExternalLink, X, Menu, Mail, Phone, FileText } from 'lucide-react';
+import { ArrowRight, ExternalLink, X, Menu, Mail, Phone } from 'lucide-react';
 import { IconLinkedin } from './components/icons/BrandIcons';
 import { useLocation, Link, Routes, Route, useNavigate } from 'react-router-dom';
 import Projects from './pages/Projects';
@@ -12,15 +12,13 @@ import { type ProjectItem } from './data/portfolio';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollContext';
 import { Reveal } from '@/components/Reveal';
-import { SocialLinks } from '@/components/SocialLinks';
-import { ParticlePortrait } from '@/components/ParticlePortrait';
-import GatewayFlow from '@/components/ui/gateway-flow';
 import { SkillBadge3D } from '@/components/SkillBadge3D';
 import { TiltCard3D } from '@/components/TiltCard3D';
-import { GridBackground3D } from '@/components/GridBackground3D';
+import { CustomCursor } from '@/components/CustomCursor';
+import { Preloader } from '@/components/three/Preloader';
+import { HeroSection } from '@/components/sections/HeroSection';
 
-// --- CUSTOM CURSOR (DISABLED TO PREVENT STRAY ORANGE DOT IN MIDDLE OF SCREEN) ---
-const CustomCursor = () => null;
+const GlobalScene = React.lazy(() => import('@/components/three/GlobalScene'));
 
 // --- GITHUB ICON ---
 const Github = ({ size = 20, className = '', ...props }: React.SVGProps<SVGSVGElement> & { size?: number | string }) => (
@@ -325,14 +323,16 @@ const AppContent = () => {
 
   return (
     <LayoutGroup>
-      <div className="relative min-h-screen text-[#EDEDED] selection:bg-orange-500/25 selection:text-orange-400 z-0">
-        <GatewayFlow speed={0.8} opacity={0.65} />
-        <GridBackground3D />
+      <div className="relative min-h-screen bg-[#0A0A0B]/0 text-[#EDEDED] selection:bg-[#FF7A1A]/25 selection:text-[#FF7A1A] z-0">
+        <Preloader />
+        <Suspense fallback={null}>
+          <GlobalScene />
+        </Suspense>
         <CustomCursor />
 
         {/* Global Scroll Progress Bar */}
         <motion.div
-          className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-orange-500 via-amber-400 to-orange-600 origin-left z-[100] pointer-events-none"
+          className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#FF7A1A] via-amber-400 to-[#FF7A1A] origin-left z-[100] pointer-events-none"
           style={{ scaleX: scrollYProgress }}
         />
 
@@ -342,213 +342,13 @@ const AppContent = () => {
           <Routes>
             <Route path="/" element={
               <>
-                {/* HERO SECTION — 3-ROW VERTICAL LAYOUT */}
-                <section
-                  id="hero"
-                  className="relative min-h-screen flex flex-col pt-28 md:pt-32 pb-8 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 bg-transparent overflow-hidden"
-                >
-                  {/* Subtle Noise Texture & Amber Vignette Aura */}
-                  <div
-                    className="absolute inset-0 pointer-events-none opacity-40"
-                    style={{
-                      backgroundImage: `radial-gradient(circle at 60% 40%, rgba(245, 165, 36, 0.08) 0%, transparent 65%)`,
-                    }}
-                  />
-
-                  {/* Row 1: Top Eyebrow Row */}
-                  <div className="w-full flex items-center justify-between mt-4 z-20">
-                    <div className="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] text-zinc-400 tracking-[0.25em] uppercase">
-                      <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                      ENGINEER. BUILDER. FULL STACK.
-                    </div>
-                    <div className="hidden sm:block font-mono text-[10px] sm:text-[11px] text-zinc-500 tracking-[0.25em] uppercase">
-                      BASED IN MAHARASHTRA, INDIA • OPEN FOR ROLES
-                    </div>
-                  </div>
-
-                  {/* Row 2: Main Grid Row (Vertically centered, max py-8) */}
-                  <div className="w-full flex-1 flex items-center py-6 md:py-8 z-10">
-                    <motion.div
-                      style={{
-                        y: heroParallaxY,
-                        opacity: heroOpacity,
-                      }}
-                      className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center"
-                    >
-                      {/* Left Column: Role, Name, Detailed Resume Summary, Tech Pills, & CTAs */}
-                      <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-start text-left z-20">
-                        {/* Open to Work Badge */}
-                        <motion.div
-                          initial={{ opacity: 0, y: 15 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.6 }}
-                          className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-orange-500/30 bg-orange-500/10 font-mono text-xs text-orange-400 mb-5"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-ping" />
-                          <span>OPEN TO SOFTWARE ENGINEERING ROLES</span>
-                        </motion.div>
-
-                        {/* Large Editorial Serif Name */}
-                        <motion.h1
-                          initial={{ opacity: 0, y: 35 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                          className="font-editorial italic font-normal text-5xl md:text-6xl xl:text-7xl leading-[1.05] text-white tracking-tight mb-4 select-none drop-shadow-[0_8px_30px_rgba(0,0,0,0.8)] text-balance"
-                        >
-                          {portfolioData.hero.name || 'Umesh Temburwar'}
-                        </motion.h1>
-
-                        {/* Role Line */}
-                        <motion.div
-                          initial={{ opacity: 0, y: 25 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
-                          className="flex items-center gap-2 font-mono text-xs sm:text-sm text-zinc-300 uppercase tracking-widest mb-5"
-                        >
-                          <span className="w-2 h-2 bg-orange-500 shrink-0" />
-                          <span className="text-orange-400 font-semibold">
-                            Full Stack Developer (React.js, Node.js)
-                          </span>
-                          <span className="hidden sm:inline text-zinc-500">• B.Tech Computer Science</span>
-                        </motion.div>
-
-                        {/* Paragraph */}
-                        <motion.p
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.45 }}
-                          className="text-white/70 text-sm sm:text-base leading-relaxed font-sans max-w-xl mb-6 font-light"
-                        >
-                          {portfolioData.hero.description || resumeSummary}
-                        </motion.p>
-
-                        {/* Tech Stack Pills */}
-                        <div className="flex flex-wrap gap-2 mb-8">
-                          {portfolioData.hero.heroStack?.map((tech, idx) => (
-                            <motion.span
-                              key={tech}
-                              initial={{ opacity: 0, scale: 0.9, y: 12 }}
-                              animate={{ opacity: 1, scale: 1, y: 0 }}
-                              transition={{ duration: 0.5, delay: 0.55 + idx * 0.05 }}
-                              className="font-mono text-xs border border-white/20 bg-white/[0.05] text-zinc-200 px-3 py-1.5 rounded hover:border-orange-500/50 hover:text-white transition-colors"
-                            >
-                              {tech}
-                            </motion.span>
-                          ))}
-                        </div>
-
-                        {/* Action CTAs */}
-                        <motion.div
-                          initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.7 }}
-                          className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto"
-                        >
-                          <a
-                            href="#projects"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              scrollTo('#projects', { offset: -70, duration: 1.1 });
-                            }}
-                            className="h-11 md:h-12 px-6 rounded-full bg-white text-black font-mono text-xs tracking-wider uppercase font-semibold hover:bg-orange-500 hover:text-white transition-all flex items-center justify-center gap-2 shadow-lg group w-full sm:w-auto"
-                          >
-                            <span>Explore My Work</span>
-                            <span className="group-hover:translate-y-0.5 transition-transform">↓</span>
-                          </a>
-
-                          <Link
-                            to="/contact"
-                            className="h-11 md:h-12 px-6 rounded-full border border-white/20 bg-black/40 backdrop-blur-sm text-white font-mono text-xs tracking-wider uppercase hover:border-orange-500 hover:text-orange-400 transition-all flex items-center justify-center gap-2 w-full sm:w-auto"
-                          >
-                            <span>Let's Connect</span>
-                            <span>↗</span>
-                          </Link>
-
-                          {portfolioData.resume.exists && (
-                            <Link
-                              to="/resume"
-                              className="px-4 py-2 font-mono text-sm text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-2 w-full sm:w-auto"
-                            >
-                              <FileText size={16} className="text-orange-400 shrink-0" />
-                              <span>View CV</span>
-                            </Link>
-                          )}
-                        </motion.div>
-
-                        {/* Location & Social Links */}
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ duration: 0.8, delay: 0.8 }}
-                          className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between sm:justify-start gap-4 sm:gap-6 w-full"
-                        >
-                          <div className="flex items-center gap-2 text-xs text-white/60 font-mono">
-                            <span className="text-orange-500">📍</span>
-                            <span>{portfolioData.experience[0]?.location || 'Ambajogai, Maharashtra'}</span>
-                          </div>
-                          <SocialLinks />
-                        </motion.div>
-                      </div>
-
-                      {/* Right Column: Colorful Studio Interactive Particle Portrait with Parallax */}
-                      <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end relative">
-                        <motion.div
-                          initial={{ opacity: 0, scale: 0.88, y: 35 }}
-                          animate={{ opacity: 1, scale: 1, y: 0 }}
-                          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
-                          className="relative w-full max-w-[420px] sm:max-w-[460px] md:max-w-[500px]"
-                        >
-                          {/* Studio Cutout Portrait */}
-                          <ParticlePortrait
-                            imageSrc={(portfolioData.hero.profilePhoto && portfolioData.hero.profilePhoto !== '/umesh.jpg') ? portfolioData.hero.profilePhoto : '/umesh-cutout.png'}
-                            className="w-full h-auto"
-                          />
-
-                          {/* Floating Corner ID Card Badge */}
-                          <motion.div
-                            initial={{ opacity: 0, x: -20, y: 20 }}
-                            animate={{ opacity: 1, x: 0, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.65 }}
-                            className="hidden sm:block absolute -bottom-3 -left-3 bg-[#0d0f12]/95 border border-white/10 p-3.5 rounded-lg shadow-2xl font-mono text-xs backdrop-blur-md z-30"
-                          >
-                            <div className="text-white font-semibold flex items-center gap-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-                              {portfolioData.hero.idCard?.line1 || 'B.Tech CSE, 2022-2026'}
-                            </div>
-                            <div className="text-zinc-500 text-[11px] mt-0.5">
-                              {portfolioData.hero.idCard?.line2 || 'Ambajogai, Maharashtra'}
-                            </div>
-                          </motion.div>
-                        </motion.div>
-                      </div>
-                    </motion.div>
-                  </div>
-
-                  {/* Row 3: Bottom Bar */}
-                  <div className="w-full flex items-center justify-between mt-8 pt-6 border-t border-white/10 font-mono text-[10px] sm:text-[11px] text-zinc-400 uppercase tracking-[0.2em] z-20">
-                    <a
-                      href="#about"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollTo('#about', { offset: -70, duration: 1.1 });
-                      }}
-                      className="flex items-center gap-2 hover:text-white transition-colors"
-                    >
-                      <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse mr-1" />
-                      SCROLL TO DISCOVER ↓
-                    </a>
-
-                    <div className="hidden md:block text-zinc-500">
-                      BUILDING & SHIPPING SINCE 2021
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <span className="hidden sm:inline text-zinc-500">
-                        AN ONGOING EXPLORATION ↗
-                      </span>
-                    </div>
-                  </div>
-                </section>
+                <HeroSection
+                  portfolioData={portfolioData}
+                  resumeSummary={resumeSummary}
+                  heroParallaxY={heroParallaxY}
+                  heroOpacity={heroOpacity}
+                  scrollTo={scrollTo}
+                />
 
                 {/* ========================================================================= */}
                 {/* SECTIONS ARRANGED 1:1 TO MATCH NAVBAR:                                  */}
