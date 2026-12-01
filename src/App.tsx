@@ -213,7 +213,7 @@ const FloatingNavBar = ({
           className="navbar-gpu-layer top-0 left-1/2 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
         >
           <nav
-            className="w-full h-14 flex items-center justify-between gap-6 px-5 rounded-full border border-white/10 bg-[#0A0A0B]/70 backdrop-blur-xl pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
+            className="w-full h-14 flex items-center justify-between gap-3 sm:gap-6 px-3.5 sm:px-5 rounded-full border border-white/10 bg-[#0A0A0B]/70 backdrop-blur-xl pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
             aria-label="Main Navigation"
           >
           {/* Zone 1: Logo + Brand Identity */}
@@ -298,7 +298,7 @@ const FloatingNavBar = ({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.98 }}
                 transition={{ duration: 0.2 }}
-                className="absolute top-full left-0 right-0 mt-3 bg-[#0d0f12]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl p-6 flex flex-col gap-3 lg:hidden z-50 pointer-events-auto"
+                className="absolute top-full left-0 right-0 mt-3 bg-[#0d0f12]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl p-5 flex flex-col gap-1 lg:hidden z-50 pointer-events-auto max-h-[75vh] overflow-y-auto"
               >
                 {navItems.map((item) => (
                   <a
@@ -308,7 +308,7 @@ const FloatingNavBar = ({
                       scrollToSection(e, item.href.replace('#', ''));
                       setIsMobileMenuOpen(false);
                     }}
-                    className="text-sm font-mono text-zinc-300 hover:text-white border-b border-white/5 pb-2.5 transition-colors"
+                    className="min-h-[44px] flex items-center text-sm font-mono text-zinc-300 hover:text-white border-b border-white/5 transition-colors"
                   >
                     {item.name}
                   </a>
@@ -438,7 +438,7 @@ const AppContent = () => {
                 {/* ========================================================================= */}
 
                 {/* 1. ABOUT ME (WITH METRICS STRIP & DOT MATRIX WAVE) */}
-                <section id="about" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="about" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="01 / ABOUT ME"
                     title={portfolioData.about.title || "About Me"}
@@ -514,7 +514,7 @@ const AppContent = () => {
                 <Marquee items={allTech} />
 
                 {/* 2. SKILLS & TECHNOLOGIES */}
-                <section id="skills" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="skills" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="02 / SKILLS"
                     title="Skills & Technologies"
@@ -562,7 +562,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 3. FEATURED PROJECTS */}
-                <section id="projects" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="projects" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="03 / PROJECTS"
                     title="Featured Projects"
@@ -672,7 +672,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 4. WORK EXPERIENCE */}
-                <section id="experience" ref={experienceRef} className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="experience" ref={experienceRef} className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="04 / EXPERIENCE"
                     title="Work Experience"
@@ -722,7 +722,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 5. EDUCATION (DEDICATED SECTION) */}
-                <section id="education" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="education" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="05 / EDUCATION"
                     title="Education"
@@ -790,7 +790,7 @@ const AppContent = () => {
                 </section>
 
                 {/* 6. CERTIFICATIONS */}
-                <section id="certifications" className="py-24 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="certifications" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="06 / CERTIFICATIONS"
                     title="Certifications & Credentials"
@@ -852,13 +852,13 @@ const AppContent = () => {
                       <button
                         type="button"
                         onClick={() => handleCopy(portfolioData.contact.email, 'Email')}
-                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-5 py-3 bg-white/[0.02] hover:border-[#FF7A1A] hover:bg-[#FF7A1A]/[0.04] transition-all flex items-center gap-3.5 group shadow-sm justify-center sm:justify-start cursor-pointer"
+                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-4 sm:px-5 py-3 bg-white/[0.02] hover:border-[#FF7A1A] hover:bg-[#FF7A1A]/[0.04] transition-all flex items-center gap-3 group shadow-sm justify-center sm:justify-start cursor-pointer min-h-[48px]"
                         title="Click to copy email"
                       >
-                        <div className="w-9 h-9 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-black transition-colors shrink-0">
+                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-black transition-colors shrink-0">
                           <Mail size={16} />
                         </div>
-                        <span className="text-sm md:text-base font-mono text-zinc-300 group-hover:text-white transition-colors">
+                        <span className="text-xs sm:text-sm md:text-base font-mono text-zinc-300 group-hover:text-white transition-colors break-all sm:break-normal">
                           {portfolioData.contact.email}
                         </span>
                         <Copy size={14} className="text-zinc-500 group-hover:text-[#FF7A1A] ml-1 shrink-0" />
@@ -867,13 +867,13 @@ const AppContent = () => {
                       <button
                         type="button"
                         onClick={() => handleCopy(portfolioData.contact.phone || '+91 8856087984', 'Phone')}
-                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-5 py-3 bg-white/[0.02] hover:border-[#FF7A1A] hover:bg-[#FF7A1A]/[0.04] transition-all flex items-center gap-3.5 group shadow-sm justify-center sm:justify-start cursor-pointer"
+                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-4 sm:px-5 py-3 bg-white/[0.02] hover:border-[#FF7A1A] hover:bg-[#FF7A1A]/[0.04] transition-all flex items-center gap-3 group shadow-sm justify-center sm:justify-start cursor-pointer min-h-[48px]"
                         title="Click to copy phone"
                       >
-                        <div className="w-9 h-9 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-black transition-colors shrink-0">
+                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-black transition-colors shrink-0">
                           <Phone size={16} />
                         </div>
-                        <span className="text-sm md:text-base font-mono text-zinc-300 group-hover:text-white transition-colors">
+                        <span className="text-xs sm:text-sm md:text-base font-mono text-zinc-300 group-hover:text-white transition-colors">
                           {portfolioData.contact.phone}
                         </span>
                         <Copy size={14} className="text-zinc-500 group-hover:text-[#FF7A1A] ml-1 shrink-0" />

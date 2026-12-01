@@ -33,24 +33,46 @@ export function useTableReveal(
     if (!root || disabled) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
     const { duration, stagger, ease, triggerStart } = MOTION_CONFIG.tableReveal;
 
     const ctx = gsap.context(() => {
-      if (prefersReducedMotion) {
-        gsap.fromTo(
-          root,
-          { opacity: 0 },
-          {
-            opacity: 1,
-            duration: 0.2,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: root,
-              start: triggerStart,
-              once: true,
-            },
-          }
+      if (prefersReducedMotion || isMobile) {
+        const rows = Array.from(
+          root.querySelectorAll<HTMLElement>('tbody tr, [data-table-row]')
         );
+        const chips = Array.from(root.querySelectorAll<HTMLElement>('[data-table-chip]'));
+        if (prefersReducedMotion) {
+          gsap.fromTo(
+            root,
+            { opacity: 0 },
+            {
+              opacity: 1,
+              duration: 0.2,
+              ease: 'none',
+              scrollTrigger: { trigger: root, start: triggerStart, once: true },
+            }
+          );
+          return;
+        }
+        // Mobile: smooth vertical fade-up with zero horizontal shift or 3D rotation
+        if (rows.length > 0) {
+          gsap.fromTo(
+            rows,
+            { opacity: 0, y: 18 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.55,
+              stagger: 0.05,
+              ease,
+              scrollTrigger: { trigger: root, start: 'top 90%', once: true },
+            }
+          );
+        }
+        if (chips.length > 0) {
+          gsap.set(chips, { opacity: 1, scale: 1 });
+        }
         return;
       }
 

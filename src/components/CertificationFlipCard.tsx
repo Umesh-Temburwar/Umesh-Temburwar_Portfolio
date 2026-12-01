@@ -16,9 +16,10 @@ export const CertificationFlipCard: React.FC<{ cert: CertificationItem }> = ({ c
   return (
     <div
       data-table-row
-      className="group relative h-[270px] [perspective:1200px]"
+      className="group relative min-h-[260px] h-[270px] [perspective:1200px] cursor-pointer"
       onMouseEnter={() => setIsFlipped(true)}
       onMouseLeave={() => setIsFlipped(false)}
+      onClick={() => setIsFlipped((prev) => !prev)}
     >
       <div
         className={`relative w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [transform-style:preserve-3d] ${

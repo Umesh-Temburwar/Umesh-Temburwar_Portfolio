@@ -28,7 +28,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       id="hero"
-      className="relative min-h-screen w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 pt-28 pb-10 flex flex-col justify-between overflow-x-clip"
+      className="relative min-h-[100dvh] w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 pt-24 sm:pt-28 pb-8 sm:pb-10 flex flex-col justify-between overflow-x-clip"
     >
       {/* Row 1: Top Tagline */}
       <div className="w-full flex items-center justify-between border-b border-white/[0.08] pb-4 z-10">
@@ -64,7 +64,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </motion.div>
 
             {/* Large Editorial Italic Serif Name with Line-by-Line Mask Reveal */}
-            <h1 className="font-editorial italic font-normal text-5xl md:text-6xl xl:text-7xl leading-[1.03] text-white tracking-tight mb-4 select-none drop-shadow-[0_8px_30px_rgba(0,0,0,0.8)]">
+            <h1 className="font-editorial italic font-normal text-4xl sm:text-5xl md:text-6xl xl:text-7xl leading-[1.03] text-white tracking-tight mb-4 select-none drop-shadow-[0_8px_30px_rgba(0,0,0,0.8)]">
               {nameLines.map((line, idx) => (
                 <span key={line + idx} className="inline-block overflow-hidden align-bottom mr-[0.22em]">
                   <motion.span
@@ -181,7 +181,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               initial={{ opacity: 0, scale: 0.9, y: 30 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 1.05, ease: THEME_CONFIG.motion.ease, delay: 0.25 }}
-              className="relative w-full max-w-[400px] sm:max-w-[440px] md:max-w-[480px]"
+              className="relative w-full max-w-[260px] sm:max-w-[380px] md:max-w-[460px]"
             >
               <ParticlePortrait
                 imageSrc={

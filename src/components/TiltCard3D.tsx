@@ -25,6 +25,8 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [glarePos, setGlarePos] = useState({ x: 50, y: 50 });
+  const isTouchDevice =
+    typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches;
 
   // Scroll tracking for this specific card
   const { scrollYProgress } = useScroll({
@@ -35,8 +37,8 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
   // When card enters from bottom: tilted up towards user (e.g. 7deg)
   // When centered in viewport: flat (0deg)
   // When scrolling past top: tilted back (-7deg)
-  const scrollRotateX = useTransform(scrollYProgress, [0, 0.5, 1], [7, 0, -7]);
-  const scrollTranslateZ = useTransform(scrollYProgress, [0, 0.5, 1], [-25, 0, -25]);
+  const scrollRotateX = useTransform(scrollYProgress, [0, 0.5, 1], isTouchDevice ? [0, 0, 0] : [7, 0, -7]);
+  const scrollTranslateZ = useTransform(scrollYProgress, [0, 0.5, 1], isTouchDevice ? [0, 0, 0] : [-25, 0, -25]);
 
   // Normalized mouse coords (-0.5 to 0.5)
   const mouseX = useMotionValue(0);
@@ -54,7 +56,7 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
   );
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (isTouchDevice || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
