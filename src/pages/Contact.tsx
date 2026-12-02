@@ -190,6 +190,23 @@ export default function Contact() {
               </div>
             </a>
           </div>
+
+          {/* Mobile quick-access social logos row so all logos are visible immediately */}
+          <div className="mt-4 flex lg:hidden items-center justify-between gap-2">
+            {socialPlatforms.map((item) => (
+              <a
+                key={`mobile-${item.name}`}
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                aria-label={item.name}
+                title={item.name}
+                className="flex-1 h-11 rounded-xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] transition-colors"
+              >
+                {item.icon}
+              </a>
+            ))}
+          </div>
         </Reveal>
 
         <Reveal delay={400} className="col-span-12 lg:col-span-6 lg:col-start-7">
