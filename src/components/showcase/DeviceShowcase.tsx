@@ -11,6 +11,7 @@ const LazyDeviceCanvas3D = React.lazy(() => import('./DeviceCanvas3D'));
 interface DeviceShowcaseProps {
   projects: ProjectItem[];
   exitPulse?: number;
+  externalProjectId?: string;
   onSelectProject: (project: ProjectItem) => void;
 }
 
@@ -95,6 +96,7 @@ const MacProjectScreen: React.FC<{ slide: ShowcaseProjectSlide }> = ({ slide }) 
 export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
   projects,
   exitPulse = 0,
+  externalProjectId,
   onSelectProject,
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -121,7 +123,7 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const slides: ShowcaseProjectSlide[] = useMemo(() => {
-    const visible = projects.filter((p) => p.visible !== false && p.featured).slice(0, 3);
+    const visible = projects.filter((p) => p.visible !== false);
     if (visible.length === 0) {
       return [
         {
@@ -163,6 +165,15 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
       };
     });
   }, [projects]);
+
+  const [prevExternalId, setPrevExternalId] = useState<string | undefined>(externalProjectId);
+  if (externalProjectId && externalProjectId !== prevExternalId) {
+    setPrevExternalId(externalProjectId);
+    const matchedIdx = slides.findIndex((s) => s.id === externalProjectId);
+    if (matchedIdx >= 0 && matchedIdx !== activeSlideIndex) {
+      setActiveSlideIndex(matchedIdx);
+    }
+  }
 
   const currentSlide = slides[activeSlideIndex % slides.length] || slides[0];
 

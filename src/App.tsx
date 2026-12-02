@@ -23,6 +23,7 @@ import { AnimatedTable } from '@/components/AnimatedTable';
 import { MagneticButton } from '@/components/MagneticButton';
 import { CertificationFlipCard } from '@/components/CertificationFlipCard';
 import { DeviceShowcase } from '@/components/showcase/DeviceShowcase';
+import { ProjectsCoverflowGallery } from '@/components/showcase/ProjectsCoverflowGallery';
 import { CreditsModal } from '@/components/showcase/CreditsModal';
 import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
 
@@ -406,6 +407,7 @@ const AppContent = () => {
   const { scrollTo, stop, start } = useSmoothScroll();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | typeof portfolioData.projects[0] | null>(null);
   const [projectExitPulse, setProjectExitPulse] = useState(0);
+  const [syncedGalleryProjectId, setSyncedGalleryProjectId] = useState<string | undefined>(undefined);
   const [creditsOpen, setCreditsOpen] = useState(false);
 
   const closeProjectModal = () => {
@@ -619,109 +621,123 @@ const AppContent = () => {
                       <DeviceShowcase
                         projects={portfolioData.projects}
                         exitPulse={projectExitPulse}
+                        externalProjectId={syncedGalleryProjectId}
                         onSelectProject={(proj) => navigate(`/projects/${proj.id}`)}
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {portfolioData.projects.filter((project) => project.visible !== false).slice(0, 4).map((project, idx) => (
-                      <motion.div
-                        key={project.id}
-                        initial={{ opacity: 0, y: 18 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.12 }}
-                        transition={{ duration: 0.35, delay: idx * 0.05 }}
-                        data-cursor="project"
-                        className="h-full rounded-xl"
-                      >
-                        <TiltCard3D
-                          maxTilt={5}
-                          scale={1.01}
-                          className="h-full border border-white/10 bg-[#0b0b0e]/92 rounded-xl flex flex-col justify-between group hover:border-[#FF7A1A]/40 transition-colors overflow-hidden shadow-xl"
+                  {(portfolioData.projectsGallery?.effect ?? 'coverflow') !== 'grid' ? (
+                    <ProjectsCoverflowGallery
+                      projects={portfolioData.projects}
+                      effectMode={
+                        portfolioData.projectsGallery?.effect === 'flat' ? 'flat' : 'coverflow'
+                      }
+                      reflection={portfolioData.projectsGallery?.reflection ?? true}
+                      desktopRotate={portfolioData.projectsGallery?.rotate ?? 44}
+                      depth={portfolioData.projectsGallery?.depth ?? 0.6}
+                      onActiveProjectChange={(proj) => setSyncedGalleryProjectId(proj.id)}
+                    />
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      {portfolioData.projects.filter((project) => project.visible !== false).slice(0, 4).map((project, idx) => (
+                        <motion.div
+                          key={project.id}
+                          initial={{ opacity: 0, y: 18 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.12 }}
+                          transition={{ duration: 0.35, delay: idx * 0.05 }}
+                          data-cursor="project"
+                          className="h-full rounded-xl"
                         >
-                          {project.coverImage && (
-                            <div
-                              onClick={() => navigate(`/projects/${project.id}`)}
-                              className="w-full h-52 overflow-hidden bg-black/80 relative cursor-pointer"
-                            >
-                              <img
-                                src={project.coverImage}
-                                alt={project.title}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-full object-cover object-top opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-transform duration-500"
-                                onError={(e) => {
-                                  (e.target as HTMLElement).style.display = 'none';
-                                }}
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-transparent to-transparent" />
-                            </div>
-                          )}
-
-                          <div className="p-7 flex flex-col flex-grow">
-                            <div className="flex items-center justify-between mb-3 font-mono text-[11px] text-[#FF7A1A] uppercase tracking-widest">
-                              <span>{project.category || 'Full-Stack Application'}</span>
-                              <span className="text-zinc-500">{project.status}</span>
-                            </div>
-
-                            <h3 className="font-editorial text-2xl sm:text-3xl text-white mb-3 group-hover:text-[#FF7A1A] transition-colors">
-                              {project.title}
-                            </h3>
-
-                            <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-                              {project.shortDescription || project.description}
-                            </p>
-
-                            <div className="flex flex-wrap gap-2 mb-8 mt-auto">
-                              {project.tech.slice(0, 5).map((t) => (
-                                <span
-                                  key={t}
-                                  className="font-mono text-[11px] text-zinc-400 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded"
-                                >
-                                  {t}
-                                </span>
-                              ))}
-                            </div>
-
-                            <div className="flex items-center justify-between pt-5 border-t border-white/10">
-                              <button
+                          <TiltCard3D
+                            maxTilt={5}
+                            scale={1.01}
+                            className="h-full border border-white/10 bg-[#0b0b0e]/92 rounded-xl flex flex-col justify-between group hover:border-[#FF7A1A]/40 transition-colors overflow-hidden shadow-xl"
+                          >
+                            {project.coverImage && (
+                              <div
                                 onClick={() => navigate(`/projects/${project.id}`)}
-                                className="font-mono text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                                className="w-full h-52 overflow-hidden bg-black/80 relative cursor-pointer"
                               >
-                                View Project Page <ArrowRight size={14} />
-                              </button>
+                                <img
+                                  src={project.coverImage}
+                                  alt={project.title}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-full h-full object-cover object-top opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-transform duration-500"
+                                  onError={(e) => {
+                                    (e.target as HTMLElement).style.display = 'none';
+                                  }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-transparent to-transparent" />
+                              </div>
+                            )}
 
-                              <div className="flex items-center gap-3">
-                                {project.liveUrl && (
-                                  <a
-                                    href={project.liveUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
-                                    title="Live Demo"
+                            <div className="p-7 flex flex-col flex-grow">
+                              <div className="flex items-center justify-between mb-3 font-mono text-[11px] text-[#FF7A1A] uppercase tracking-widest">
+                                <span>{project.category || 'Full-Stack Application'}</span>
+                                <span className="text-zinc-500">{project.status}</span>
+                              </div>
+
+                              <h3 className="font-editorial text-2xl sm:text-3xl text-white mb-3 group-hover:text-[#FF7A1A] transition-colors">
+                                {project.title}
+                              </h3>
+
+                              <p className="text-zinc-400 text-sm leading-relaxed mb-6">
+                                {project.shortDescription || project.description}
+                              </p>
+
+                              <div className="flex flex-wrap gap-2 mb-8 mt-auto">
+                                {project.tech.slice(0, 5).map((t) => (
+                                  <span
+                                    key={t}
+                                    className="font-mono text-[11px] text-zinc-400 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded"
                                   >
-                                    <ExternalLink size={16} />
-                                  </a>
-                                )}
-                                {project.githubUrl && (
-                                  <a
-                                    href={project.githubUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
-                                    title="Source Code"
-                                  >
-                                    <Github size={16} />
-                                  </a>
-                                )}
+                                    {t}
+                                  </span>
+                                ))}
+                              </div>
+
+                              <div className="flex items-center justify-between pt-5 border-t border-white/10">
+                                <button
+                                  onClick={() => navigate(`/projects/${project.id}`)}
+                                  className="font-mono text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                                >
+                                  View Project Page <ArrowRight size={14} />
+                                </button>
+
+                                <div className="flex items-center gap-3">
+                                  {project.liveUrl && (
+                                    <a
+                                      href={project.liveUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
+                                      title="Live Demo"
+                                    >
+                                      <ExternalLink size={16} />
+                                    </a>
+                                  )}
+                                  {project.githubUrl && (
+                                    <a
+                                      href={project.githubUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
+                                      title="Source Code"
+                                    >
+                                      <Github size={16} />
+                                    </a>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </TiltCard3D>
-                      </motion.div>
-                    ))}
-                  </div>
+                          </TiltCard3D>
+                        </motion.div>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="mt-12 text-center">
                     <Link

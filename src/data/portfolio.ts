@@ -183,6 +183,12 @@ export const portfolioData = {
     copyrightText: "© 2026 Umesh Temburwar • ALL RIGHTS RESERVED",
   },
   sectionOrder: ['about', 'skills', 'projects', 'experience', 'education', 'certifications', 'contact'],
+  projectsGallery: {
+    effect: 'coverflow' as 'coverflow' | 'flat' | 'grid',
+    reflection: true,
+    rotate: 44,
+    depth: 0.6,
+  },
   sectionVisibility: {
     about: true,
     skills: true,

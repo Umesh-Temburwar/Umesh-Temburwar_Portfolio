@@ -58,10 +58,23 @@ export function AdminProjectsTab({ draft, onChange, onUploadAsset }: Props) {
     setExpandedId(blank.id);
   };
 
+  const galleryConfig = draft.projectsGallery ?? {
+    effect: 'coverflow' as const,
+    reflection: true,
+    rotate: 44,
+    depth: 0.6,
+  };
+
+  const updateGallery = (patch: Partial<typeof galleryConfig>) =>
+    onChange({
+      ...draft,
+      projectsGallery: { ...galleryConfig, ...patch },
+    });
+
   return (
     <AdminCard
       title={`03 / Projects (${draft.projects.length})`}
-      description="Create, edit, feature on home page, reorder, toggle visibility, or delete projects."
+      description="Create, edit, feature on home page, reorder, toggle visibility, or switch gallery effect."
       actions={
         <button
           type="button"
@@ -73,6 +86,72 @@ export function AdminProjectsTab({ draft, onChange, onUploadAsset }: Props) {
         </button>
       }
     >
+      {/* Project Gallery Effect Controls */}
+      <div className="mb-5 rounded-xl border border-white/10 bg-[#0A0A0B] p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#FF7A1A]">
+              Project Gallery Effect
+            </div>
+            <p className="text-xs text-zinc-400">
+              Choose how projects are presented below the MacBook showcase on the Home page.
+            </p>
+          </div>
+          <div className="inline-flex rounded-lg border border-white/10 bg-[#141418] p-1 gap-1">
+            {(
+              [
+                { id: 'coverflow', label: '3D Coverflow' },
+                { id: 'flat', label: 'Flat Carousel' },
+                { id: 'grid', label: 'Classic Grid' },
+              ] as const
+            ).map((opt) => {
+              const active = galleryConfig.effect === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => updateGallery({ effect: opt.id })}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    active
+                      ? 'bg-[#FF7A1A] text-black font-semibold'
+                      : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {galleryConfig.effect === 'coverflow' ? (
+          <div className="flex flex-wrap items-center gap-5 pt-2 border-t border-white/10 text-xs text-zinc-300">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={galleryConfig.reflection}
+                onChange={(e) => updateGallery({ reflection: e.target.checked })}
+                className="accent-[#FF7A1A]"
+              />
+              <span>Desktop center reflection</span>
+            </label>
+
+            <label className="inline-flex items-center gap-2">
+              <span className="text-zinc-400">3D Tilt ({galleryConfig.rotate}°):</span>
+              <input
+                type="range"
+                min={20}
+                max={60}
+                step={2}
+                value={galleryConfig.rotate}
+                onChange={(e) => updateGallery({ rotate: Number(e.target.value) })}
+                className="accent-[#FF7A1A] w-28"
+              />
+            </label>
+          </div>
+        ) : null}
+      </div>
+
       <div className="space-y-3">
         {draft.projects.map((project, idx) => {
           const isOpen = expandedId === project.id;
