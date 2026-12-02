@@ -93,23 +93,37 @@ export const LaptopIntro: React.FC = () => {
       }
 
       if (isMobileDevice) {
-        // Mobile iPhone 18 Pro 60fps 3D intro: continuous rise + 180deg flip + dolly-in
+        // Mobile iPhone 18 Pro 60fps 3D intro:
+        // wrapper handles rise/scale/dolly; body (frameRef) handles pure 3D 180deg flip
+        // so preserve-3d + backface-visibility never flatten on mobile browsers.
         wrapper.style.willChange = 'transform, opacity';
-        wrapper.style.transform =
-          'translate3d(0px, 44px, 0px) rotateX(8deg) rotateY(168deg) scale(0.9)';
+        wrapper.style.transform = 'translate3d(0px, 44px, 0px) scale(0.92)';
         wrapper.style.opacity = '0';
+        if (body) {
+          body.style.transform = 'rotateX(8deg) rotateY(180deg)';
+        }
 
         if (glow) {
           controlsList.push(animate(glow, { opacity: [0, 0.85] }, { duration: 0.45, ease: 'easeOut' }));
         }
 
-        // Phase 1 (0 -> 0.55s): Rise in from rear 3/4 angle
-        const riseCtrl = animate(
-          wrapper,
-          { opacity: [0, 1], y: [44, 0], scale: [0.9, 1], rotateX: [8, 6], rotateY: [168, 145] },
-          { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+        // Phase 1 (0 -> 0.65s): Rise in showing the iPhone 18 Pro back & camera plateau
+        controlsList.push(
+          animate(
+            wrapper,
+            { opacity: [0, 1], y: [44, 0], scale: [0.92, 1] },
+            { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
+          )
         );
-        controlsList.push(riseCtrl);
+        if (body) {
+          controlsList.push(
+            animate(
+              body,
+              { rotateX: [8, 6], rotateY: [180, 152] },
+              { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
+            )
+          );
+        }
 
         timers.push(
           window.setTimeout(() => {
@@ -117,40 +131,42 @@ export const LaptopIntro: React.FC = () => {
           }, 450)
         );
 
-        // Phase 2 (0.55s -> 1.45s): Continuous 3D flip to front OLED screen
+        // Phase 2 (0.72s -> 1.62s): Continuous 3D flip from back to front OLED screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
-            controlsList.push(
-              animate(
-                wrapper,
-                { rotateX: 0, rotateY: 0 },
-                { duration: 0.9, ease: [0.16, 1, 0.3, 1] }
-              )
-            );
+            if (body) {
+              controlsList.push(
+                animate(
+                  body,
+                  { rotateX: 0, rotateY: 0 },
+                  { duration: 0.9, ease: [0.16, 1, 0.3, 1] }
+                )
+              );
+            }
             if (spill) {
               controlsList.push(animate(spill, { opacity: [0, 0.55] }, { duration: 0.7, ease: 'easeOut' }));
             }
-          }, 520)
+          }, 720)
         );
 
-        // Wake screen right as iPhone passes 90deg edge-on (~0.85s)
+        // Wake screen right as iPhone passes 90deg edge-on (~1.05s)
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('booting');
-          }, 850)
+          }, 1050)
         );
 
-        // Phase 3 (2.15s): Reveal Mobile Hero inside OLED screen after role finishes typing
+        // Phase 3 (2.35s): Reveal Mobile Hero inside OLED screen after role finishes typing
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('hero');
-          }, 2150)
+          }, 2350)
         );
 
-        // Phase 4 (2.6s -> 3.55s): Smooth GPU dolly into OLED screen
+        // Phase 4 (2.8s -> 3.75s): Smooth GPU dolly into OLED screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -168,17 +184,17 @@ export const LaptopIntro: React.FC = () => {
             if (spill) {
               controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.3, ease: 'easeOut' }));
             }
-          }, 2600)
+          }, 2800)
         );
 
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             markSceneReady();
-          }, 3100)
+          }, 3300)
         );
 
-        // Phase 5 (3.3s -> 3.85s): Seamless crossfade to already-settled mobile Hero
+        // Phase 5 (3.5s -> 4.05s): Seamless crossfade to already-settled mobile Hero
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -193,7 +209,7 @@ export const LaptopIntro: React.FC = () => {
                 completeIntro();
               }
             });
-          }, 3300)
+          }, 3500)
         );
         return;
       }

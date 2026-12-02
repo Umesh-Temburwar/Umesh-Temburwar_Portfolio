@@ -19,15 +19,20 @@ export const Iphone18Pro: React.FC<Iphone18ProProps> = ({
   shadowRef,
 }) => {
   return (
-    <div className="relative w-full aspect-[9/19.5] [transform-style:preserve-3d]">
+    <div className="relative w-full aspect-[9/19.5]" style={{ transformStyle: 'preserve-3d' }}>
       <div
         ref={frameRef}
-        className="absolute inset-0 [transform-style:preserve-3d]"
+        className="absolute inset-0"
+        style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
       >
         {/* FRONT FACE (OLED Screen + Dynamic Island) */}
         <div
-          className="absolute inset-0 rounded-[44px] bg-gradient-to-b from-[#3f3f46] via-[#1c1c21] to-[#2e2e35] p-[3px] shadow-[0_30px_70px_rgba(0,0,0,0.85),0_0_32px_rgba(255,106,0,0.14)] [backface-visibility:hidden]"
-          style={{ transform: 'translateZ(6px)' }}
+          className="absolute inset-0 rounded-[44px] bg-gradient-to-b from-[#3f3f46] via-[#1c1c21] to-[#2e2e35] p-[3px] shadow-[0_30px_70px_rgba(0,0,0,0.85),0_0_32px_rgba(255,106,0,0.14)]"
+          style={{
+            transform: 'translateZ(6px)',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+          }}
         >
           {/* Side Hardware Buttons */}
           <div className="absolute -left-[3px] top-[22%] w-[3px] h-7 rounded-l bg-[#52525b]" />
@@ -66,8 +71,12 @@ export const Iphone18Pro: React.FC<Iphone18ProProps> = ({
 
         {/* BACK FACE (iPhone 18 Pro Titanium Back Glass + Triple-Camera Plateau) */}
         <div
-          className="absolute inset-0 rounded-[44px] bg-gradient-to-br from-[#2a2a30] via-[#151519] to-[#232329] p-[3px] shadow-[0_30px_70px_rgba(0,0,0,0.85),0_0_28px_rgba(255,106,0,0.12)] [backface-visibility:hidden]"
-          style={{ transform: 'rotateY(180deg) translateZ(6px)' }}
+          className="absolute inset-0 rounded-[44px] bg-gradient-to-br from-[#2a2a30] via-[#151519] to-[#232329] p-[3px] shadow-[0_30px_70px_rgba(0,0,0,0.85),0_0_28px_rgba(255,106,0,0.12)]"
+          style={{
+            transform: 'rotateY(180deg) translateZ(6px)',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+          }}
         >
           <div className="w-full h-full rounded-[41px] bg-gradient-to-b from-[#1a1a20] via-[#111115] to-[#17171c] relative overflow-hidden p-4 flex flex-col justify-between border border-white/10">
             {/* Subtle Titanium Brushed Sheen */}
