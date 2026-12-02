@@ -98,7 +98,7 @@ export const SocialLoopBar: React.FC<SocialLoopBarProps> = ({
           rel={item.external ? 'noopener noreferrer' : undefined}
           aria-label={item.name}
           title={item.name}
-          className="relative min-w-0 sm:min-w-[88px] h-10 sm:h-11 px-1 sm:px-3 rounded-xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-white transition-colors overflow-hidden"
+          className="relative min-w-0 sm:min-w-[78px] h-10 sm:h-11 px-1 sm:px-3 rounded-xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-white transition-colors overflow-hidden"
         >
           {shouldReduceMotion ? (
             item.icon

@@ -250,14 +250,6 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase, variant = '
                     className="w-full h-full object-cover object-top relative z-10"
                   />
                 </div>
-
-                <div className="absolute top-10 -left-4 z-20 px-3.5 py-2 rounded-full bg-black/80 border border-white/15 font-mono text-[11px] text-zinc-200">
-                  {portfolioData.hero.location || 'Ambajogai, Maharashtra'}
-                </div>
-
-                <div className="absolute bottom-10 -left-4 z-20 px-3.5 py-2 rounded-full bg-black/80 border border-[#FF6A00]/30 font-mono text-[11px] text-[#FF6A00]">
-                  10+ Full-Stack Apps
-                </div>
               </div>
             </div>
           </div>

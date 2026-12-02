@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
-import { FileText, MapPin, ArrowDown } from 'lucide-react';
+import { FileText, ArrowDown } from 'lucide-react';
 import { SocialLoopBar } from '@/components/SocialLoopBar';
 import { useIntro } from '@/context/IntroContext';
 import type { PortfolioDataType } from '@/context/PortfolioContext';
@@ -142,12 +142,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </button>
           </div>
 
-          {/* 7. CTA row + Social icon buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+          {/* 7. CTA row + SocialLoopBar cleanly stacked below on all viewports */}
+          <div className="flex flex-col items-start gap-3 w-full">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
               <Link
                 to="/contact"
-                className="hero-cta-btn h-12 px-7 rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs tracking-wider uppercase font-bold flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_rgba(255,106,0,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="hero-cta-btn h-12 px-7 rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs tracking-wider uppercase font-bold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-all shadow-[0_0_24px_rgba(255,106,0,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <span>Hire me</span>
                 <span>↗</span>
@@ -155,7 +155,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
               <Link
                 to={portfolioData.hero.cvCtaLink || '/resume'}
-                className="hero-cta-btn h-12 px-7 rounded-full border border-white/25 hover:border-[#FF6A00] bg-black/40 text-white font-mono text-xs tracking-wider uppercase font-semibold flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+                className="hero-cta-btn h-12 px-7 rounded-full border border-white/25 hover:border-[#FF6A00] bg-black/40 text-white font-mono text-xs tracking-wider uppercase font-semibold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
               >
                 <FileText size={14} />
                 <span>View CV</span>
@@ -168,7 +168,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
 
-        {/* RIGHT (5 cols): Height-aware arch photo frame + max 2 floating chips (below role on mobile) */}
+        {/* RIGHT (5 cols): Clean arch photo frame without floating chips */}
         <div className="flex order-2 lg:order-2 lg:col-span-5 justify-center items-center relative mb-6 lg:mb-0">
           <motion.div
             ref={photoStageRef}
@@ -203,26 +203,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     'linear-gradient(to bottom, black 0%, black 88%, transparent 100%)',
                 }}
               />
-            </motion.div>
-
-            {/* Floating Chip 1 (Upper-Left of photo): Location */}
-            <motion.div
-              animate={shouldReduceMotion ? undefined : { y: [0, -3.5, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="hidden sm:flex items-center gap-1.5 absolute top-8 left-0 lg:-left-4 z-20 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-white/10 font-mono text-[11px] text-zinc-200 whitespace-nowrap shadow-xl"
-            >
-              <MapPin size={11} className="text-[#FF6A00]" />
-              <span>{portfolioData.hero.location || 'Ambajogai, Maharashtra'}</span>
-            </motion.div>
-
-            {/* Floating Chip 2 (Lower-Left of photo): 10+ Full-Stack Apps */}
-            <motion.div
-              animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
-              transition={{ duration: 5.1, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
-              className="flex items-center gap-1.5 absolute -bottom-2 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:bottom-10 sm:left-0 lg:-left-4 z-20 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#FF6A00]/30 font-mono text-[11px] text-[#FF6A00] whitespace-nowrap shadow-xl"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-              <span>10+ Full-Stack Apps</span>
             </motion.div>
           </motion.div>
         </div>
