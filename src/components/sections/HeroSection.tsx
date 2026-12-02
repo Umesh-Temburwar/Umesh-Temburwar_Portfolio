@@ -163,7 +163,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             <div className="w-full sm:w-auto">
-              <SocialLoopBar includePhone={false} />
+              <SocialLoopBar />
             </div>
           </div>
         </div>

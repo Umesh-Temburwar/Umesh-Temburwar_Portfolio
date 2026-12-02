@@ -140,23 +140,23 @@ export const LaptopIntro: React.FC = () => {
           }, 200)
         );
 
-        // Start typewriter role boot as screen comes around to front (~1.3s)
+        // Start typewriter role boot right as iPhone finishes 360° spin and faces front (~1.6s)
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('booting');
-          }, 1300)
+          }, 1600)
         );
 
-        // Phase 3 (2.6s): Reveal Mobile Hero inside OLED screen after role finishes typing
+        // Phase 3 (2.9s): Reveal Mobile Hero inside OLED screen after role finishes typing
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('hero');
-          }, 2600)
+          }, 2900)
         );
 
-        // Phase 4 (3.05s -> 4.0s): Smooth GPU dolly into OLED screen
+        // Phase 4 (3.35s -> 4.3s): Smooth GPU dolly into OLED screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -174,17 +174,17 @@ export const LaptopIntro: React.FC = () => {
             if (spill) {
               controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.3, ease: 'easeOut' }));
             }
-          }, 3050)
+          }, 3350)
         );
 
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             markSceneReady();
-          }, 3550)
+          }, 3850)
         );
 
-        // Phase 5 (3.75s -> 4.3s): Seamless crossfade to already-settled mobile Hero
+        // Phase 5 (4.05s -> 4.6s): Seamless crossfade to already-settled mobile Hero
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -199,7 +199,7 @@ export const LaptopIntro: React.FC = () => {
                 completeIntro();
               }
             });
-          }, 3750)
+          }, 4050)
         );
         return;
       }
@@ -251,30 +251,37 @@ export const LaptopIntro: React.FC = () => {
         }, 450)
       );
 
-      // 1.15 - 2.45s: Screen boots (typewriter role) & laptop performs full 360° 3D spin to face camera (0, 0)
+      // 0.95 - 2.15s: Full 360° 3D spin showing Apple logo back lid -> lands facing front
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
-          setBootPhase('booting');
           controlsList.push(
             animate(
               wrapper,
               { rotateX: [-20, -8, 0], rotateY: [-20, -180, -360] },
-              { duration: 1.25, ease: [0.22, 1, 0.36, 1], times: [0, 0.5, 1] }
+              { duration: 1.2, ease: [0.22, 1, 0.36, 1], times: [0, 0.5, 1] }
             )
           );
-        }, 1150)
+        }, 950)
       );
 
-      // 2.45s: Transition screen to Full Hero + Photo layout after role finishes typing
+      // 2.15s: MacBook faces front -> start role typewriter boot clearly visible
+      timers.push(
+        window.setTimeout(() => {
+          if (cancelledRef.current || skippingRef.current) return;
+          setBootPhase('booting');
+        }, 2150)
+      );
+
+      // 3.45s: Transition screen to Full Hero + Photo layout after role finishes typing
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           setBootPhase('hero');
-        }, 2450)
+        }, 3450)
       );
 
-      // 2.9 - 4.2s: Smooth GPU dolly into screen + fade body/shadow
+      // 3.9 - 5.2s: Smooth GPU dolly into screen + fade body/shadow
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
@@ -295,18 +302,18 @@ export const LaptopIntro: React.FC = () => {
           if (spill) {
             controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' }));
           }
-        }, 2900)
+        }, 3900)
       );
 
-      // ~60% of zoom (~3.65s): wake R3F background canvas
+      // ~60% of zoom (~4.65s): wake R3F background canvas
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           markSceneReady();
-        }, 3650)
+        }, 4650)
       );
 
-      // 3.8 - 4.5s: Seamless crossfade overlay 1 -> 0, then unmount
+      // 4.8 - 5.5s: Seamless crossfade overlay 1 -> 0, then unmount
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
@@ -321,7 +328,7 @@ export const LaptopIntro: React.FC = () => {
               completeIntro();
             }
           });
-        }, 3800)
+        }, 4800)
       );
     };
 
