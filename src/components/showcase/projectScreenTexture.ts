@@ -171,15 +171,22 @@ export function drawIphoneOledCanvas(
     ctx.save();
     ctx.translate(0, swipeY);
 
-    // Date & Large Lock Screen Time
+    // Date & Large Lock Screen Time (Real-Time)
+    const now = new Date();
+    const liveDateStr = now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    });
+    const liveTimeStr = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
     ctx.font = '500 24px "Space Grotesk", sans-serif';
-    ctx.fillText('Thursday, December 3', w / 2, 178);
+    ctx.fillText(liveDateStr, w / 2, 178);
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '700 132px "Space Grotesk", sans-serif';
-    ctx.fillText('9:41', w / 2, 282);
+    ctx.fillText(liveTimeStr, w / 2, 282);
 
     // "Umesh Temburwar - Portfolio" Notification Card
     const cardX = 36;

@@ -93,13 +93,13 @@ export const LaptopIntro: React.FC = () => {
       }
 
       if (isMobileDevice) {
-        // Mobile OLED Reveal:
-        // Rises in smoothly with subtle front-facing 14deg yaw settling cleanly (no fake CSS back face).
+        // Mobile Apple iPhone Pro 360° 3D reveal:
+        // Rises in showing the 3D frosted titanium back (Apple logo + triple camera) -> smooth 360° spin to front OLED.
         wrapper.style.willChange = 'transform, opacity';
-        wrapper.style.transform = 'translate3d(0px, 36px, 0px) scale(0.92)';
+        wrapper.style.transform = 'translate3d(0px, 44px, 0px) scale(0.88)';
         wrapper.style.opacity = '0';
         if (body) {
-          body.style.transform = 'rotateX(6deg) rotateY(14deg)';
+          body.style.transform = 'rotateX(12deg) rotateY(220deg)';
         }
 
         if (glow) {
@@ -110,7 +110,7 @@ export const LaptopIntro: React.FC = () => {
         controlsList.push(
           animate(
             wrapper,
-            { opacity: [0, 1], y: [36, 0], scale: [0.92, 1] },
+            { opacity: [0, 1], y: [44, 0], scale: [0.88, 1] },
             { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
           )
         );
@@ -121,7 +121,7 @@ export const LaptopIntro: React.FC = () => {
           }, 450)
         );
 
-        // Phase 2 (0.2s -> 1.25s): Gentle front-facing Apple product settle (14deg -> 0deg)
+        // Phase 2 (0.18s -> 1.72s): Smooth 3D rotation from back side (220deg -> 180deg -> 0deg)
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -129,34 +129,34 @@ export const LaptopIntro: React.FC = () => {
               controlsList.push(
                 animate(
                   body,
-                  { rotateX: [6, 0], rotateY: [14, 0] },
-                  { duration: 1.05, ease: [0.22, 1, 0.36, 1] }
+                  { rotateX: [12, -5, 0], rotateY: [220, 165, 0] },
+                  { duration: 1.54, ease: [0.22, 1, 0.36, 1], times: [0, 0.38, 1] }
                 )
               );
             }
             if (spill) {
-              controlsList.push(animate(spill, { opacity: [0, 0.55] }, { duration: 0.75, ease: 'easeOut' }));
+              controlsList.push(animate(spill, { opacity: [0, 0.55] }, { duration: 0.8, ease: 'easeOut' }));
             }
-          }, 200)
+          }, 180)
         );
 
-        // Start typewriter role boot as screen faces camera (~1.1s)
+        // Start typewriter role boot as OLED front lands facing camera (~1.65s)
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('booting');
-          }, 1100)
+          }, 1650)
         );
 
-        // Phase 3 (2.4s): Reveal Mobile Hero inside OLED screen after role finishes typing
+        // Phase 3 (2.9s): Reveal Mobile Hero inside OLED screen after role finishes typing
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('hero');
-          }, 2400)
+          }, 2900)
         );
 
-        // Phase 4 (2.85s -> 3.75s): Smooth GPU dolly into OLED screen
+        // Phase 4 (3.35s -> 4.25s): Smooth GPU dolly into OLED screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -174,17 +174,17 @@ export const LaptopIntro: React.FC = () => {
             if (spill) {
               controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.3, ease: 'easeOut' }));
             }
-          }, 2850)
+          }, 3350)
         );
 
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             markSceneReady();
-          }, 3350)
+          }, 3850)
         );
 
-        // Phase 5 (3.55s -> 4.1s): Seamless crossfade to already-settled mobile Hero
+        // Phase 5 (4.05s -> 4.6s): Seamless crossfade to already-settled mobile Hero
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -199,7 +199,7 @@ export const LaptopIntro: React.FC = () => {
                 completeIntro();
               }
             });
-          }, 3550)
+          }, 4050)
         );
         return;
       }
