@@ -404,7 +404,13 @@ const AppContent = () => {
   const { data: portfolioData } = usePortfolio();
   const { scrollTo, stop, start } = useSmoothScroll();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | typeof portfolioData.projects[0] | null>(null);
+  const [projectExitPulse, setProjectExitPulse] = useState(0);
   const [creditsOpen, setCreditsOpen] = useState(false);
+
+  const closeProjectModal = () => {
+    setSelectedProject(null);
+    setProjectExitPulse((c) => c + 1);
+  };
   const [activeSection, setActiveSection] = useState('hero');
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const location = useLocation();
@@ -610,6 +616,7 @@ const AppContent = () => {
                     <div className="order-1 lg:order-2 lg:col-span-7">
                       <DeviceShowcase
                         projects={portfolioData.projects}
+                        exitPulse={projectExitPulse}
                         onSelectProject={(proj) => setSelectedProject(proj)}
                       />
                     </div>
@@ -1121,13 +1128,13 @@ const AppContent = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                onClick={() => setSelectedProject(null)}
+                onClick={closeProjectModal}
                 className="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
               />
               <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                initial={{ opacity: 0, scale: 0.9, y: 24 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                exit={{ opacity: 0, scale: 0.84, y: 12 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="relative w-full max-w-4xl bg-[#0f1115] border border-white/10 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden rounded-xl"
               >
@@ -1141,7 +1148,7 @@ const AppContent = () => {
                     </h3>
                   </div>
                   <button
-                    onClick={() => setSelectedProject(null)}
+                    onClick={closeProjectModal}
                     className="p-2 border border-white/10 hover:border-white rounded transition-colors text-zinc-400 hover:text-white"
                   >
                     <X size={20} />

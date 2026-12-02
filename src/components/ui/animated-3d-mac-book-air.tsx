@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface MacbookProps {
-  variant?: 'loop' | 'intro';
+  variant?: 'loop' | 'intro' | 'static';
   screenContent?: React.ReactNode;
   screenRef?: React.Ref<HTMLDivElement>;
   lidRef?: React.Ref<HTMLDivElement>;
@@ -26,6 +26,8 @@ const Macbook: React.FC<MacbookProps> = ({
   className = '',
 }) => {
   const isIntro = variant === 'intro';
+  const isStatic = variant === 'static';
+  const isLoop = variant === 'loop';
   const keyBaseClasses =
     'w-[4.5%] h-[18%] bg-[#363840] float-left m-[0.6%] rounded-[2px] shadow-[0_-1px_0_#191a1e]';
 
@@ -38,17 +40,21 @@ const Macbook: React.FC<MacbookProps> = ({
     >
       <div
         className={`relative w-full h-full [transform-style:preserve-3d] ${
-          !isIntro ? 'animate-[macbookRotate_10s_ease-in-out_infinite]' : ''
+          isLoop ? 'animate-[macbookRotate_10s_ease-in-out_infinite]' : ''
         }`}
         style={{
-          transform: isIntro ? undefined : 'rotateX(-20deg) rotateY(0deg) rotateZ(0deg)',
+          transform: isIntro
+            ? undefined
+            : isStatic
+            ? 'rotateX(-12deg) rotateY(0deg) rotateZ(0deg)'
+            : 'rotateX(-20deg) rotateY(0deg) rotateZ(0deg)',
         }}
       >
         {/* Screen / Lid Assembly */}
         <div
           ref={lidRef}
           className={`absolute inset-0 origin-bottom [transform-style:preserve-3d] rounded-[12px] sm:rounded-[16px] bg-[#2a2c32] bg-[linear-gradient(45deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0)_100%)] shadow-[inset_0_2px_6px_rgba(255,255,255,0.22)] ${
-            !isIntro ? 'animate-[macbookLidScreen_10s_ease-in-out_infinite]' : ''
+            isLoop ? 'animate-[macbookLidScreen_10s_ease-in-out_infinite]' : ''
           }`}
           style={{
             transform: isIntro ? 'rotateX(-90deg)' : 'rotateX(0deg)',
@@ -151,7 +157,7 @@ const Macbook: React.FC<MacbookProps> = ({
       <div
         ref={shadowRef}
         className={`absolute left-[10%] right-[10%] -bottom-[18%] h-8 rounded-full pointer-events-none ${
-          !isIntro ? 'animate-[macbookShadow_10s_ease-in-out_infinite]' : ''
+          isLoop ? 'animate-[macbookShadow_10s_ease-in-out_infinite]' : ''
         }`}
         style={{
           transform: 'rotateX(80deg)',

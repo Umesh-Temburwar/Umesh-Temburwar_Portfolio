@@ -1,6 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Laptop, Smartphone, Compass, ExternalLink } from 'lucide-react';
+import { Laptop, Smartphone, Compass, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Macbook } from '@/components/ui/animated-3d-mac-book-air';
 import { Iphone18Pro } from '@/components/ui/animated-3d-iphone';
 import type { ProjectItem } from '@/data/portfolio';
@@ -12,6 +12,7 @@ const LazyDeviceCanvas3D = React.lazy(() => import('./DeviceCanvas3D'));
 interface DeviceShowcaseProps {
   projects: ProjectItem[];
   onSelectProject: (project: ProjectItem) => void;
+  exitPulse?: number;
 }
 
 function detectAutoDevice(): DeviceKind {
@@ -86,17 +87,20 @@ const FallbackDeviceScreen: React.FC<{
 export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
   projects,
   onSelectProject,
+  exitPulse = 0,
 }) => {
   const shouldReduceMotion = Boolean(useReducedMotion());
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const [autoDevice, setAutoDevice] = useState<DeviceKind>(detectAutoDevice);
-  const [manualOverride, setManualOverride] = useState<DeviceKind | null>(null);
+  // Default Projects showcase to MacBook (on & stationary) while respecting manual toggle
+  const [manualOverride, setManualOverride] = useState<DeviceKind | null>('macbook');
   const activeDevice: DeviceKind = manualOverride ?? autoDevice;
 
   const [isInView, setIsInView] = useState(false);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [enteringProject, setEnteringProject] = useState(false);
   const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
   const [scrollProgress, setScrollProgress] = useState(0);
   const [gyroTilt, setGyroTilt] = useState<{ x: number; y: number } | null>(null);
@@ -272,11 +276,26 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
     return () => window.removeEventListener('deviceorientation', onOrient);
   }, [gyroEnabled]);
 
-  const handleOpenCurrentProject = () => {
-    if (currentSlide?.project) {
+  const handleOpenCurrentProject = useCallback(() => {
+    if (!currentSlide?.project || enteringProject) return;
+    if (shouldReduceMotion) {
       onSelectProject(currentSlide.project);
+      return;
     }
-  };
+    setEnteringProject(true);
+    window.setTimeout(() => {
+      onSelectProject(currentSlide.project!);
+      window.setTimeout(() => setEnteringProject(false), 180);
+    }, 340);
+  }, [currentSlide, enteringProject, onSelectProject, shouldReduceMotion]);
+
+  const handlePrevSlide = useCallback(() => {
+    setActiveSlideIndex((i) => (i - 1 + slides.length) % slides.length);
+  }, [slides.length]);
+
+  const handleNextSlide = useCallback(() => {
+    setActiveSlideIndex((i) => (i + 1) % slides.length);
+  }, [slides.length]);
 
   const canRenderGLB = Boolean(webglOk && !shouldReduceMotion && modelUrl && !modelFailed);
   const isTouch = autoDevice === 'iphone';
@@ -348,20 +367,40 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
         )}
       </div>
 
-      {/* Fixed-height Showcase Stage (zero layout shift on switch, pan-y safe on touch) */}
+      {/* Fixed-height Showcase Stage with Prev/Next controls flanking the device */}
       <div
         role="img"
         aria-label={`Interactive ${activeDevice} preview showing ${currentSlide.title}`}
         className="relative w-full h-[380px] sm:h-[400px] flex items-center justify-center touch-pan-y"
       >
+        <button
+          type="button"
+          onClick={handlePrevSlide}
+          aria-label="Previous project"
+          className="absolute left-0 sm:left-2 z-30 w-11 h-11 rounded-full border border-white/15 bg-black/70 backdrop-blur-md text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center transition-colors shadow-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+        >
+          <ChevronLeft size={18} />
+        </button>
+
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeDevice}
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full h-full flex items-center justify-center"
+            key={`${activeDevice}-${exitPulse}`}
+            initial={
+              exitPulse > 0 && !shouldReduceMotion
+                ? { opacity: 0.35, scale: 1.32 }
+                : { opacity: 0, scale: 0.94 }
+            }
+            animate={
+              enteringProject
+                ? { opacity: 0, scale: 1.75 }
+                : { opacity: 1, scale: 1 }
+            }
+            exit={{ opacity: 0, scale: 0.92 }}
+            transition={{
+              duration: enteringProject ? 0.34 : 0.45,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="w-full h-full flex items-center justify-center px-12"
           >
             {canRenderGLB ? (
               <Suspense
@@ -380,7 +419,7 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
                   activeSlideIndex={activeSlideIndex}
                   isTouch={isTouch}
                   isInView={isInView}
-                  reducedMotion={shouldReduceMotion}
+                  reducedMotion={activeDevice === 'macbook' ? true : shouldReduceMotion}
                   scrollProgress={scrollProgress}
                   pointerOffset={pointerOffset}
                   gyroTilt={gyroTilt}
@@ -389,7 +428,7 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
                 />
               </Suspense>
             ) : (
-              /* Step 8 Fallback: Existing CSS 3D MacBook / iPhone Pro with live project slideshow */
+              /* Step 8 Fallback: Static stationary MacBook (on) / iPhone Pro with live project slideshow */
               <div
                 role="button"
                 tabIndex={0}
@@ -409,9 +448,9 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
                     />
                   </div>
                 ) : (
-                  <div className="w-[290px] sm:w-[380px] md:w-[420px]">
+                  <div className="w-[270px] sm:w-[370px] md:w-[410px]">
                     <Macbook
-                      variant={shouldReduceMotion ? 'intro' : 'loop'}
+                      variant="static"
                       screenContent={<FallbackDeviceScreen slide={currentSlide} compact={false} />}
                     />
                   </div>
@@ -420,6 +459,15 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
             )}
           </motion.div>
         </AnimatePresence>
+
+        <button
+          type="button"
+          onClick={handleNextSlide}
+          aria-label="Next project"
+          className="absolute right-0 sm:right-2 z-30 w-11 h-11 rounded-full border border-white/15 bg-black/70 backdrop-blur-md text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center transition-colors shadow-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+        >
+          <ChevronRight size={18} />
+        </button>
       </div>
 
       {/* Slideshow Dots + Missing Asset Hint (dev/setup notice) */}
