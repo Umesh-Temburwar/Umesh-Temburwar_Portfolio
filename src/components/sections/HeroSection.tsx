@@ -61,7 +61,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ? portfolioData.hero.profilePhoto
       : '/umesh-cutout.png';
 
-  const animState = introDone ? 'visible' : 'hidden';
+  // Keep Hero settled at opacity: 1 underneath LaptopIntro so the dolly-in
+  // crossfades directly onto the final Hero without re-animating text.
+  const animState = 'visible';
+  void introDone;
 
   return (
     <section

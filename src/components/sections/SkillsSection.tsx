@@ -257,18 +257,18 @@ export const SkillsSection: React.FC<{
                 </div>
 
                 {/* Icon + Name + Honest 3-Dot Level Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+                <div className="flex flex-wrap gap-2.5 mb-6">
                   {group.skills.map((skill) => {
                     const dots = LEVEL_DOTS[skill.level];
                     return (
                       <div
                         key={skill.name}
-                        className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.03]"
+                        className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03]"
                         title={`${skill.name} — ${skill.level}`}
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex items-center gap-2">
                           <span className="shrink-0">{skill.icon}</span>
-                          <span className="font-mono text-xs text-zinc-100 truncate">
+                          <span className="font-mono text-xs text-zinc-100 whitespace-nowrap">
                             {skill.name}
                           </span>
                         </div>

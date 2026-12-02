@@ -77,100 +77,98 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
         }`}
       >
         <div
-          className="origin-center bg-[#0a0a0a] text-[#EDEDED] flex flex-col justify-between px-14 py-10 shrink-0"
+          className="origin-center bg-[#0a0a0a] text-[#EDEDED] flex flex-col justify-between px-14 pt-20 pb-8 shrink-0"
           style={{
             width: 1300,
             height: 812,
             transform: `scale(${scale})`,
           }}
         >
-          {/* Top Tagline */}
-          <div className="w-full flex items-center justify-between border-b border-white/10 pb-4 font-mono text-xs text-zinc-400 tracking-[0.2em] uppercase">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#FF6A00]" />
-              <span>ENGINEER. BUILDER. FULL STACK.</span>
-            </div>
-            <span className="text-zinc-500">MAHARASHTRA, INDIA • OPEN FOR ROLES</span>
-          </div>
-
-          {/* Main 12-Col Hero + Photo Layout */}
+          {/* Main 12-Col Hero + Photo Layout (matches HeroSection exactly) */}
           <div className="w-full grid grid-cols-12 gap-12 items-center my-auto">
-            {/* Left Info Card */}
-            <div className="col-span-7 p-8 rounded-2xl bg-black/60 border border-white/10 text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-xs text-[#FF6A00] mb-5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-                <span>OPEN TO SOFTWARE ENGINEERING ROLES</span>
+            {/* Left (7 cols) */}
+            <div className="col-span-7 flex flex-col items-start text-left">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-xs uppercase tracking-wider text-[#FF6A00] mb-5">
+                <span className="w-2 h-2 rounded-full bg-[#FF6A00]" />
+                <span>Open to software engineering roles</span>
               </div>
 
-              <div className="text-6xl leading-[1.04] text-white tracking-tight mb-4">
-                <span className="font-sans font-bold">{firstName} </span>
-                <span className="font-editorial italic font-normal text-[#FF6A00]">{lastName}</span>
+              <div className="text-[74px] leading-[1.02] text-white tracking-tight mb-3">
+                <span className="block font-sans font-bold">{firstName}</span>
+                <span className="block font-editorial italic font-normal text-[#FF6A00]">{lastName}</span>
               </div>
 
               <div className="flex items-center gap-2 font-mono text-sm text-zinc-300 uppercase tracking-widest mb-4">
-                <span className="w-2 h-2 bg-[#FF6A00]" />
-                <span className="text-white font-semibold">{activeRole}</span>
-                <span className="text-zinc-400">• B.Tech Computer Science</span>
+                <span className="w-2 h-2 bg-[#FF6A00] shrink-0" />
+                <span>FULL STACK DEVELOPER — B.TECH COMPUTER SCIENCE</span>
               </div>
 
-              <p className="text-zinc-300 text-base leading-relaxed font-sans mb-6 line-clamp-3">
-                {portfolioData.hero.description}
+              <p className="text-zinc-300 text-base leading-[1.6] font-sans max-w-xl mb-6">
+                I build production-style React, TypeScript &amp; Node.js apps: ERP/POS inventory,
+                hyperlocal e-commerce, and EdTech platforms.
               </p>
 
-              <div className="flex flex-wrap gap-2 mb-6">
-                {(portfolioData.hero.heroStack || []).slice(0, 6).map((tech) => (
+              <div className="flex items-center gap-2 mb-6">
+                {['JavaScript', 'TypeScript', 'SQL', 'Python'].map((tech) => (
                   <span
                     key={tech}
-                    className="font-mono text-xs border border-white/15 bg-white/[0.05] text-zinc-200 px-3 py-1.5 rounded"
+                    className="font-mono text-xs border border-white/10 bg-black/50 text-zinc-200 px-3 py-1.5 rounded-full"
                   >
                     {tech}
                   </span>
                 ))}
+                <span className="font-mono text-xs border border-[#FF6A00]/40 bg-[#FF6A00]/10 text-[#FF6A00] px-3 py-1.5 rounded-full">
+                  +2 more
+                </span>
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="h-11 px-7 rounded-full bg-[#FF6A00] text-black font-mono text-xs tracking-wider uppercase font-bold flex items-center gap-2">
+                <div className="h-12 px-7 rounded-full bg-[#FF6A00] text-black font-mono text-xs tracking-wider uppercase font-bold flex items-center gap-2">
                   <span>Hire me</span>
                   <span>↗</span>
                 </div>
-                <div className="h-11 px-7 rounded-full border border-white/30 bg-black/50 text-white font-mono text-xs tracking-wider uppercase font-semibold flex items-center gap-2">
+                <div className="h-12 px-7 rounded-full border border-white/30 bg-black/40 text-white font-mono text-xs tracking-wider uppercase font-semibold flex items-center gap-2">
                   <span>View CV</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Studio Photo Column */}
+            {/* Right (5 cols): Arch/Pill Photo Frame + 3 Floating Chips */}
             <div className="col-span-5 flex justify-center relative">
-              <div className="relative w-full max-w-[410px] flex items-center justify-center">
+              <div className="relative w-full max-w-[360px] flex items-center justify-center">
                 <div
-                  className="absolute inset-0 rounded-full pointer-events-none"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(255,106,0,0.22) 0%, rgba(255,106,0,0.04) 55%, transparent 72%)',
-                  }}
-                />
-                <div
-                  className="absolute w-[90%] aspect-square rounded-full border border-[#FF6A00]/30 pointer-events-none"
-                  style={{ borderStyle: 'dashed' }}
-                />
-                <img
-                  src={heroPhoto}
-                  alt={`${firstName} ${lastName}`}
-                  className="w-full h-auto object-contain relative z-10"
-                  style={{
-                    maskImage: 'linear-gradient(to bottom, black 0%, black 84%, transparent 100%)',
-                    WebkitMaskImage:
-                      'linear-gradient(to bottom, black 0%, black 84%, transparent 100%)',
-                  }}
-                />
-                <div className="absolute -bottom-2 -left-2 bg-[#111114]/95 border border-white/10 p-3 rounded-lg shadow-2xl font-mono text-xs z-20">
-                  <div className="text-white font-semibold flex items-center gap-2">
+                  className="relative w-full aspect-[4/4.6] overflow-hidden border border-white/10 bg-[#0d0d10]"
+                  style={{ borderRadius: '180px 180px 32px 32px' }}
+                >
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 50% 35%, rgba(255,106,0,0.28) 0%, rgba(255,106,0,0.06) 55%, transparent 75%)',
+                    }}
+                  />
+                  <img
+                    src={heroPhoto}
+                    alt={`${firstName} ${lastName}`}
+                    className="w-full h-full object-cover object-top relative z-10"
+                  />
+                </div>
+
+                <div className="absolute -top-3 right-0 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px] text-white flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                  <span>Available for roles</span>
+                </div>
+
+                <div className="absolute top-1/2 -left-6 -translate-y-1/2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px]">
+                  <div className="text-white font-semibold flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-                    <span>{portfolioData.hero.idCard?.line1 || 'B.Tech CSE, 2022-2026'}</span>
+                    <span>B.Tech CSE 2022-26</span>
                   </div>
-                  <div className="text-zinc-400 text-[11px] mt-0.5">
-                    {portfolioData.hero.idCard?.line2 || 'Ambajogai, Maharashtra'}
-                  </div>
+                  <div className="text-zinc-400 text-[10px]">Ambajogai, IN</div>
+                </div>
+
+                <div className="absolute -bottom-3 right-2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px] text-[#FF6A00]">
+                  3+ Full-Stack Apps
                 </div>
               </div>
             </div>
