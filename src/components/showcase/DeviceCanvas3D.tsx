@@ -467,7 +467,7 @@ const ModelScene: React.FC<ModelSceneProps> = ({
       dDeviationPct = ((dOverH - IPHONE_EXPECTED_D_H) / IPHONE_EXPECTED_D_H) * 100;
     } else {
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      const targetScale = 3.2 / maxDim;
+      const targetScale = 3.5 / maxDim;
       clone.scale.setScalar(targetScale);
       clone.position.set(
         -center.x * targetScale,
