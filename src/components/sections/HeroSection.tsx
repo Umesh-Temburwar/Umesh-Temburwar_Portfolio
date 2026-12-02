@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import { FileText, MapPin, ArrowDown } from 'lucide-react';
-import { SocialLinks } from '@/components/SocialLinks';
+import { SocialLoopBar } from '@/components/SocialLoopBar';
 import { useIntro } from '@/context/IntroContext';
 import type { PortfolioDataType } from '@/context/PortfolioContext';
 
@@ -162,8 +162,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </Link>
             </div>
 
-            <div className="flex items-center gap-2 sm:pl-2">
-              <SocialLinks />
+            <div className="w-full sm:w-auto">
+              <SocialLoopBar includePhone={false} />
             </div>
           </div>
         </div>

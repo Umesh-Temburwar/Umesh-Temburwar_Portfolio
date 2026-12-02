@@ -1,34 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Send, Mail, Phone } from 'lucide-react';
 import emailjs from '@emailjs/browser';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Reveal } from '../components/Reveal';
-import { IconLinkedin as Linkedin, IconInstagram as Instagram } from '../components/icons/BrandIcons';
+import { SocialLoopBar } from '../components/SocialLoopBar';
 import { submitContactMessage } from '../lib/supabase';
 import { usePortfolio } from '../context/PortfolioContext';
 
-// Custom github icon
-const Github = ({ size = 24, className = "" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-    <path d="M9 18c-4.51 2-5-2-7-2" />
-  </svg>
-);
-
 export default function Contact() {
   const { data } = usePortfolio();
-  const shouldReduceMotion = useReducedMotion();
-  const [showLogoNames, setShowLogoNames] = useState(false);
-  const [loopPaused, setLoopPaused] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (shouldReduceMotion || loopPaused) return;
-    const timer = window.setInterval(() => {
-      setShowLogoNames((prev) => !prev);
-    }, 900);
-    return () => window.clearInterval(timer);
-  }, [shouldReduceMotion, loopPaused]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('Unable to send your message. Please try again.');
@@ -122,39 +102,6 @@ export default function Contact() {
       .finally(() => setIsSubmitting(false));
   };
 
-  const socialPlatforms = [
-    {
-      name: 'GitHub',
-      href: data.hero.githubUrl || 'https://github.com/Umesh-Temburwar',
-      external: true,
-      icon: <Github size={22} />,
-    },
-    {
-      name: 'LinkedIn',
-      href: data.hero.linkedinUrl || 'https://www.linkedin.com/in/umesh-temburwar',
-      external: true,
-      icon: <Linkedin className="w-5 h-5" />,
-    },
-    {
-      name: 'Instagram',
-      href: data.hero.instagramUrl || 'https://www.instagram.com/umesh_temburwar',
-      external: true,
-      icon: <Instagram className="w-5 h-5" />,
-    },
-    {
-      name: 'Email',
-      href: `mailto:${data.contact.email || 'umeshtemburwar2002@gmail.com'}`,
-      external: false,
-      icon: <Mail size={22} />,
-    },
-    {
-      name: 'Phone',
-      href: `tel:${(data.contact.phone || '+91 8856087984').replace(/\s+/g, '')}`,
-      external: false,
-      icon: <Phone size={22} />,
-    },
-  ];
-
   return (
     <div className="pt-20 sm:pt-24 px-5 sm:px-6 max-w-6xl mx-auto min-h-[calc(100vh-80px)] text-textMain pb-10">
       <div className="grid grid-cols-12 gap-4 sm:gap-6 lg:gap-8">
@@ -190,55 +137,6 @@ export default function Contact() {
               </div>
             </a>
           </div>
-
-          {/* Mobile-only 0.90s Logo <-> Name animated loop (replaces bottom duplicate on mobile) */}
-          <div
-            className="mt-3 flex flex-wrap lg:hidden items-center justify-between gap-2"
-            onMouseEnter={() => setLoopPaused(true)}
-            onMouseLeave={() => setLoopPaused(false)}
-          >
-            {socialPlatforms.map((item) => (
-              <a
-                key={`mobile-${item.name}`}
-                href={item.href}
-                target={item.external ? '_blank' : undefined}
-                rel={item.external ? 'noopener noreferrer' : undefined}
-                aria-label={item.name}
-                title={item.name}
-                className="relative flex-1 min-w-[62px] h-11 px-2 rounded-xl border border-white/10 bg-black/50 flex items-center justify-center text-white hover:border-[#FF6A00] transition-colors overflow-hidden"
-              >
-                {shouldReduceMotion ? (
-                  item.icon
-                ) : (
-                  <AnimatePresence mode="wait" initial={false}>
-                    {showLogoNames ? (
-                      <motion.span
-                        key="m-name"
-                        initial={{ opacity: 0, rotateX: -75, y: 6 }}
-                        animate={{ opacity: 1, rotateX: 0, y: 0 }}
-                        exit={{ opacity: 0, rotateX: 75, y: -6 }}
-                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                        className="font-mono text-[10px] font-semibold uppercase tracking-wider text-white whitespace-nowrap"
-                      >
-                        {item.name}
-                      </motion.span>
-                    ) : (
-                      <motion.span
-                        key="m-logo"
-                        initial={{ opacity: 0, rotateX: -75, y: 6 }}
-                        animate={{ opacity: 1, rotateX: 0, y: 0 }}
-                        exit={{ opacity: 0, rotateX: 75, y: -6 }}
-                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                        className="flex items-center justify-center"
-                      >
-                        {item.icon}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                )}
-              </a>
-            ))}
-          </div>
         </Reveal>
 
         <Reveal delay={400} className="col-span-12 lg:col-span-6 lg:col-start-7">
@@ -271,59 +169,12 @@ export default function Contact() {
               {isSubmitting ? 'Sending...' : 'Send Message'} {!isSubmitting && <Send size={15} className="group-hover:translate-x-1 transition-transform" />}
             </button>
           </form>
-        </Reveal>
 
-        {/* Desktop Below Form: Logo <-> Name 0.90s Animated Loop (hidden on mobile to avoid duplicate) */}
-        <div
-          className="hidden lg:flex col-span-12 mt-4 pt-6 border-t border-white/10 flex-wrap items-center justify-center gap-4"
-          onMouseEnter={() => setLoopPaused(true)}
-          onMouseLeave={() => setLoopPaused(false)}
-        >
-          {socialPlatforms.map((item) => (
-            <a
-              key={item.name}
-              href={item.href}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              aria-label={item.name}
-              title={item.name}
-              className="relative min-w-[100px] sm:min-w-[116px] h-11 sm:h-12 px-3.5 sm:px-4 rounded-2xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] transition-colors shadow-lg overflow-hidden"
-            >
-              {shouldReduceMotion ? (
-                <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
-                  {item.icon}
-                  <span>{item.name}</span>
-                </span>
-              ) : (
-                <AnimatePresence mode="wait" initial={false}>
-                  {showLogoNames ? (
-                    <motion.span
-                      key="name"
-                      initial={{ opacity: 0, y: 10, scale: 0.92 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -10, scale: 0.92 }}
-                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                      className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-white"
-                    >
-                      {item.name}
-                    </motion.span>
-                  ) : (
-                    <motion.span
-                      key="logo"
-                      initial={{ opacity: 0, y: 10, scale: 0.92 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -10, scale: 0.92 }}
-                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                      className="flex items-center justify-center"
-                    >
-                      {item.icon}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              )}
-            </a>
-          ))}
-        </div>
+          {/* Below Send Message: 0.90s Logo <-> Name white loop */}
+          <div className="mt-5 pt-5 border-t border-white/10">
+            <SocialLoopBar className="justify-between sm:justify-start" />
+          </div>
+        </Reveal>
       </div>
     </div>
   );
