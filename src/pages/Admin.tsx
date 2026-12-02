@@ -118,8 +118,15 @@ export default function Admin() {
     }
   };
 
-  const handleUploadAssetUrl = async (file: File, folder: string): Promise<string | null> => {
-    const res = await uploadAsset(file, folder);
+  const handleUploadAssetUrl = async (
+    file: File,
+    folder: string,
+    bucket = 'assets'
+  ): Promise<string | null> => {
+    const res = await uploadAsset(file, folder, bucket);
+    if (!res.success && res.error) {
+      setToast({ kind: 'err', text: res.error });
+    }
     return res.success ? res.url ?? null : null;
   };
 
@@ -374,7 +381,9 @@ export default function Admin() {
               <AdminProjectsTab
                 draft={draft}
                 onChange={setEditedDraft}
-                onUploadAsset={handleUploadAssetUrl}
+                onUploadAsset={(file, folder) =>
+                  handleUploadAssetUrl(file, folder, 'portfolio-assets')
+                }
               />
             )}
             {activeTab === 'experience' && (

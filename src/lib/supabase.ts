@@ -265,26 +265,30 @@ export async function uploadResumeToSupabase(
 }
 
 /**
- * Upload asset (image, etc.) to Supabase Storage
+ * Upload asset (image, video, etc.) to Supabase Storage
  */
 export async function uploadAssetToSupabase(
   file: File,
-  folder = 'images'
+  folder = 'images',
+  bucket = 'assets'
 ): Promise<{ success: boolean; url?: string; error?: string }> {
   try {
     if (!isSupabaseConfigured()) {
       return { success: false, error: 'Supabase not configured' };
     }
 
-    const fileName = `${folder}/${Date.now()}-${file.name}`;
-    const { data, error } = await supabase.storage.from('assets').upload(fileName, file);
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const fileName = `${folder}/${Date.now()}-${safeName}`;
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .upload(fileName, file, { upsert: true, contentType: file.type || undefined });
 
     if (error) {
       return { success: false, error: error.message };
     }
 
     // Get public URL
-    const { data: publicData } = supabase.storage.from('assets').getPublicUrl(data.path);
+    const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(data.path);
 
     return { success: true, url: publicData.publicUrl };
   } catch (err) {

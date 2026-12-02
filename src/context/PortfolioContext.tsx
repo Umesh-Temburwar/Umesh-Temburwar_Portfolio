@@ -68,7 +68,7 @@ interface PortfolioContextType {
   lastSaved: string | null;
   savePortfolioData: (newData: PortfolioDataType) => Promise<{ success: boolean; error?: string }>;
   uploadResume: (file: File) => Promise<{ success: boolean; url?: string; error?: string }>;
-  uploadAsset: (file: File, folder?: string) => Promise<{ success: boolean; url?: string; error?: string }>;
+  uploadAsset: (file: File, folder?: string, bucket?: string) => Promise<{ success: boolean; url?: string; error?: string }>;
   resetToDefaultData: () => Promise<void>;
   fetchFromCloud: () => Promise<boolean>;
 }
@@ -373,17 +373,35 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     [savePortfolioData]
   );
 
-  // Upload an asset (photo, image) to Supabase Storage
+  // Upload an asset (photo, image, video) to Supabase Storage
   const uploadAsset = useCallback(
-    async (file: File, folder = 'images'): Promise<{ success: boolean; url?: string; error?: string }> => {
+    async (
+      file: File,
+      folder = 'images',
+      bucket = 'assets'
+    ): Promise<{ success: boolean; url?: string; error?: string }> => {
       if (isSupabaseConfigured()) {
-        const res = await uploadAssetToSupabase(file, folder);
+        const res = await uploadAssetToSupabase(file, folder, bucket);
         if (res.success && res.url) {
           return res;
         }
+        // Avoid encoding large binaries/videos as base64 inside JSONB when cloud upload fails
+        if (file.type.startsWith('video/') || file.size > 1024 * 1024 || bucket === 'portfolio-assets') {
+          return {
+            success: false,
+            error: res.error || `Upload failed for bucket "${bucket}"`,
+          };
+        }
       }
 
-      // Fallback: Read as base64 data URL
+      if (file.type.startsWith('video/') || file.size > 1024 * 1024) {
+        return {
+          success: false,
+          error: 'Supabase is required to upload videos or files larger than 1MB.',
+        };
+      }
+
+      // Fallback for small images when offline/unconfigured: Read as base64 data URL
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onloadend = () => {

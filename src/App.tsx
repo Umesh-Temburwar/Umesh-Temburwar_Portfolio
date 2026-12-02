@@ -28,6 +28,7 @@ import { CreditsModal } from '@/components/showcase/CreditsModal';
 import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
 
 const Scene = React.lazy(() => import('@/components/three/Scene'));
+const Admin = React.lazy(() => import('./pages/Admin'));
 
 // --- GITHUB ICON ---
 const Github = ({ size = 20, className = '', ...props }: React.SVGProps<SVGSVGElement> & { size?: number | string }) => (
@@ -470,6 +471,27 @@ const AppContent = () => {
   // Resume summary text
   const resumeSummary =
     "Full Stack Developer (React.js, Node.js) and Computer Science graduate with hands-on experience building responsive web applications and REST APIs using React.js, Next.js, JavaScript, TypeScript, Node.js, Express.js, PostgreSQL, MongoDB, Supabase, and Git.";
+
+  if (location.pathname.startsWith('/admin')) {
+    return (
+      <Routes>
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-[#0a0a0a] text-zinc-400 flex items-center justify-center font-mono text-xs">
+                  Loading Admin CMS...
+                </div>
+              }
+            >
+              <Admin />
+            </Suspense>
+          }
+        />
+      </Routes>
+    );
+  }
 
   const visibilityMap = portfolioData.sectionVisibility as Record<string, boolean> | undefined;
   const emptyListSections: Record<string, boolean> = {
