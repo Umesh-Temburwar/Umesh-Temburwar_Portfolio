@@ -42,6 +42,15 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
   const firstName = dedupedWords[0] || 'Umesh';
   const lastName = dedupedWords.slice(1).join(' ') || 'Temburwar';
   const activeRole = portfolioData.hero.role || 'Full Stack Developer';
+  const roleLine = portfolioData.hero.subtitle
+    ? `${activeRole} — ${portfolioData.hero.subtitle}`
+    : `${activeRole} — B.Tech Computer Science`;
+  const heroStack =
+    portfolioData.hero.heroStack && portfolioData.hero.heroStack.length > 0
+      ? portfolioData.hero.heroStack
+      : ['JavaScript', 'TypeScript', 'SQL', 'Python'];
+  const visibleChips = heroStack.slice(0, 4);
+  const extraChips = Math.max(0, heroStack.length - 4);
   const heroPhoto =
     portfolioData.hero.profilePhoto && portfolioData.hero.profilePhoto !== '/umesh.jpg'
       ? portfolioData.hero.profilePhoto
@@ -90,7 +99,7 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
             <div className="col-span-7 flex flex-col items-start text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-xs uppercase tracking-wider text-[#FF6A00] mb-5">
                 <span className="w-2 h-2 rounded-full bg-[#FF6A00]" />
-                <span>Open to software engineering roles</span>
+                <span>{portfolioData.hero.openToWorkBadge || 'Open to software engineering roles'}</span>
               </div>
 
               <div className="text-[74px] leading-[1.02] text-white tracking-tight mb-3">
@@ -100,16 +109,16 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
 
               <div className="flex items-center gap-2 font-mono text-sm text-zinc-300 uppercase tracking-widest mb-4">
                 <span className="w-2 h-2 bg-[#FF6A00] shrink-0" />
-                <span>FULL STACK DEVELOPER — B.TECH COMPUTER SCIENCE</span>
+                <span>{roleLine}</span>
               </div>
 
-              <p className="text-zinc-300 text-base leading-[1.6] font-sans max-w-xl mb-6">
-                I build production-style React, TypeScript &amp; Node.js apps: ERP/POS inventory,
-                hyperlocal e-commerce, and EdTech platforms.
+              <p className="text-zinc-300 text-base leading-[1.6] font-sans max-w-xl mb-6 line-clamp-3">
+                {portfolioData.hero.description ||
+                  'I build production-style React, TypeScript & Node.js apps: ERP/POS inventory, hyperlocal e-commerce, and EdTech platforms.'}
               </p>
 
               <div className="flex items-center gap-2 mb-6">
-                {['JavaScript', 'TypeScript', 'SQL', 'Python'].map((tech) => (
+                {visibleChips.map((tech) => (
                   <span
                     key={tech}
                     className="font-mono text-xs border border-white/10 bg-black/50 text-zinc-200 px-3 py-1.5 rounded-full"
@@ -117,9 +126,11 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
                     {tech}
                   </span>
                 ))}
-                <span className="font-mono text-xs border border-[#FF6A00]/40 bg-[#FF6A00]/10 text-[#FF6A00] px-3 py-1.5 rounded-full">
-                  +2 more
-                </span>
+                {extraChips > 0 && (
+                  <span className="font-mono text-xs border border-[#FF6A00]/40 bg-[#FF6A00]/10 text-[#FF6A00] px-3 py-1.5 rounded-full">
+                    +{extraChips} more
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-3">
@@ -162,13 +173,15 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
                 <div className="absolute top-1/2 -left-6 -translate-y-1/2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px]">
                   <div className="text-white font-semibold flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-                    <span>B.Tech CSE 2022-26</span>
+                    <span>{portfolioData.hero.idCard?.line1 || 'B.Tech CSE 2022-26'}</span>
                   </div>
-                  <div className="text-zinc-400 text-[10px]">Ambajogai, IN</div>
+                  <div className="text-zinc-400 text-[10px]">
+                    {portfolioData.hero.idCard?.line2 || 'Ambajogai, IN'}
+                  </div>
                 </div>
 
                 <div className="absolute -bottom-3 right-2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px] text-[#FF6A00]">
-                  3+ Full-Stack Apps
+                  {portfolioData.projects.length}+ Full-Stack Apps
                 </div>
               </div>
             </div>

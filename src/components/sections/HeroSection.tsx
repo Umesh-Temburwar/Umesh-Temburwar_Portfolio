@@ -13,7 +13,7 @@ interface HeroSectionProps {
   scrollTo: (target: string | number | HTMLElement, options?: { offset?: number; duration?: number }) => void;
 }
 
-const CORE_HERO_CHIPS = ['JavaScript', 'TypeScript', 'SQL', 'Python'];
+const DEFAULT_HERO_CHIPS = ['JavaScript', 'TypeScript', 'SQL', 'Python'];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   portfolioData,
@@ -61,10 +61,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ? portfolioData.hero.profilePhoto
       : '/umesh-cutout.png';
 
-  // Keep Hero settled at opacity: 1 underneath LaptopIntro so the dolly-in
-  // crossfades directly onto the final Hero without re-animating text.
   const animState = 'visible';
   void introDone;
+
+  const fullStack =
+    portfolioData.hero.heroStack && portfolioData.hero.heroStack.length > 0
+      ? portfolioData.hero.heroStack
+      : DEFAULT_HERO_CHIPS;
+  const visibleChips = fullStack.slice(0, 4);
+  const extraChipCount = Math.max(0, fullStack.length - 4);
+  const roleLine = portfolioData.hero.subtitle
+    ? `${portfolioData.hero.role || 'Full Stack Developer'} — ${portfolioData.hero.subtitle}`
+    : portfolioData.hero.role || 'FULL STACK DEVELOPER — B.TECH COMPUTER SCIENCE';
 
   return (
     <section
@@ -84,7 +92,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-[11px] uppercase tracking-wider text-[#FF6A00] mb-5"
             >
               <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
-              <span>Open to software engineering roles</span>
+              <span>{portfolioData.hero.openToWorkBadge || 'Open to software engineering roles'}</span>
             </motion.div>
 
             {/* 2. Fluid clamp() headline with line-by-line mask reveal (80ms stagger) */}
@@ -122,28 +130,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-sm text-zinc-300 uppercase tracking-widest mb-4"
             >
               <span className="w-2 h-2 bg-[#FF6A00] shrink-0" />
-              <span>FULL STACK DEVELOPER — B.TECH COMPUTER SCIENCE</span>
+              <span>{roleLine}</span>
             </motion.div>
 
-            {/* 4. Concise 2-line value statement (~140 chars) */}
+            {/* 4. Concise 2-line value statement */}
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
               transition={{ duration: 0.5, ease: THEME_CONFIG.motion.ease, delay: 0.32 }}
               className="text-zinc-300 text-[15px] sm:text-base leading-[1.6] font-sans max-w-xl mb-6"
             >
-              I build production-style React, TypeScript &amp; Node.js apps: ERP/POS inventory,
-              hyperlocal e-commerce, and EdTech platforms.
+              {portfolioData.hero.description ||
+                'I build production-style React, TypeScript & Node.js apps: ERP/POS inventory, hyperlocal e-commerce, and EdTech platforms.'}
             </motion.p>
 
-            {/* 5. Tech chips (4 core + "+2 more" scrolling to Skills; horizontal scroll on mobile) */}
+            {/* 5. Tech chips (4 core + "+N more" scrolling to Skills; horizontal scroll on mobile) */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
               transition={{ duration: 0.5, ease: THEME_CONFIG.motion.ease, delay: 0.4 }}
               className="flex items-center gap-2 mb-7 w-full overflow-x-auto pb-1 sm:overflow-visible sm:flex-wrap no-scrollbar"
             >
-              {CORE_HERO_CHIPS.map((tech) => (
+              {visibleChips.map((tech) => (
                 <span
                   key={tech}
                   className="shrink-0 font-mono text-xs border border-white/10 bg-black/50 backdrop-blur-sm text-zinc-200 px-3 py-1.5 rounded-full"
@@ -156,7 +164,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 onClick={() => scrollTo('#skills', { offset: -96, duration: 1.0 })}
                 className="shrink-0 font-mono text-xs border border-[#FF6A00]/40 bg-[#FF6A00]/10 text-[#FF6A00] hover:bg-[#FF6A00] hover:text-black px-3 py-1.5 rounded-full transition-colors cursor-pointer"
               >
-                +2 more
+                {extraChipCount > 0 ? `+${extraChipCount} more` : 'View all skills'}
               </button>
             </motion.div>
 
@@ -264,7 +272,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 className="hidden sm:flex items-center gap-1.5 absolute top-[38%] -right-6 z-20 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10 font-mono text-[11px] text-zinc-200 whitespace-nowrap shadow-xl"
               >
                 <MapPin size={11} className="text-[#FF6A00]" />
-                <span>Ambajogai, MH</span>
+                <span>{portfolioData.hero.location || 'Ambajogai, MH'}</span>
               </motion.div>
 
               {/* Floating Chip 3 (Lower-Left, hidden on small mobile) */}

@@ -1,4 +1,4 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Code2,
@@ -19,15 +19,17 @@ import {
   CreditCard,
   Cloud,
   ChevronDown,
+  Shield,
+  Wrench,
 } from 'lucide-react';
 import { FiGithub } from 'react-icons/fi';
 import { TiltCard3D } from '@/components/TiltCard3D';
 import { useDeviceCapabilities } from '@/hooks/useDeviceCapabilities';
+import { usePortfolio } from '@/context/PortfolioContext';
 
 const SkillsOrbit3D = React.lazy(() => import('@/components/three/SkillsOrbit3D'));
 
 type SkillLevel = 'Primary' | 'Comfortable' | 'Familiar';
-type CategoryKey = 'All' | 'Languages' | 'Frontend' | 'Backend' | 'Databases' | 'Tools';
 
 interface SkillEntry {
   name: string;
@@ -36,7 +38,7 @@ interface SkillEntry {
 }
 
 interface SkillCategoryGroup {
-  key: Exclude<CategoryKey, 'All'>;
+  key: string;
   title: string;
   tagline: string;
   bentoSpan: string;
@@ -44,97 +46,117 @@ interface SkillCategoryGroup {
   skills: SkillEntry[];
 }
 
-const SKILL_CATEGORIES: SkillCategoryGroup[] = [
-  {
-    key: 'Frontend',
-    title: 'Frontend',
-    tagline: 'Responsive component systems, state management & accessible UI.',
-    bentoSpan: 'lg:col-span-6',
-    usedIn: ['Inventory Management System', 'EdTech Learning Platform', 'E-Commerce Storefront'],
-    skills: [
-      { name: 'React.js', level: 'Primary', icon: <Atom size={15} className="text-[#FF6A00]" /> },
-      { name: 'Tailwind CSS', level: 'Primary', icon: <Wind size={15} className="text-[#FF6A00]" /> },
-      { name: 'HTML/CSS', level: 'Primary', icon: <Layout size={15} className="text-[#FF6A00]" /> },
-    ],
-  },
-  {
-    key: 'Backend',
-    title: 'Backend',
-    tagline: 'RESTful services, role-based middleware & transactional workflows.',
-    bentoSpan: 'lg:col-span-6',
-    usedIn: ['Inventory Management System', 'EdTech Learning Platform', 'E-Commerce Storefront'],
-    skills: [
-      { name: 'Node.js', level: 'Primary', icon: <Server size={15} className="text-[#FF6A00]" /> },
-      { name: 'Express.js', level: 'Primary', icon: <Workflow size={15} className="text-[#FF6A00]" /> },
-      { name: 'REST APIs', level: 'Primary', icon: <Globe size={15} className="text-[#FF6A00]" /> },
-    ],
-  },
-  {
-    key: 'Languages',
-    title: 'Languages',
-    tagline: 'Core programming languages for web apps, ETL scripts & CS foundations.',
-    bentoSpan: 'lg:col-span-4',
-    usedIn: ['Inventory Management System', 'E-Commerce Storefront'],
-    skills: [
-      { name: 'JavaScript (ES6+)', level: 'Primary', icon: <Braces size={15} className="text-[#FF6A00]" /> },
-      { name: 'TypeScript', level: 'Primary', icon: <FileCode2 size={15} className="text-[#FF6A00]" /> },
-      { name: 'SQL', level: 'Comfortable', icon: <Database size={15} className="text-[#FF6A00]" /> },
-      { name: 'Python', level: 'Comfortable', icon: <Terminal size={15} className="text-[#FF6A00]" /> },
-      { name: 'C', level: 'Familiar', icon: <Code2 size={15} className="text-[#FF6A00]" /> },
-      { name: 'C++', level: 'Familiar', icon: <Cpu size={15} className="text-[#FF6A00]" /> },
-    ],
-  },
-  {
-    key: 'Databases',
-    title: 'Databases & Cloud',
-    tagline: 'Relational schemas, RLS security, realtime sync & NoSQL basics.',
-    bentoSpan: 'lg:col-span-4',
-    usedIn: ['Inventory Management System', 'EdTech Learning Platform', 'E-Commerce Storefront'],
-    skills: [
-      { name: 'PostgreSQL', level: 'Primary', icon: <Database size={15} className="text-[#FF6A00]" /> },
-      { name: 'Supabase', level: 'Primary', icon: <Cloud size={15} className="text-[#FF6A00]" /> },
-      { name: 'MongoDB', level: 'Comfortable', icon: <HardDrive size={15} className="text-[#FF6A00]" /> },
-      { name: 'Firebase', level: 'Familiar', icon: <Flame size={15} className="text-[#FF6A00]" /> },
-    ],
-  },
-  {
-    key: 'Tools',
-    title: 'Tools',
-    tagline: 'Version control, payment verification & cloud foundations.',
-    bentoSpan: 'lg:col-span-4',
-    usedIn: ['EdTech Learning Platform', 'Inventory Management System'],
-    skills: [
-      { name: 'Git', level: 'Primary', icon: <GitBranch size={15} className="text-[#FF6A00]" /> },
-      { name: 'GitHub', level: 'Primary', icon: <FiGithub size={15} className="text-[#FF6A00]" /> },
-      { name: 'Razorpay (payments)', level: 'Comfortable', icon: <CreditCard size={15} className="text-[#FF6A00]" /> },
-      { name: 'AWS (certified)', level: 'Familiar', icon: <Cloud size={15} className="text-[#FF6A00]" /> },
-    ],
-  },
-];
-
-const FILTER_TABS: CategoryKey[] = ['All', 'Languages', 'Frontend', 'Backend', 'Databases', 'Tools'];
-
 const LEVEL_DOTS: Record<SkillLevel, number> = {
   Primary: 3,
   Comfortable: 2,
   Familiar: 1,
 };
 
-const ALL_TECH_MARQUEE = SKILL_CATEGORIES.flatMap((c) => c.skills.map((s) => s.name));
+const CATEGORY_TAGLINES: Record<string, string> = {
+  Frontend: 'Responsive component systems, state management & accessible UI.',
+  Backend: 'RESTful services, role-based middleware & transactional workflows.',
+  Languages: 'Core programming languages for web apps, ETL scripts & CS foundations.',
+  Databases: 'Relational schemas, RLS security, realtime sync & NoSQL basics.',
+  'Databases & Cloud': 'Relational schemas, RLS security, realtime sync & NoSQL basics.',
+  Tools: 'Version control, testing, payment verification & cloud foundations.',
+  'CS Fundamentals': 'Core computer science foundations, algorithms & system design.',
+};
+
+function getSkillMeta(name: string): { level: SkillLevel; icon: React.ReactNode } {
+  const n = name.toLowerCase();
+  if (n.includes('react')) return { level: 'Primary', icon: <Atom size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('tailwind')) return { level: 'Primary', icon: <Wind size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('html') || n.includes('css')) return { level: 'Primary', icon: <Layout size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('node')) return { level: 'Primary', icon: <Server size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('express') || n.includes('fastapi')) return { level: 'Primary', icon: <Workflow size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('rest') || n.includes('api')) return { level: 'Primary', icon: <Globe size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('auth') || n.includes('security') || n.includes('jwt')) return { level: 'Comfortable', icon: <Shield size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('javascript')) return { level: 'Primary', icon: <Braces size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('typescript')) return { level: 'Primary', icon: <FileCode2 size={15} className="text-[#FF6A00]" /> };
+  if (n === 'sql' || n.includes('postgres')) return { level: 'Primary', icon: <Database size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('python')) return { level: 'Comfortable', icon: <Terminal size={15} className="text-[#FF6A00]" /> };
+  if (n === 'c') return { level: 'Familiar', icon: <Code2 size={15} className="text-[#FF6A00]" /> };
+  if (n === 'c++') return { level: 'Familiar', icon: <Cpu size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('supabase') || n.includes('aws') || n.includes('cloud') || n.includes('docker')) return { level: 'Primary', icon: <Cloud size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('mongo') || n.includes('sqlite')) return { level: 'Comfortable', icon: <HardDrive size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('firebase')) return { level: 'Familiar', icon: <Flame size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('github')) return { level: 'Primary', icon: <FiGithub size={15} className="text-[#FF6A00]" /> };
+  if (n === 'git' || n.includes('git ')) return { level: 'Primary', icon: <GitBranch size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('razorpay')) return { level: 'Comfortable', icon: <CreditCard size={15} className="text-[#FF6A00]" /> };
+  if (n.includes('selenium') || n.includes('postman') || n.includes('linux')) return { level: 'Comfortable', icon: <Wrench size={15} className="text-[#FF6A00]" /> };
+  return { level: 'Comfortable', icon: <Code2 size={15} className="text-[#FF6A00]" /> };
+}
 
 export const SkillsSection: React.FC<{
   scrollTo: (target: string | number | HTMLElement, options?: { offset?: number; duration?: number }) => void;
 }> = ({ scrollTo }) => {
-  const [activeTab, setActiveTab] = useState<CategoryKey>('All');
-  const [openMobileKey, setOpenMobileKey] = useState<string>('Frontend');
+  const { data: portfolioData } = usePortfolio();
+  const [activeTab, setActiveTab] = useState<string>('All');
+  const [openMobileKey, setOpenMobileKey] = useState<string>('');
   const [marqueePaused, setMarqueePaused] = useState(false);
   const caps = useDeviceCapabilities();
   const shouldReduceMotion = useReducedMotion();
 
-  const filtered =
-    activeTab === 'All'
-      ? SKILL_CATEGORIES
-      : SKILL_CATEGORIES.filter((c) => c.key === activeTab);
+  const categories = useMemo<SkillCategoryGroup[]>(() => {
+    const core = portfolioData.skills?.core || [];
+    const projects = portfolioData.projects || [];
+
+    return core
+      .filter((group) => group.category && group.items && group.items.length > 0)
+      .map((group, index, arr) => {
+        const itemsLower = group.items.map((item) => item.toLowerCase());
+        const matchedProjects = projects
+          .filter((proj) =>
+            (proj.tech || []).some((s: string) =>
+              itemsLower.some((it) => s.toLowerCase().includes(it) || it.includes(s.toLowerCase()))
+            )
+          )
+          .slice(0, 3)
+          .map((p) => p.title);
+
+        const usedIn =
+          matchedProjects.length > 0
+            ? matchedProjects
+            : projects.slice(0, 2).map((p) => p.title);
+
+        // Balance 12-col Bento grid cleanly regardless of category count
+        let bentoSpan = 'lg:col-span-4';
+        if (arr.length <= 2) {
+          bentoSpan = 'lg:col-span-6';
+        } else if (arr.length === 4) {
+          bentoSpan = 'lg:col-span-6';
+        } else if (index < 2) {
+          bentoSpan = 'lg:col-span-6';
+        }
+
+        return {
+          key: group.category,
+          title: group.category === 'Databases' ? 'Databases & Cloud' : group.category,
+          tagline: CATEGORY_TAGLINES[group.category] || 'Production-tested tools and capabilities for this role.',
+          bentoSpan,
+          usedIn,
+          skills: group.items.map((name) => {
+            const meta = getSkillMeta(name);
+            return { name, level: meta.level, icon: meta.icon };
+          }),
+        };
+      });
+  }, [portfolioData.skills?.core, portfolioData.projects]);
+
+  const filterTabs = useMemo(() => ['All', ...categories.map((c) => c.key)], [categories]);
+
+  const safeActiveTab = filterTabs.includes(activeTab) ? activeTab : 'All';
+  const filtered = useMemo(
+    () => (safeActiveTab === 'All' ? categories : categories.filter((c) => c.key === safeActiveTab)),
+    [categories, safeActiveTab]
+  );
+
+  const allTechMarquee = useMemo(
+    () => categories.flatMap((c) => c.skills.map((s) => s.name)),
+    [categories]
+  );
+
+  const effectiveMobileKey = openMobileKey || categories[0]?.key || '';
 
   return (
     <section
@@ -152,7 +174,7 @@ export const SkillsSection: React.FC<{
       <div className="relative z-10 mb-8 md:mb-12">
         <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF6A00] mb-3">
           <span className="inline-block w-2 h-2 bg-[#FF6A00]" />
-          <span>02 / SKILLS</span>
+          <span>{portfolioData.sectionMeta?.skills?.num || '02 / SKILLS'}</span>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -205,8 +227,8 @@ export const SkillsSection: React.FC<{
         aria-label="Filter skills by category"
         className="relative z-10 flex items-center gap-2 mb-8 overflow-x-auto pb-2 no-scrollbar"
       >
-        {FILTER_TABS.map((tab) => {
-          const isActive = activeTab === tab;
+        {filterTabs.map((tab) => {
+          const isActive = safeActiveTab === tab;
           return (
             <button
               key={tab}
@@ -236,7 +258,7 @@ export const SkillsSection: React.FC<{
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.3, delay: idx * 0.05 }}
-            className={activeTab === 'All' ? group.bentoSpan : 'col-span-12'}
+            className={safeActiveTab === 'All' ? group.bentoSpan : 'col-span-12'}
           >
             <TiltCard3D
               maxTilt={6}
@@ -289,21 +311,23 @@ export const SkillsSection: React.FC<{
               </div>
 
               {/* Used in Projects Row */}
-              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 mr-1">
-                  Used in:
-                </span>
-                {group.usedIn.map((proj) => (
-                  <button
-                    key={proj}
-                    type="button"
-                    onClick={() => scrollTo('#projects', { offset: -96, duration: 1.0 })}
-                    className="font-mono text-[11px] text-zinc-300 hover:text-[#FF6A00] bg-white/[0.04] border border-white/10 hover:border-[#FF6A00]/40 px-2.5 py-1 rounded-full transition-colors cursor-pointer"
-                  >
-                    {proj} ↗
-                  </button>
-                ))}
-              </div>
+              {group.usedIn.length > 0 && (
+                <div className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 mr-1">
+                    Used in:
+                  </span>
+                  {group.usedIn.map((proj) => (
+                    <button
+                      key={proj}
+                      type="button"
+                      onClick={() => scrollTo('#projects', { offset: -96, duration: 1.0 })}
+                      className="font-mono text-[11px] text-zinc-300 hover:text-[#FF6A00] bg-white/[0.04] border border-white/10 hover:border-[#FF6A00]/40 px-2.5 py-1 rounded-full transition-colors cursor-pointer"
+                    >
+                      {proj} ↗
+                    </button>
+                  ))}
+                </div>
+              )}
             </TiltCard3D>
           </motion.div>
         ))}
@@ -312,7 +336,7 @@ export const SkillsSection: React.FC<{
       {/* MOBILE ACCORDION STACK (< 768px) */}
       <div className="flex flex-col gap-3 md:hidden relative z-10">
         {filtered.map((group) => {
-          const isOpen = openMobileKey === group.key || activeTab !== 'All';
+          const isOpen = effectiveMobileKey === group.key || safeActiveTab !== 'All';
           return (
             <div
               key={group.key}
@@ -320,7 +344,7 @@ export const SkillsSection: React.FC<{
             >
               <button
                 type="button"
-                onClick={() => setOpenMobileKey(isOpen && activeTab === 'All' ? '' : group.key)}
+                onClick={() => setOpenMobileKey(isOpen && safeActiveTab === 'All' ? '' : group.key)}
                 aria-expanded={isOpen}
                 className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between text-left cursor-pointer"
               >
@@ -341,17 +365,17 @@ export const SkillsSection: React.FC<{
               {isOpen && (
                 <div className="px-4 pb-4 pt-1 border-t border-white/10">
                   <p className="text-xs text-zinc-400 font-sans mb-3">{group.tagline}</p>
-                  <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="flex flex-wrap gap-2 mb-3">
                     {group.skills.map((skill) => {
                       const dots = LEVEL_DOTS[skill.level];
                       return (
                         <div
                           key={skill.name}
-                          className="min-h-[44px] flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border border-white/10 bg-white/[0.03]"
+                          className="min-h-[40px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-white/10 bg-white/[0.03]"
                         >
-                          <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="flex items-center gap-1.5">
                             <span className="shrink-0">{skill.icon}</span>
-                            <span className="font-mono text-[11px] text-zinc-100 truncate">
+                            <span className="font-mono text-[11px] text-zinc-100 whitespace-nowrap">
                               {skill.name}
                             </span>
                           </div>
@@ -369,18 +393,20 @@ export const SkillsSection: React.FC<{
                       );
                     })}
                   </div>
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/10">
-                    {group.usedIn.map((proj) => (
-                      <button
-                        key={proj}
-                        type="button"
-                        onClick={() => scrollTo('#projects', { offset: -96, duration: 1.0 })}
-                        className="font-mono text-[10px] text-zinc-300 bg-white/[0.04] border border-white/10 px-2 py-1 rounded-full"
-                      >
-                        {proj}
-                      </button>
-                    ))}
-                  </div>
+                  {group.usedIn.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/10">
+                      {group.usedIn.map((proj) => (
+                        <button
+                          key={proj}
+                          type="button"
+                          onClick={() => scrollTo('#projects', { offset: -96, duration: 1.0 })}
+                          className="font-mono text-[10px] text-zinc-300 bg-white/[0.04] border border-white/10 px-2 py-1 rounded-full"
+                        >
+                          {proj}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -389,28 +415,30 @@ export const SkillsSection: React.FC<{
       </div>
 
       {/* Slim Infinite Tech Marquee (pauses on hover, respects reduced motion) */}
-      <div
-        onMouseEnter={() => setMarqueePaused(true)}
-        onMouseLeave={() => setMarqueePaused(false)}
-        className="mt-10 py-3.5 border-y border-white/10 overflow-hidden bg-black/40 rounded-xl"
-      >
+      {allTechMarquee.length > 0 && (
         <div
-          className={`flex gap-8 whitespace-nowrap w-max ${
-            shouldReduceMotion ? '' : 'animate-[skillsMarquee_28s_linear_infinite]'
-          }`}
-          style={{ animationPlayState: marqueePaused ? 'paused' : 'running' }}
+          onMouseEnter={() => setMarqueePaused(true)}
+          onMouseLeave={() => setMarqueePaused(false)}
+          className="mt-10 py-3.5 border-y border-white/10 overflow-hidden bg-black/40 rounded-xl"
         >
-          {[...ALL_TECH_MARQUEE, ...ALL_TECH_MARQUEE].map((item, i) => (
-            <span
-              key={`${item}-${i}`}
-              className="font-mono text-xs text-zinc-400 uppercase tracking-[0.2em] flex items-center gap-3"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]/70" />
-              {item}
-            </span>
-          ))}
+          <div
+            className={`flex gap-8 whitespace-nowrap w-max ${
+              shouldReduceMotion ? '' : 'animate-[skillsMarquee_28s_linear_infinite]'
+            }`}
+            style={{ animationPlayState: marqueePaused ? 'paused' : 'running' }}
+          >
+            {[...allTechMarquee, ...allTechMarquee].map((item, i) => (
+              <span
+                key={`${item}-${i}`}
+                className="font-mono text-xs text-zinc-400 uppercase tracking-[0.2em] flex items-center gap-3"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]/70" />
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 };
