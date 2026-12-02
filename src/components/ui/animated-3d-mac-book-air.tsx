@@ -31,7 +31,10 @@ const Macbook: React.FC<MacbookProps> = ({
 
   return (
     <div
-      className={`relative w-full aspect-[150/96] [perspective:1200px] select-none ${className}`}
+      className={`relative w-full aspect-[150/96] select-none ${
+        isIntro ? '' : '[perspective:1200px]'
+      } ${className}`}
+      style={isIntro ? { transformStyle: 'preserve-3d' } : undefined}
     >
       <div
         className={`relative w-full h-full [transform-style:preserve-3d] ${
@@ -54,7 +57,11 @@ const Macbook: React.FC<MacbookProps> = ({
           {/* Inner Screen Bezel Face */}
           <div
             className="absolute inset-0 rounded-[12px] sm:rounded-[16px] bg-[#16171b] border border-white/15 p-[3.2%] flex flex-col justify-between"
-            style={{ transform: 'translateZ(2px)' }}
+            style={{
+              transform: 'translateZ(2px)',
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+            }}
           >
             {/* Webcam */}
             <div className="w-1.5 h-1.5 rounded-full bg-black border border-white/10 mx-auto mb-[1%]" />
@@ -82,6 +89,32 @@ const Macbook: React.FC<MacbookProps> = ({
             <span className="text-[7px] sm:text-[8px] font-mono tracking-widest text-zinc-500 text-center mt-[1%]">
               MacBook Air
             </span>
+          </div>
+
+          {/* Outer Aluminum Back Lid with Apple Logo */}
+          <div
+            className="absolute inset-0 rounded-[12px] sm:rounded-[16px] bg-gradient-to-br from-[#34363e] via-[#22242a] to-[#17181d] border border-white/20 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] overflow-hidden"
+            style={{
+              transform: 'rotateY(180deg) translateZ(2px)',
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+            }}
+          >
+            <div
+              className="absolute inset-0 pointer-events-none opacity-40"
+              style={{
+                background:
+                  'linear-gradient(125deg, rgba(255,255,255,0.14) 0%, transparent 45%, rgba(255,106,0,0.06) 100%)',
+              }}
+            />
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="relative z-10 w-[13%] h-auto text-white/55 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+              aria-hidden="true"
+            >
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.59.68-1.11 1.78-.97 2.84 1.04.08 2.09-.52 2.73-1.3z" />
+            </svg>
           </div>
         </div>
 
