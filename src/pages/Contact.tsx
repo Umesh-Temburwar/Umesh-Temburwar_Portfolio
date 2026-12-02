@@ -26,7 +26,7 @@ export default function Contact() {
     if (shouldReduceMotion || loopPaused) return;
     const timer = window.setInterval(() => {
       setShowLogoNames((prev) => !prev);
-    }, 750);
+    }, 900);
     return () => window.clearInterval(timer);
   }, [shouldReduceMotion, loopPaused]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -191,8 +191,12 @@ export default function Contact() {
             </a>
           </div>
 
-          {/* Mobile quick-access social logos row so all logos are visible immediately */}
-          <div className="mt-4 flex lg:hidden items-center justify-between gap-2">
+          {/* Mobile-only 0.90s Logo <-> Name animated loop (replaces bottom duplicate on mobile) */}
+          <div
+            className="mt-4 flex flex-wrap lg:hidden items-center justify-between gap-2"
+            onMouseEnter={() => setLoopPaused(true)}
+            onMouseLeave={() => setLoopPaused(false)}
+          >
             {socialPlatforms.map((item) => (
               <a
                 key={`mobile-${item.name}`}
@@ -201,9 +205,37 @@ export default function Contact() {
                 rel={item.external ? 'noopener noreferrer' : undefined}
                 aria-label={item.name}
                 title={item.name}
-                className="flex-1 h-11 rounded-xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] transition-colors"
+                className="relative flex-1 min-w-[62px] h-11 px-2 rounded-xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] transition-colors overflow-hidden"
               >
-                {item.icon}
+                {shouldReduceMotion ? (
+                  item.icon
+                ) : (
+                  <AnimatePresence mode="wait" initial={false}>
+                    {showLogoNames ? (
+                      <motion.span
+                        key="m-name"
+                        initial={{ opacity: 0, rotateX: -75, y: 6 }}
+                        animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                        exit={{ opacity: 0, rotateX: 75, y: -6 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FF6A00] whitespace-nowrap"
+                      >
+                        {item.name}
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="m-logo"
+                        initial={{ opacity: 0, rotateX: -75, y: 6 }}
+                        animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                        exit={{ opacity: 0, rotateX: 75, y: -6 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="flex items-center justify-center"
+                      >
+                        {item.icon}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                )}
               </a>
             ))}
           </div>
@@ -241,9 +273,9 @@ export default function Contact() {
           </form>
         </Reveal>
 
-        {/* Below Form: Logo <-> Name 0.75s Animated Loop */}
+        {/* Desktop Below Form: Logo <-> Name 0.90s Animated Loop (hidden on mobile to avoid duplicate) */}
         <div
-          className="col-span-12 mt-4 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4"
+          className="hidden lg:flex col-span-12 mt-4 pt-6 border-t border-white/10 flex-wrap items-center justify-center gap-4"
           onMouseEnter={() => setLoopPaused(true)}
           onMouseLeave={() => setLoopPaused(false)}
         >
