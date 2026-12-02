@@ -107,10 +107,18 @@ const FloatingNavBar = ({
 
   const rawNavItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
   const sectionVisMap = portfolioData.sectionVisibility as Record<string, boolean> | undefined;
+  const emptyListSections: Record<string, boolean> = {
+    projects: portfolioData.projects.every((p) => p.visible === false),
+    experience: portfolioData.experience.every((e) => e.visible === false),
+    education: portfolioData.education.every((e) => e.visible === false),
+    certifications: portfolioData.certifications.every((c) => c.visible === false),
+  };
   const visibleNavItems = rawNavItems.filter((item) => {
     if ((item as { visible?: boolean }).visible === false) return false;
     const hashId = item.href.startsWith('#') ? item.href.slice(1) : '';
-    if (hashId && sectionVisMap && sectionVisMap[hashId] === false) return false;
+    if (hashId && ((sectionVisMap && sectionVisMap[hashId] === false) || emptyListSections[hashId])) {
+      return false;
+    }
     return true;
   });
   const maxNavTabs = (portfolioData.navbar as { maxVisibleItems?: number })?.maxVisibleItems;
@@ -415,6 +423,17 @@ const AppContent = () => {
   const resumeSummary =
     "Full Stack Developer (React.js, Node.js) and Computer Science graduate with hands-on experience building responsive web applications and REST APIs using React.js, Next.js, JavaScript, TypeScript, Node.js, Express.js, PostgreSQL, MongoDB, Supabase, and Git.";
 
+  const visibilityMap = portfolioData.sectionVisibility as Record<string, boolean> | undefined;
+  const emptyListSections: Record<string, boolean> = {
+    projects: portfolioData.projects.every((p) => p.visible === false),
+    experience: portfolioData.experience.every((e) => e.visible === false),
+    education: portfolioData.education.every((e) => e.visible === false),
+    certifications: portfolioData.certifications.every((c) => c.visible === false),
+  };
+  const hiddenSectionIds = ['about', 'skills', 'projects', 'experience', 'education', 'certifications', 'contact'].filter(
+    (k) => visibilityMap?.[k] === false || emptyListSections[k]
+  );
+
   return (
     <LayoutGroup>
       <div className="relative min-h-screen bg-[#0A0A0B] text-[#EDEDED] selection:bg-[#FF7A1A]/25 selection:text-[#FF7A1A] z-0">
@@ -428,7 +447,7 @@ const AppContent = () => {
         />
 
         <FloatingNavBar activeSection={activeSection} setActiveSection={setActiveSection} />
-        {location.pathname === '/' && <SectionDotIndicator activeSection={activeSection} />}
+        {location.pathname === '/' && <SectionDotIndicator activeSection={activeSection} hiddenSectionIds={hiddenSectionIds} />}
 
         <main ref={mainRef} className="relative z-10">
           <Routes>
@@ -940,7 +959,12 @@ const AppContent = () => {
                   return (
                     <>
                       {orderedKeys
-                        .filter((secKey) => builtInSections[secKey] && visibilityMap?.[secKey] !== false)
+                        .filter(
+                          (secKey) =>
+                            builtInSections[secKey] &&
+                            visibilityMap?.[secKey] !== false &&
+                            !emptyListSections[secKey]
+                        )
                         .map((secKey) => (
                           <React.Fragment key={secKey}>{builtInSections[secKey]}</React.Fragment>
                         ))}

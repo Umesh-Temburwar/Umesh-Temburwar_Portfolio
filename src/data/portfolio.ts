@@ -121,7 +121,9 @@ export interface SyncedResumeProfile {
     id: string;
     heading: string;
     items: string[];
+    visible?: boolean;
   }>;
+  hiddenSections?: string[];
   updatedAt: string;
 }
 

@@ -4,17 +4,23 @@ import { useSmoothScroll } from '@/context/SmoothScrollContext';
 
 interface SectionDotIndicatorProps {
   activeSection: string;
+  hiddenSectionIds?: string[];
 }
 
-export const SectionDotIndicator: React.FC<SectionDotIndicatorProps> = ({ activeSection }) => {
+export const SectionDotIndicator: React.FC<SectionDotIndicatorProps> = ({
+  activeSection,
+  hiddenSectionIds = [],
+}) => {
   const { scrollTo } = useSmoothScroll();
+  const hiddenSet = new Set(hiddenSectionIds);
+  const visibleRail = MOTION_CONFIG.cameraRail.filter((section) => !hiddenSet.has(section.id));
 
   return (
     <nav
       aria-label="Section progress indicator"
       className="fixed right-4 xl:right-6 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end gap-3 pointer-events-auto"
     >
-      {MOTION_CONFIG.cameraRail.map((section) => {
+      {visibleRail.map((section) => {
         const isActive = activeSection === section.id;
         return (
           <button

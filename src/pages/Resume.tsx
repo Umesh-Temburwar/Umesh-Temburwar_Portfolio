@@ -56,20 +56,27 @@ function A4SheetViewport({ children }: { children: ReactNode }) {
 }
 
 function estimateA4Metrics(profile: SyncedResumeProfile) {
+  const hidden = new Set(profile.hiddenSections || []);
+  const visibleExperiences = hidden.has('experience') ? [] : profile.experiences || [];
+  const visibleProjects = hidden.has('projects') ? [] : profile.projects || [];
+  const visibleEducation = hidden.has('education') ? [] : profile.education || [];
+  const visibleCerts = hidden.has('certifications') ? [] : profile.certifications || [];
+  const visibleCustom = (profile.customSections || []).filter((cs) => cs.visible !== false);
+
   const approxLines =
-    (profile.summary ? Math.ceil(profile.summary.length / 80) : 0) +
-    (profile.skillGroups?.length || 0) * 1.2 +
-    (profile.experiences || []).reduce(
+    (!hidden.has('summary') && profile.summary ? Math.ceil(profile.summary.length / 80) : 0) +
+    (!hidden.has('skills') ? (profile.skillGroups?.length || 0) * 1.2 : 0) +
+    visibleExperiences.reduce(
       (acc, ex) => acc + 1.6 + ex.bullets.reduce((bAcc, b) => bAcc + Math.max(1, Math.ceil(b.length / 78)), 0),
       0
     ) +
-    (profile.projects || []).reduce(
+    visibleProjects.reduce(
       (acc, p) => acc + 2.6 + p.bullets.reduce((bAcc, b) => bAcc + Math.max(1, Math.ceil(b.length / 78)), 0),
       0
     ) +
-    (profile.education?.length || 0) * 1.5 +
-    (profile.certifications?.length || 0) * 1.2 +
-    (profile.customSections || []).reduce((acc, cs) => acc + 1.6 + cs.items.length * 1.4, 0);
+    visibleEducation.length * 1.5 +
+    visibleCerts.length * 1.2 +
+    visibleCustom.reduce((acc, cs) => acc + 1.6 + cs.items.length * 1.4, 0);
 
   const expansion = Math.max(0, Math.min(3.5, (50 - approxLines) / 6.5));
   const e1 = Math.min(expansion, 1);
@@ -128,12 +135,15 @@ export default function Resume() {
   const [viewMode, setViewMode] = useState<'pdf' | 'synced'>('pdf');
 
   const showingSynced = Boolean(syncedProfile && (viewMode === 'synced' || !exists || !url));
+  const hiddenResumeSections = new Set(syncedProfile?.hiddenSections || []);
 
-  const activeExperiences = (syncedProfile?.experiences || []).filter(
-    (ex) => ex.role.trim() || ex.company.trim() || ex.bullets.some((b) => b.trim())
-  );
+  const activeExperiences = hiddenResumeSections.has('experience')
+    ? []
+    : (syncedProfile?.experiences || []).filter(
+        (ex) => ex.role.trim() || ex.company.trim() || ex.bullets.some((b) => b.trim())
+      );
   const activeCustomSections = (syncedProfile?.customSections || []).filter(
-    (cs) => cs.heading.trim() || cs.items.some((it) => it.trim())
+    (cs) => cs.visible !== false && (cs.heading.trim() || cs.items.some((it) => it.trim()))
   );
   const m = syncedProfile ? estimateA4Metrics(syncedProfile) : null;
 
@@ -332,7 +342,7 @@ export default function Resume() {
               </header>
 
               {/* Summary */}
-              {syncedProfile.summary?.trim() && (
+              {!hiddenResumeSections.has('summary') && syncedProfile.summary?.trim() && (
                 <section style={{ marginTop: `${m.sectionGapPx}px`, marginBottom: `${m.itemGapPx}px` }}>
                   <h2
                     style={{ fontSize: `${m.headingFontPx}px` }}
@@ -345,7 +355,7 @@ export default function Resume() {
               )}
 
               {/* Technical Skills */}
-              {syncedProfile.skillGroups.length > 0 && (
+              {!hiddenResumeSections.has('skills') && syncedProfile.skillGroups.length > 0 && (
                 <section style={{ marginTop: `${m.sectionGapPx}px`, marginBottom: `${m.itemGapPx}px` }}>
                   <h2
                     style={{ fontSize: `${m.headingFontPx}px` }}
@@ -403,7 +413,7 @@ export default function Resume() {
               )}
 
               {/* Projects */}
-              {syncedProfile.projects.length > 0 && (
+              {!hiddenResumeSections.has('projects') && syncedProfile.projects.length > 0 && (
                 <section style={{ marginTop: `${m.sectionGapPx}px`, marginBottom: `${m.itemGapPx}px` }}>
                   <h2
                     style={{ fontSize: `${m.headingFontPx}px` }}
@@ -453,7 +463,7 @@ export default function Resume() {
               )}
 
               {/* Education */}
-              {syncedProfile.education.length > 0 && (
+              {!hiddenResumeSections.has('education') && syncedProfile.education.length > 0 && (
                 <section style={{ marginTop: `${m.sectionGapPx}px`, marginBottom: `${m.itemGapPx}px` }}>
                   <h2
                     style={{ fontSize: `${m.headingFontPx}px` }}
@@ -479,7 +489,7 @@ export default function Resume() {
               )}
 
               {/* Certifications */}
-              {syncedProfile.certifications.length > 0 && (
+              {!hiddenResumeSections.has('certifications') && syncedProfile.certifications.length > 0 && (
                 <section style={{ marginTop: `${m.sectionGapPx}px` }} className="last:mb-0">
                   <h2
                     style={{ fontSize: `${m.headingFontPx}px` }}
