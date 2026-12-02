@@ -57,31 +57,37 @@ function A4SheetViewport({ children }: { children: ReactNode }) {
 
 function estimateA4Metrics(profile: SyncedResumeProfile) {
   const approxLines =
-    (profile.summary ? Math.ceil(profile.summary.length / 95) : 0) +
-    (profile.skillGroups?.length || 0) * 1.15 +
-    (profile.experiences || []).reduce((acc, ex) => acc + 1.5 + ex.bullets.length * 1.6, 0) +
-    (profile.projects || []).reduce((acc, p) => acc + 2.5 + p.bullets.length * 1.7, 0) +
-    (profile.education?.length || 0) * 1.4 +
+    (profile.summary ? Math.ceil(profile.summary.length / 80) : 0) +
+    (profile.skillGroups?.length || 0) * 1.2 +
+    (profile.experiences || []).reduce(
+      (acc, ex) => acc + 1.6 + ex.bullets.reduce((bAcc, b) => bAcc + Math.max(1, Math.ceil(b.length / 78)), 0),
+      0
+    ) +
+    (profile.projects || []).reduce(
+      (acc, p) => acc + 2.6 + p.bullets.reduce((bAcc, b) => bAcc + Math.max(1, Math.ceil(b.length / 78)), 0),
+      0
+    ) +
+    (profile.education?.length || 0) * 1.5 +
     (profile.certifications?.length || 0) * 1.2 +
-    (profile.customSections || []).reduce((acc, cs) => acc + 1.5 + cs.items.length * 1.4, 0);
+    (profile.customSections || []).reduce((acc, cs) => acc + 1.6 + cs.items.length * 1.4, 0);
 
-  const expansion = Math.max(0, Math.min(2.6, (44 - approxLines) / 9));
+  const expansion = Math.max(0, Math.min(3.5, (50 - approxLines) / 6.5));
   const e1 = Math.min(expansion, 1);
   const e2 = Math.max(0, expansion - 1);
-  const fontScale = Math.min(1.22, 1 + e1 * 0.16 + e2 * 0.03);
-  const lineScale = Math.min(1.56, 1 + e1 * 0.24 + e2 * 0.14);
+  const fontScale = Math.min(1.22, 1 + e1 * 0.16 + e2 * 0.025);
+  const lineScale = Math.min(1.64, 1 + e1 * 0.24 + e2 * 0.15);
   const ptToPx = 96 / 72;
 
   return {
     bodyFontPx: Number((8.55 * fontScale * ptToPx).toFixed(2)),
-    lineHeight: Number((1.38 * (lineScale / Math.max(fontScale, 1))).toFixed(2)),
+    lineHeight: Number(((11.8 * lineScale) / (8.55 * fontScale)).toFixed(3)),
     nameFontPx: Number((14.5 * Math.min(fontScale, 1.2) * ptToPx).toFixed(2)),
     headlineFontPx: Number((9.4 * fontScale * ptToPx).toFixed(2)),
     headingFontPx: Number((8.8 * fontScale * ptToPx).toFixed(2)),
-    sectionGapPx: Number(((5 + e1 * 9 + e2 * 6.5 + 5) * ptToPx).toFixed(1)),
-    itemGapPx: Number(((2.5 + e1 * 6 + e2 * 4.5) * ptToPx).toFixed(1)),
+    sectionGapPx: Number(((5 + e1 * 9 + e2 * 7.5) * ptToPx).toFixed(1)),
+    itemGapPx: Number(((2.5 + e1 * 6 + e2 * 5.0) * ptToPx).toFixed(1)),
     paddingXPx: Math.round(36 * ptToPx),
-    paddingYPx: Math.round((36 + e1 * 6 + Math.min(e2, 2) * 2) * ptToPx),
+    paddingYPx: Math.round((36 + e1 * 6 + Math.min(e2, 2.5) * 2.5) * ptToPx),
   };
 }
 
@@ -233,7 +239,7 @@ export default function Resume() {
             <article
               id="resume-a4-sheet"
               style={{
-                fontFamily: 'Calibri, Arial, Helvetica, sans-serif',
+                fontFamily: 'Helvetica, Arial, sans-serif',
                 width: `${A4_WIDTH_PX}px`,
                 minHeight: `${A4_HEIGHT_PX}px`,
                 padding: `${m.paddingYPx}px ${m.paddingXPx}px`,
