@@ -1,7 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Send, Mail, Phone } from 'lucide-react';
 import emailjs from '@emailjs/browser';
-import { useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Reveal } from '../components/Reveal';
 import { IconLinkedin as Linkedin, IconInstagram as Instagram } from '../components/icons/BrandIcons';
 import { submitContactMessage } from '../lib/supabase';
@@ -18,8 +18,17 @@ const Github = ({ size = 24, className = "" }) => (
 export default function Contact() {
   const { data } = usePortfolio();
   const shouldReduceMotion = useReducedMotion();
-  const [marqueePaused, setMarqueePaused] = useState(false);
+  const [showLogoNames, setShowLogoNames] = useState(false);
+  const [loopPaused, setLoopPaused] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (shouldReduceMotion || loopPaused) return;
+    const timer = window.setInterval(() => {
+      setShowLogoNames((prev) => !prev);
+    }, 750);
+    return () => window.clearInterval(timer);
+  }, [shouldReduceMotion, loopPaused]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('Unable to send your message. Please try again.');
@@ -215,51 +224,56 @@ export default function Contact() {
           </form>
         </Reveal>
 
-        {/* Below Form: First Social Logos, Then Looping Animated Logo Names */}
-        <div className="col-span-12 mt-6 pt-8 border-t border-white/10 space-y-5">
-          {/* 1. Social Logos Row */}
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            {socialPlatforms.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                target={item.external ? '_blank' : undefined}
-                rel={item.external ? 'noopener noreferrer' : undefined}
-                aria-label={item.name}
-                title={item.name}
-                className="w-12 h-12 rounded-2xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-300 hover:border-[#FF6A00] hover:text-[#FF6A00] hover:-translate-y-0.5 transition-all shadow-lg"
-              >
-                {item.icon}
-              </a>
-            ))}
-          </div>
-
-          {/* 2. Animated Looping Logo Names */}
-          <div
-            onMouseEnter={() => setMarqueePaused(true)}
-            onMouseLeave={() => setMarqueePaused(false)}
-            className="py-3 border-y border-white/10 overflow-hidden bg-black/40 rounded-xl"
-          >
-            <div
-              className={`flex gap-8 whitespace-nowrap w-max ${
-                shouldReduceMotion ? '' : 'animate-[skillsMarquee_18s_linear_infinite]'
-              }`}
-              style={{ animationPlayState: marqueePaused ? 'paused' : 'running' }}
+        {/* Below Form: Logo <-> Name 0.75s Animated Loop */}
+        <div
+          className="col-span-12 mt-6 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+          onMouseEnter={() => setLoopPaused(true)}
+          onMouseLeave={() => setLoopPaused(false)}
+        >
+          {socialPlatforms.map((item) => (
+            <a
+              key={item.name}
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              aria-label={item.name}
+              title={item.name}
+              className="relative min-w-[116px] h-12 px-4 rounded-2xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] transition-colors shadow-lg overflow-hidden"
             >
-              {[...socialPlatforms, ...socialPlatforms, ...socialPlatforms].map((item, idx) => (
-                <a
-                  key={`${item.name}-${idx}`}
-                  href={item.href}
-                  target={item.external ? '_blank' : undefined}
-                  rel={item.external ? 'noopener noreferrer' : undefined}
-                  className="font-mono text-xs text-zinc-300 hover:text-[#FF6A00] uppercase tracking-[0.22em] flex items-center gap-2.5 transition-colors"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
+              {shouldReduceMotion ? (
+                <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
+                  {item.icon}
                   <span>{item.name}</span>
-                </a>
-              ))}
-            </div>
-          </div>
+                </span>
+              ) : (
+                <AnimatePresence mode="wait" initial={false}>
+                  {showLogoNames ? (
+                    <motion.span
+                      key="name"
+                      initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.92 }}
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FF6A00]"
+                    >
+                      {item.name}
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="logo"
+                      initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.92 }}
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="flex items-center justify-center"
+                    >
+                      {item.icon}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              )}
+            </a>
+          ))}
         </div>
       </div>
     </div>
