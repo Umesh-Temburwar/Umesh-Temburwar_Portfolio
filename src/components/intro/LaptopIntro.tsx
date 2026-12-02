@@ -93,9 +93,10 @@ export const LaptopIntro: React.FC = () => {
       }
 
       if (isMobileDevice) {
-        // Mobile iPhone 18 Pro ultra-smooth 3D intro (~3.4s)
+        // Mobile iPhone 18 Pro true 3D intro: start showing rear camera back (165deg),
+        // then smoothly flip 180deg to front OLED screen, boot, and dolly in (~3.8s).
         wrapper.style.transform =
-          'perspective(1200px) translate3d(0px, 48px, 0px) rotateX(12deg) rotateY(-20deg) scale(1)';
+          'perspective(1200px) translate3d(0px, 48px, 0px) rotateX(10deg) rotateY(165deg) scale(1)';
         wrapper.style.opacity = '0';
 
         if (glow) {
@@ -104,8 +105,8 @@ export const LaptopIntro: React.FC = () => {
         controlsList.push(
           animate(
             wrapper,
-            { opacity: [0, 1], y: [48, 0], rotateX: [12, 12], rotateY: [-20, -20] },
-            { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+            { opacity: [0, 1], y: [48, 0], rotateX: [10, 10], rotateY: [165, 155] },
+            { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
           )
         );
 
@@ -115,33 +116,33 @@ export const LaptopIntro: React.FC = () => {
           }, 500)
         );
 
-        // 0.5s: Wake OLED screen + smoothly rotate iPhone 18 Pro to face user
+        // 0.7s: Smooth 3D 180° flip from rear camera back to front OLED display + boot
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('booting');
             if (spill) {
-              controlsList.push(animate(spill, { opacity: [0, 0.55] }, { duration: 0.65, ease: 'easeOut' }));
+              controlsList.push(animate(spill, { opacity: [0, 0.55] }, { duration: 0.75, ease: 'easeOut' }));
             }
             controlsList.push(
               animate(
                 wrapper,
                 { rotateX: 0, rotateY: 0 },
-                { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
+                { duration: 1.05, ease: [0.22, 1, 0.36, 1] }
               )
             );
-          }, 500)
+          }, 700)
         );
 
-        // 1.3s: Reveal Mobile Hero inside iPhone 18 Pro screen
+        // 1.65s: Reveal Mobile Hero inside iPhone 18 Pro screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('hero');
-          }, 1300)
+          }, 1650)
         );
 
-        // 1.95s: Smooth GPU dolly into OLED screen + fade chassis
+        // 2.3s: Smooth GPU dolly into OLED screen + fade shadow/spill
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -159,17 +160,17 @@ export const LaptopIntro: React.FC = () => {
             if (spill) {
               controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.35, ease: 'easeOut' }));
             }
-          }, 1950)
+          }, 2300)
         );
 
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             markSceneReady();
-          }, 2550)
+          }, 2900)
         );
 
-        // 2.75 - 3.35s: Crossfade cleanly to real mobile Hero
+        // 3.1 - 3.7s: Crossfade cleanly to real mobile Hero
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -184,7 +185,7 @@ export const LaptopIntro: React.FC = () => {
                 completeIntro();
               }
             });
-          }, 2750)
+          }, 3100)
         );
         return;
       }
