@@ -230,7 +230,7 @@ const FloatingNavBar = ({
       </AnimatePresence>
 
       {/* Fixed height wrapper to prevent layout shift */}
-      <div className="no-print fixed top-3 left-0 right-0 h-14 lg:h-16 z-50 pointer-events-none">
+      <div className="no-print fixed top-3 left-0 right-0 h-14 lg:h-16 z-[70] pointer-events-none">
         <header
           ref={headerRef}
           className="navbar-gpu-layer top-0 left-1/2 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
@@ -324,40 +324,70 @@ const FloatingNavBar = ({
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            initial={{ opacity: 0, y: -12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.22 }}
-            className="fixed top-20 left-4 right-4 bg-[#0d0f12]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-5 flex flex-col gap-1 lg:hidden z-[75] pointer-events-auto max-h-[75vh] overflow-y-auto"
+            exit={{ opacity: 0, y: -12, scale: 0.97 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed top-20 left-4 right-4 bg-[#0a0a0c]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-5 flex flex-col gap-3 lg:hidden z-[75] pointer-events-auto max-h-[80vh] overflow-y-auto"
           >
-            {navItems.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                onClick={(e) => {
-                  scrollToSection(e, item.href.replace('#', ''));
-                  setIsMobileMenuOpen(false);
-                }}
-                className="min-h-[44px] flex items-center justify-between text-sm font-mono text-zinc-200 hover:text-[#FF7A1A] border-b border-white/5 transition-colors"
+            {/* Drawer Header with explicit Close (X) button */}
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#FF6A00]">
+                <span className="w-2 h-2 rounded-full bg-[#FF6A00]" />
+                <span>Navigation</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Close Navigation Menu"
+                className="w-10 h-10 rounded-full border border-white/15 bg-white/5 text-white hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center transition-colors cursor-pointer"
               >
-                <span>{item.name}</span>
-                <span className="text-xs text-zinc-500">↗</span>
-              </a>
-            ))}
-            <div className="pt-3 flex items-center justify-between">
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Navigation Links */}
+            <div className="flex flex-col gap-1">
+              {navItems.map((item) => {
+                const targetId = item.href.replace('#', '');
+                const isActive = location.pathname === '/' && activeSection === targetId;
+                return (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    onClick={(e) => {
+                      scrollToSection(e, targetId);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-sm font-mono transition-colors ${
+                      isActive
+                        ? 'bg-[#FF6A00]/15 text-[#FF6A00] border border-[#FF6A00]/30 font-semibold'
+                        : 'text-zinc-200 hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <span>{item.name}</span>
+                    <span className={`text-xs ${isActive ? 'text-[#FF6A00]' : 'text-zinc-500'}`}>↗</span>
+                  </a>
+                );
+              })}
+            </div>
+
+            {/* Bottom Action Buttons */}
+            <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2.5">
               <Link
                 to="/resume"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="min-h-[40px] flex items-center text-xs font-mono text-zinc-300 hover:text-white"
+                className="min-h-[44px] rounded-full border border-white/20 bg-white/[0.03] flex items-center justify-center text-xs font-mono uppercase tracking-wider text-white hover:border-[#FF6A00] transition-colors"
               >
-                Resume (CV)
+                View CV
               </Link>
               <Link
                 to="/contact"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="min-h-[40px] flex items-center text-xs font-mono text-[#FF7A1A] hover:underline font-semibold"
+                className="min-h-[44px] rounded-full bg-[#FF6A00] text-black flex items-center justify-center gap-1.5 text-xs font-mono uppercase tracking-wider font-bold hover:bg-[#ff7f24] transition-colors"
               >
-                Get in Touch ↗
+                <span>Let's Talk</span>
+                <span>↗</span>
               </Link>
             </div>
           </motion.div>

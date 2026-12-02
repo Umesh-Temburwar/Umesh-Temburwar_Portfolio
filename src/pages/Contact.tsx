@@ -156,35 +156,35 @@ export default function Contact() {
   ];
 
   return (
-    <div className="pt-28 sm:pt-32 px-6 max-w-7xl mx-auto min-h-[calc(100vh-80px)] text-textMain pb-16">
-      <div className="grid grid-cols-12 gap-8">
+    <div className="pt-24 sm:pt-28 px-5 sm:px-6 max-w-6xl mx-auto min-h-[calc(100vh-80px)] text-textMain pb-12">
+      <div className="grid grid-cols-12 gap-6 lg:gap-8">
 
-        <Reveal delay={200} className="col-span-12 lg:col-span-5 mb-6 lg:mb-0">
-          <h3 className="text-3xl font-bold mb-4 uppercase tracking-tighter">Let's Connect</h3>
-          <p className="text-xl text-textMuted mb-10">
+        <Reveal delay={200} className="col-span-12 lg:col-span-5 mb-2 lg:mb-0">
+          <h3 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3 uppercase tracking-tighter">Let's Connect</h3>
+          <p className="text-base sm:text-lg text-textMuted mb-5 sm:mb-8">
             Find me on these platforms or reach out directly
           </p>
 
-          <div className="flex flex-col gap-5">
-            <a href={`mailto:${data.contact.email || 'umeshtemburwar2002@gmail.com'}`} className="flex items-center gap-5 group">
-              <div className="w-12 h-12 rounded-xl border border-border flex items-center justify-center group-hover:border-[#FF6A00] group-hover:text-[#FF6A00] transition-colors shrink-0">
-                <Mail size={20} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5 sm:gap-4">
+            <a href={`mailto:${data.contact.email || 'umeshtemburwar2002@gmail.com'}`} className="flex items-center gap-4 group p-3 rounded-2xl border border-white/10 bg-black/40 hover:border-[#FF6A00]/50 transition-colors">
+              <div className="w-11 h-11 rounded-xl border border-white/10 flex items-center justify-center group-hover:border-[#FF6A00] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                <Mail size={19} />
               </div>
               <div className="min-w-0">
-                <div className="font-bold text-base group-hover:text-[#FF6A00] transition-colors">Email</div>
-                <div className="text-textMuted font-mono text-xs sm:text-sm truncate">
+                <div className="font-bold text-sm sm:text-base group-hover:text-[#FF6A00] transition-colors">Email</div>
+                <div className="text-textMuted font-mono text-xs truncate">
                   {data.contact.email || 'umeshtemburwar2002@gmail.com'}
                 </div>
               </div>
             </a>
 
-            <a href={`tel:${(data.contact.phone || '+91 8856087984').replace(/\s+/g, '')}`} className="flex items-center gap-5 group">
-              <div className="w-12 h-12 rounded-xl border border-border flex items-center justify-center group-hover:border-[#FF6A00] group-hover:text-[#FF6A00] transition-colors shrink-0">
-                <Phone size={20} />
+            <a href={`tel:${(data.contact.phone || '+91 8856087984').replace(/\s+/g, '')}`} className="flex items-center gap-4 group p-3 rounded-2xl border border-white/10 bg-black/40 hover:border-[#FF6A00]/50 transition-colors">
+              <div className="w-11 h-11 rounded-xl border border-white/10 flex items-center justify-center group-hover:border-[#FF6A00] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                <Phone size={19} />
               </div>
               <div>
-                <div className="font-bold text-base group-hover:text-[#FF6A00] transition-colors">Phone</div>
-                <div className="text-textMuted font-mono text-xs sm:text-sm">
+                <div className="font-bold text-sm sm:text-base group-hover:text-[#FF6A00] transition-colors">Phone</div>
+                <div className="text-textMuted font-mono text-xs">
                   {data.contact.phone || '+91 8856087984'}
                 </div>
               </div>
@@ -196,19 +196,19 @@ export default function Contact() {
           <form
             ref={formRef}
             onSubmit={sendEmail}
-            className="flex flex-col gap-8"
+            className="flex flex-col gap-5 sm:gap-6"
           >
-            <div className="border-b border-border pb-2 focus-within:border-primary transition-colors">
+            <div className="border-b border-border pb-1.5 focus-within:border-primary transition-colors">
               <input name="from_name" type="text" placeholder="Your name" required className="w-full bg-transparent outline-none font-mono text-sm py-2 placeholder:text-textMuted/50 text-textMain" />
             </div>
-            <div className="border-b border-border pb-2 focus-within:border-primary transition-colors">
+            <div className="border-b border-border pb-1.5 focus-within:border-primary transition-colors">
               <input name="from_email" type="email" placeholder="you@email.com" required className="w-full bg-transparent outline-none font-mono text-sm py-2 placeholder:text-textMuted/50 text-textMain" />
             </div>
-            <div className="border-b border-border pb-2 focus-within:border-primary transition-colors">
+            <div className="border-b border-border pb-1.5 focus-within:border-primary transition-colors">
               <input name="subject" type="text" placeholder="Job opportunity / Project inquiry" required className="w-full bg-transparent outline-none font-mono text-sm py-2 placeholder:text-textMuted/50 text-textMain" />
             </div>
-            <div className="border-b border-border pb-2 focus-within:border-primary transition-colors">
-              <textarea name="message" placeholder="Tell me about your project or opportunity..." required rows={4} className="w-full bg-transparent outline-none font-mono text-sm py-2 placeholder:text-textMuted/50 resize-y text-textMain" />
+            <div className="border-b border-border pb-1.5 focus-within:border-primary transition-colors">
+              <textarea name="message" placeholder="Tell me about your project or opportunity..." required rows={3} className="w-full bg-transparent outline-none font-mono text-sm py-2 placeholder:text-textMuted/50 resize-y text-textMain" />
             </div>
 
             {submitStatus === 'success' && (
@@ -218,7 +218,7 @@ export default function Contact() {
               <div className="text-red-500 font-mono text-sm">{errorMessage}</div>
             )}
 
-            <button type="submit" disabled={isSubmitting} className="self-start px-8 py-4 rounded-full bg-[#FF6A00] text-black hover:bg-[#ff7f24] font-mono text-xs font-bold uppercase tracking-widest transition-colors flex items-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="submit" disabled={isSubmitting} className="w-full sm:w-auto self-start px-8 py-3.5 rounded-full bg-[#FF6A00] text-black hover:bg-[#ff7f24] font-mono text-xs font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed">
               {isSubmitting ? 'Sending...' : 'Send Message'} {!isSubmitting && <Send size={15} className="group-hover:translate-x-1 transition-transform" />}
             </button>
           </form>
@@ -226,7 +226,7 @@ export default function Contact() {
 
         {/* Below Form: Logo <-> Name 0.75s Animated Loop */}
         <div
-          className="col-span-12 mt-6 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+          className="col-span-12 mt-4 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4"
           onMouseEnter={() => setLoopPaused(true)}
           onMouseLeave={() => setLoopPaused(false)}
         >
@@ -238,7 +238,7 @@ export default function Contact() {
               rel={item.external ? 'noopener noreferrer' : undefined}
               aria-label={item.name}
               title={item.name}
-              className="relative min-w-[116px] h-12 px-4 rounded-2xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] transition-colors shadow-lg overflow-hidden"
+              className="relative min-w-[100px] sm:min-w-[116px] h-11 sm:h-12 px-3.5 sm:px-4 rounded-2xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-200 hover:border-[#FF6A00] hover:text-[#FF6A00] transition-colors shadow-lg overflow-hidden"
             >
               {shouldReduceMotion ? (
                 <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
