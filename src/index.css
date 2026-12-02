@@ -261,7 +261,21 @@ html.lenis body {
     box-shadow: none !important;
     border-radius: 0 !important;
     padding: 0 !important;
+    margin: 0 !important;
     max-width: 100% !important;
+    width: 100% !important;
+    min-height: auto !important;
+    transform: none !important;
+  }
+
+  .a4-scale-viewport {
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .a4-scale-inner {
+    transform: none !important;
     width: 100% !important;
   }
 }
