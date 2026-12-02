@@ -108,7 +108,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               transition={{ duration: 0.8, ease: THEME_CONFIG.motion.ease, delay: 0.45 }}
               className="text-white/75 text-sm sm:text-base leading-relaxed font-sans max-w-xl mb-6 font-light"
             >
-              {portfolioData.hero.description || resumeSummary}
+              {(portfolioData.hero.description || resumeSummary)
+                .split(/(\*\*[^*]+\*\*)/g)
+                .map((part, i) =>
+                  part.startsWith('**') && part.endsWith('**') ? (
+                    <strong key={i} className="font-semibold text-white">
+                      {part.slice(2, -2)}
+                    </strong>
+                  ) : (
+                    <span key={i}>{part}</span>
+                  )
+                )}
             </motion.p>
 
             {/* Tech Stack Pills */}

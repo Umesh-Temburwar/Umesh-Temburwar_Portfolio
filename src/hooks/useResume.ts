@@ -27,7 +27,9 @@ export function useResume() {
   return {
     url: cacheBustedUrl || pdfUrl,
     downloadUrl: cacheBustedUrl || pdfUrl,
-    filename: 'Umesh_Temburwar_Resume.pdf',
+    filename: data.resume?.syncedProfile?.roleName
+      ? `${data.resume.syncedProfile.fullName}_${data.resume.syncedProfile.roleName}_Resume.pdf`.replace(/\s+/g, '_')
+      : 'Umesh_Temburwar_Resume.pdf',
     size: null,
     uploadedAt: lastSaved,
     exists,

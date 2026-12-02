@@ -47,6 +47,12 @@ CREATE TABLE IF NOT EXISTS public.portfolio_revisions (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE public.portfolio_revisions
+  ADD COLUMN IF NOT EXISTS label TEXT NOT NULL DEFAULT 'Manual snapshot',
+  ADD COLUMN IF NOT EXISTS created_by TEXT NOT NULL DEFAULT 'admin',
+  ADD COLUMN IF NOT EXISTS data JSONB NOT NULL DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
 CREATE INDEX IF NOT EXISTS idx_portfolio_revisions_created_at
   ON public.portfolio_revisions (created_at DESC);
 
