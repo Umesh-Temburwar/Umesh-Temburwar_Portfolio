@@ -131,8 +131,9 @@ export default function Resume() {
   const { data } = usePortfolio();
   const { url, downloadUrl, filename, exists, isLoading } = useResume();
   const syncedProfile = data.resume?.syncedProfile;
-  // Default directly to PDF view when View CV is opened
-  const [viewMode, setViewMode] = useState<'pdf' | 'synced'>('pdf');
+  // Default to synced full-page A4 view when available so the resume fills A4 cleanly;
+  // falls back to PDF view automatically if no syncedProfile exists.
+  const [viewMode, setViewMode] = useState<'pdf' | 'synced'>(syncedProfile ? 'synced' : 'pdf');
 
   const showingSynced = Boolean(syncedProfile && (viewMode === 'synced' || !exists || !url));
   const hiddenResumeSections = new Set(syncedProfile?.hiddenSections || []);
