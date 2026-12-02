@@ -83,9 +83,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       className="hero-section relative grid items-center w-full max-w-6xl mx-auto px-5 md:px-10 pt-[88px] lg:pt-[92px] pb-[56px] overflow-x-clip"
     >
       {/* Main 12-Col Vertically Centered Hero */}
-      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center z-10">
-        {/* LEFT (7 cols): Height-aware vertical rhythm */}
-        <div className="hero-left order-2 lg:order-1 lg:col-span-7 flex flex-col items-start text-left">
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center z-10">
+        {/* LEFT (7 cols): Role section first on both mobile and desktop */}
+        <div className="hero-left order-1 lg:order-1 lg:col-span-7 flex flex-col items-start text-left">
           {/* 1. Open-to-work pill */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -219,8 +219,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </motion.div>
         </div>
 
-        {/* RIGHT (5 cols): Height-aware arch photo frame + max 2 floating chips */}
-        <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center items-center relative">
+        {/* RIGHT (5 cols): Height-aware arch photo frame + max 2 floating chips (below role on mobile) */}
+        <div className="order-2 lg:order-2 lg:col-span-5 flex justify-center items-center relative mb-6 lg:mb-0">
           <motion.div
             ref={photoStageRef}
             onPointerMove={handlePhotoMove}

@@ -90,10 +90,17 @@ export const ParticlesField: React.FC<ParticlesFieldProps> = ({
 
     for (let i = 0; i < seeds.length; i++) {
       const s = seeds[i];
-      const yOffset = Math.sin(t * s.speed * speedFactor + s.phase) * 0.22;
-      const xOffset = Math.cos(t * s.speed * 0.6 * speedFactor + s.phase) * 0.12;
-      dummy.position.set(s.x + xOffset, s.y + yOffset, s.z);
-      dummy.scale.setScalar(s.scale);
+      // Dots stream inward from outer perimeter toward the center in a continuous loop
+      const cycle = (t * 0.085 * s.speed * speedFactor + s.phase / (Math.PI * 2)) % 1;
+      const inward = 1 - cycle; // 1.0 (outer) -> 0.0 (center)
+      const spiralAngle = cycle * 0.65 + s.phase;
+      const x = s.x * inward + Math.cos(spiralAngle) * 0.25 * inward;
+      const y = 0.8 + (s.y - 0.8) * inward + Math.sin(spiralAngle) * 0.2 * inward;
+      const z = -1.5 + (s.z + 1.5) * inward;
+      const pulseScale = s.scale * (0.45 + 0.85 * Math.sin(cycle * Math.PI));
+
+      dummy.position.set(x, y, z);
+      dummy.scale.setScalar(pulseScale);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }
