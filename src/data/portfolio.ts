@@ -73,6 +73,70 @@ export interface CertificationItem {
   visible?: boolean;
 }
 
+export interface SyncedResumeProfile {
+  id: string;
+  roleName: string;
+  fullName: string;
+  headline: string;
+  phone: string;
+  email: string;
+  location: string;
+  linkedinUrl: string;
+  githubUrl: string;
+  portfolioUrl: string;
+  summary: string;
+  skillGroups: Array<{ id: string; category: string; items: string }>;
+  experiences?: Array<{
+    id: string;
+    role: string;
+    company: string;
+    duration: string;
+    location: string;
+    bullets: string[];
+  }>;
+  projects: Array<{
+    id: string;
+    title: string;
+    repoUrl: string;
+    liveUrl?: string;
+    techStack: string;
+    bullets: string[];
+  }>;
+  education: Array<{
+    id: string;
+    institution: string;
+    degree: string;
+    year: string;
+    score: string;
+    location: string;
+  }>;
+  certifications: Array<{
+    id: string;
+    title: string;
+    issuer: string;
+    year: string;
+    url?: string;
+  }>;
+  updatedAt: string;
+}
+
+export interface CustomSectionItem {
+  id: string;
+  navLabel: string;
+  tag: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  items: string[];
+  visible: boolean;
+}
+
+export interface SectionHeaderMeta {
+  num: string;
+  title: string;
+  subtitle: string;
+}
+
 export const portfolioData = {
   header: {
     logo: "UMESH TEMBURWAR",
@@ -88,6 +152,7 @@ export const portfolioData = {
     avatarUrl: "/umesh-cutout.png",
     ctaText: "Let's talk",
     ctaLink: "/contact",
+    maxVisibleItems: 0,
     items: [
       { name: "About", href: "#about", visible: true },
       { name: "Skills", href: "#skills", visible: true },
@@ -110,6 +175,15 @@ export const portfolioData = {
     certifications: true,
     contact: true,
   },
+  sectionMeta: {
+    about: { num: '01 / ABOUT ME', title: 'About Me', subtitle: 'THE PERSON BEHIND THE WORK' },
+    skills: { num: '02 / SKILLS', title: 'Skills & Technologies', subtitle: 'CORE ARSENAL & MODERN TOOLING' },
+    projects: { num: '03 / PROJECTS', title: 'Featured Projects', subtitle: 'SELECT CASE STUDIES & PRODUCTION WORK' },
+    experience: { num: '04 / EXPERIENCE', title: 'Work Experience', subtitle: 'PROJECT COORDINATION & TECHNICAL ROLES' },
+    education: { num: '05 / EDUCATION', title: 'Education', subtitle: 'ACADEMIC BACKGROUND & FORMAL STUDIES' },
+    certifications: { num: '06 / CERTIFICATIONS', title: 'Certifications & Credentials', subtitle: 'VERIFIED TECHNICAL ACHIEVEMENTS' },
+  } as Record<string, SectionHeaderMeta>,
+  customSections: [] as CustomSectionItem[],
   hero: {
     name: "Umesh Temburwar",
     title: "Computer Science Engineer | Full-Stack Developer | React · Node.js · TypeScript",
@@ -402,7 +476,12 @@ export const portfolioData = {
   resume: {
     // TODO: Place your PDF file in the public/resume/ folder and update this path if different
     pdfUrl: "/Umesh-Temburwar-OCT.pdf",
-    exists: true // TODO: Set this to true when the resume file is actually placed in the folder
+    exists: true, // TODO: Set this to true when the resume file is actually placed in the folder
+  } as {
+    pdfUrl: string;
+    exists: boolean;
+    syncedProfile?: SyncedResumeProfile;
+    syncedAt?: string;
   },
   contact: {
     tag: "■ 07 / INITIATE A CONVERSATION",

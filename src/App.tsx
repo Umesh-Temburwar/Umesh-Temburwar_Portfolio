@@ -104,7 +104,10 @@ const FloatingNavBar = ({
   const navigate = useNavigate();
 
   const rawNavItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
-  const navItems = rawNavItems.filter((item) => (item as { visible?: boolean }).visible !== false);
+  const visibleNavItems = rawNavItems.filter((item) => (item as { visible?: boolean }).visible !== false);
+  const maxNavTabs = (portfolioData.navbar as { maxVisibleItems?: number })?.maxVisibleItems;
+  const navItems =
+    maxNavTabs && maxNavTabs > 0 ? visibleNavItems.slice(0, maxNavTabs) : visibleNavItems;
 
   // Single Lenis scroll source with ref + transform-only class toggle (zero React re-renders on scroll)
   useEffect(() => {
@@ -464,9 +467,9 @@ const AppContent = () => {
                 {portfolioData.sectionVisibility?.about !== false && (
                 <section id="about" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="01 / ABOUT ME"
-                    title={portfolioData.about.title || "About Me"}
-                    subtitle={portfolioData.about.subtitle || "THE PERSON BEHIND THE WORK"}
+                    num={portfolioData.sectionMeta?.about?.num || "01 / ABOUT ME"}
+                    title={portfolioData.sectionMeta?.about?.title || portfolioData.about.title || "About Me"}
+                    subtitle={portfolioData.sectionMeta?.about?.subtitle || portfolioData.about.subtitle || "THE PERSON BEHIND THE WORK"}
                   />
 
                   {/* Impact Metrics Row (AnimatedTable stats count-up at 60% visible) */}
@@ -542,9 +545,9 @@ const AppContent = () => {
                 {portfolioData.sectionVisibility?.skills !== false && (
                 <section id="skills" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="02 / SKILLS"
-                    title="Skills & Technologies"
-                    subtitle="CORE ARSENAL & MODERN TOOLING"
+                    num={portfolioData.sectionMeta?.skills?.num || "02 / SKILLS"}
+                    title={portfolioData.sectionMeta?.skills?.title || "Skills & Technologies"}
+                    subtitle={portfolioData.sectionMeta?.skills?.subtitle || "CORE ARSENAL & MODERN TOOLING"}
                   />
 
                   <AnimatedTable variant="skills" className="rounded-xl overflow-hidden">
@@ -592,9 +595,9 @@ const AppContent = () => {
                 {portfolioData.sectionVisibility?.projects !== false && (
                 <section id="projects" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="03 / PROJECTS"
-                    title="Featured Projects"
-                    subtitle="SELECT CASE STUDIES & PRODUCTION WORK"
+                    num={portfolioData.sectionMeta?.projects?.num || "03 / PROJECTS"}
+                    title={portfolioData.sectionMeta?.projects?.title || "Featured Projects"}
+                    subtitle={portfolioData.sectionMeta?.projects?.subtitle || "SELECT CASE STUDIES & PRODUCTION WORK"}
                   />
 
                   <AnimatedTable variant="projects" className="rounded-xl">
@@ -708,9 +711,9 @@ const AppContent = () => {
                 {portfolioData.sectionVisibility?.experience !== false && (
                 <section id="experience" ref={experienceRef} className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="04 / EXPERIENCE"
-                    title="Work Experience"
-                    subtitle="PROJECT COORDINATION & TECHNICAL ROLES"
+                    num={portfolioData.sectionMeta?.experience?.num || "04 / EXPERIENCE"}
+                    title={portfolioData.sectionMeta?.experience?.title || "Work Experience"}
+                    subtitle={portfolioData.sectionMeta?.experience?.subtitle || "PROJECT COORDINATION & TECHNICAL ROLES"}
                   />
 
                   <div className="col-span-12 lg:col-span-10 lg:col-start-2 relative">
@@ -760,9 +763,9 @@ const AppContent = () => {
                 {portfolioData.sectionVisibility?.education !== false && (
                 <section id="education" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="05 / EDUCATION"
-                    title="Education"
-                    subtitle="ACADEMIC BACKGROUND & FORMAL STUDIES"
+                    num={portfolioData.sectionMeta?.education?.num || "05 / EDUCATION"}
+                    title={portfolioData.sectionMeta?.education?.title || "Education"}
+                    subtitle={portfolioData.sectionMeta?.education?.subtitle || "ACADEMIC BACKGROUND & FORMAL STUDIES"}
                   />
 
                   <AnimatedTable variant="default" className="rounded-xl">
@@ -830,9 +833,9 @@ const AppContent = () => {
                 {portfolioData.sectionVisibility?.certifications !== false && (
                 <section id="certifications" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="06 / CERTIFICATIONS"
-                    title="Certifications & Credentials"
-                    subtitle="VERIFIED TECHNICAL ACHIEVEMENTS"
+                    num={portfolioData.sectionMeta?.certifications?.num || "06 / CERTIFICATIONS"}
+                    title={portfolioData.sectionMeta?.certifications?.title || "Certifications & Credentials"}
+                    subtitle={portfolioData.sectionMeta?.certifications?.subtitle || "VERIFIED TECHNICAL ACHIEVEMENTS"}
                   />
 
                   <AnimatedTable variant="certifications" className="rounded-xl">
@@ -949,6 +952,38 @@ const AppContent = () => {
                   </div>
                 </section>
                 )}
+
+                {/* CUSTOM CMS SECTIONS */}
+                {(portfolioData.customSections || [])
+                  .filter((sec) => sec.visible !== false)
+                  .map((sec) => (
+                    <section
+                      key={sec.id}
+                      id={sec.id}
+                      className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim"
+                    >
+                      <SectionHeader
+                        num={sec.tag}
+                        title={sec.title}
+                        subtitle={sec.subtitle}
+                      />
+                      {sec.description && (
+                        <p className="text-sm md:text-base text-zinc-400 font-sans leading-relaxed max-w-3xl mb-6">
+                          {sec.description}
+                        </p>
+                      )}
+                      {sec.items && sec.items.length > 0 && (
+                        <ul className="space-y-3 border border-white/10 bg-[#111114]/90 rounded-xl p-6 sm:p-8">
+                          {sec.items.map((item, idx) => (
+                            <li key={idx} className="flex items-start gap-3 text-sm text-zinc-200 font-sans">
+                              <span className="text-[#FF7A1A] font-mono text-xs mt-1">■</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  ))}
               </>
             } />
 

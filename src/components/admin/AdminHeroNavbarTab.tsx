@@ -114,6 +114,56 @@ export function AdminHeroNavbarTab({
             </Field>
           </div>
 
+          <div className="rounded-xl border border-white/10 bg-[#0A0A0B] p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-semibold text-zinc-200">
+                Navbar Tab Limit (Kitne Tabs Show Karne Hain)
+              </div>
+              <p className="text-[11px] text-zinc-400">
+                Showing{' '}
+                <span className="text-[#FF7A1A] font-semibold">
+                  {navbar.maxVisibleItems && navbar.maxVisibleItems > 0
+                    ? Math.min(
+                        navbar.maxVisibleItems,
+                        navbar.items.filter((i) => i.visible !== false).length
+                      )
+                    : navbar.items.filter((i) => i.visible !== false).length}
+                </span>{' '}
+                of {navbar.items.filter((i) => i.visible !== false).length} active links (0 = All).
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[0, 3, 4, 5, 6, 7].map((count) => {
+                const current = navbar.maxVisibleItems || 0;
+                const active = current === count;
+                return (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => updateNavbar({ maxVisibleItems: count })}
+                    className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
+                      active
+                        ? 'bg-[#FF7A1A] text-black font-semibold'
+                        : 'border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {count === 0 ? 'All' : count}
+                  </button>
+                );
+              })}
+              <input
+                type="number"
+                min={0}
+                max={20}
+                value={navbar.maxVisibleItems ?? 0}
+                onChange={(e) =>
+                  updateNavbar({ maxVisibleItems: Math.max(0, Number(e.target.value) || 0) })
+                }
+                className="w-16 rounded-md border border-white/10 bg-[#111114] px-2 py-1 text-center text-xs text-white focus:border-[#FF7A1A] focus:outline-none"
+              />
+            </div>
+          </div>
+
           <div className="space-y-2 pt-2">
             {navbar.items.map((item, idx) => (
               <div
