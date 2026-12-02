@@ -212,7 +212,7 @@ const FloatingNavBar = ({
       </AnimatePresence>
 
       {/* Fixed height wrapper to prevent layout shift */}
-      <div className="fixed top-4 left-0 right-0 h-14 z-[70] pointer-events-none">
+      <div className="no-print fixed top-4 left-0 right-0 h-14 z-[70] pointer-events-none">
         <header
           ref={headerRef}
           className="navbar-gpu-layer top-0 left-1/2 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
@@ -1014,7 +1014,7 @@ const AppContent = () => {
         </AnimatePresence>
 
         {/* 3-COLUMN FOOTER */}
-        <footer className="py-8 border-t border-white/10 px-6 md:px-10 lg:px-12 bg-[#070708]/85 backdrop-blur-md">
+        <footer className="no-print py-8 border-t border-white/10 px-6 md:px-10 lg:px-12 bg-[#070708]/85 backdrop-blur-md">
           <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-4 md:gap-6 font-mono text-xs text-zinc-500 uppercase tracking-widest text-center">
             {/* Left Column: Copyright */}
             <div className="md:text-left">

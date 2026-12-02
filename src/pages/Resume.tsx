@@ -1,13 +1,30 @@
 import { useState } from 'react';
-import { Download, ExternalLink, FileText, Printer } from 'lucide-react';
+import { Download, ExternalLink, FileText, Globe, Mail, Phone, Printer } from 'lucide-react';
+import { PdfCanvasViewer } from '../components/PdfCanvasViewer';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useResume } from '../hooks/useResume';
+
+function LinkedInLogoIcon({ className = 'w-3 h-3 shrink-0' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+    </svg>
+  );
+}
+
+function GitHubLogoIcon({ className = 'w-3 h-3 shrink-0' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+    </svg>
+  );
+}
 
 function renderInlineBold(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, idx) =>
     part.startsWith('**') && part.endsWith('**') ? (
-      <strong key={idx} className="font-semibold text-zinc-950">
+      <strong key={idx} className="font-bold text-black">
         {part.slice(2, -2)}
       </strong>
     ) : (
@@ -25,8 +42,18 @@ export default function Resume() {
 
   const showingSynced = Boolean(syncedProfile && (viewMode === 'synced' || !exists || !url));
 
+  const activeExperiences = (syncedProfile?.experiences || []).filter(
+    (ex) => ex.role.trim() || ex.company.trim() || ex.bullets.some((b) => b.trim())
+  );
+  const activeCustomSections = (syncedProfile?.customSections || []).filter(
+    (cs) => cs.heading.trim() || cs.items.some((it) => it.trim())
+  );
+
   return (
-    <div className="pt-24 sm:pt-28 pb-16 px-3 sm:px-6 w-full min-h-screen flex flex-col items-center bg-background text-textMain overflow-x-hidden">
+    <div
+      id="resume-print-wrapper"
+      className="pt-24 sm:pt-28 pb-16 px-3 sm:px-6 w-full min-h-screen flex flex-col items-center bg-background text-textMain overflow-x-hidden"
+    >
       {isLoading ? (
         <div className="flex flex-col items-center justify-center flex-1 gap-4 py-20">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -34,7 +61,7 @@ export default function Resume() {
         </div>
       ) : exists && url && !showingSynced ? (
         <div className="w-full max-w-[900px] space-y-3 sm:space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-[#111114] p-3 sm:px-4 text-xs">
+          <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-[#111114] p-3 sm:px-4 text-xs">
             <div className="flex items-center gap-2 text-zinc-300 min-w-0">
               <FileText className="w-4 h-4 text-[#FF7A1A] shrink-0" />
               <span className="font-mono truncate">{filename}</span>
@@ -72,16 +99,13 @@ export default function Resume() {
             </div>
           </div>
 
-          <div className="w-full h-[72vh] sm:h-[78vh] md:h-[82vh] shadow-2xl rounded-md overflow-hidden border border-white/10 bg-white">
-            <iframe
-              src={`${url.split('#')[0]}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-              className="w-full h-full border-none bg-white"
-              title={filename || 'Resume PDF'}
-            />
-          </div>
+          <PdfCanvasViewer
+            url={url}
+            onFallbackText={syncedProfile ? () => setViewMode('synced') : undefined}
+          />
         </div>
       ) : syncedProfile ? (
-        <div className="w-full max-w-[860px] space-y-4">
+        <div className="w-full max-w-[820px] space-y-4">
           <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#111114] p-3.5 sm:px-4 sm:py-3 text-xs">
             <div className="flex items-center gap-2 text-zinc-300 min-w-0">
               <FileText className="w-4 h-4 text-[#FF7A1A] shrink-0" />
@@ -100,6 +124,18 @@ export default function Resume() {
                   Direct PDF View
                 </button>
               )}
+              {exists && url && (
+                <a
+                  href={downloadUrl || url}
+                  download={filename || 'resume.pdf'}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-lg border border-white/15 text-zinc-200 hover:border-[#FF7A1A] inline-flex items-center gap-1.5 min-h-[38px]"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#FF7A1A]" />
+                  <span>Download PDF</span>
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => window.print()}
@@ -111,99 +147,139 @@ export default function Resume() {
             </div>
           </div>
 
-          <article className="bg-white text-zinc-900 rounded-lg sm:rounded-md shadow-2xl p-4 sm:p-8 md:p-10 space-y-4 sm:space-y-5 font-sans text-[12.5px] sm:text-[13px] leading-relaxed break-words">
-            <header className="border-b-2 border-zinc-900 pb-3 text-center space-y-1">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-wide uppercase text-zinc-950">
+          <article
+            id="resume-a4-sheet"
+            style={{ fontFamily: 'Calibri, Arial, Helvetica, sans-serif' }}
+            className="bg-white text-black border border-stone-300 shadow-2xl rounded-sm px-5 py-5 sm:px-8 sm:py-6 text-[11.5px] leading-[1.4] break-words"
+          >
+            {/* Header (1:1 match with Resume Studio & generated ATS PDF) */}
+            <header className="border-b-[1.5px] border-black pb-2 mb-2.5 text-center">
+              <h1 className="text-[19px] font-bold tracking-tight text-black uppercase">
                 {syncedProfile.fullName}
               </h1>
-              <p className="text-xs sm:text-sm font-medium text-zinc-700">
-                {syncedProfile.headline}
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs text-zinc-700 pt-1">
-                {syncedProfile.phone && <span>{syncedProfile.phone}</span>}
+              {syncedProfile.headline && (
+                <div className="text-[12px] font-bold text-stone-900 mt-0.5">
+                  {syncedProfile.headline}
+                </div>
+              )}
+              <div className="text-[10.5px] text-stone-900 mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                {syncedProfile.phone && (
+                  <span className="inline-flex items-center gap-1">
+                    <Phone className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span>{syncedProfile.phone}</span>
+                  </span>
+                )}
                 {syncedProfile.email && (
-                  <a href={`mailto:${syncedProfile.email}`} className="underline break-all">
-                    {syncedProfile.email}
-                  </a>
+                  <>
+                    {syncedProfile.phone && <span aria-hidden="true">|</span>}
+                    <a
+                      href={`mailto:${syncedProfile.email}`}
+                      className="inline-flex items-center gap-1 text-black underline break-all"
+                    >
+                      <Mail className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>{syncedProfile.email}</span>
+                    </a>
+                  </>
                 )}
                 {syncedProfile.linkedinUrl && (
-                  <a
-                    href={syncedProfile.linkedinUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline"
-                  >
-                    LinkedIn
-                  </a>
+                  <>
+                    <span aria-hidden="true">|</span>
+                    <a
+                      href={syncedProfile.linkedinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-black underline"
+                    >
+                      <LinkedInLogoIcon className="w-3 h-3 shrink-0" />
+                      <span>LinkedIn</span>
+                    </a>
+                  </>
                 )}
                 {syncedProfile.githubUrl && (
-                  <a
-                    href={syncedProfile.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline"
-                  >
-                    GitHub
-                  </a>
+                  <>
+                    <span aria-hidden="true">|</span>
+                    <a
+                      href={syncedProfile.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-black underline"
+                    >
+                      <GitHubLogoIcon className="w-3 h-3 shrink-0" />
+                      <span>GitHub</span>
+                    </a>
+                  </>
                 )}
                 {syncedProfile.portfolioUrl && (
-                  <a
-                    href={syncedProfile.portfolioUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline"
-                  >
-                    Portfolio
-                  </a>
+                  <>
+                    <span aria-hidden="true">|</span>
+                    <a
+                      href={syncedProfile.portfolioUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-black underline"
+                    >
+                      <Globe className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>Portfolio</span>
+                    </a>
+                  </>
                 )}
               </div>
             </header>
 
-            {syncedProfile.summary && (
-              <section>
-                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider border-b border-zinc-300 pb-0.5 mb-1.5">
-                  Professional Summary
+            {/* Summary */}
+            {syncedProfile.summary?.trim() && (
+              <section className="mb-2.5">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-black border-b border-stone-500 pb-0.5 mb-1">
+                  Summary
                 </h2>
-                <p className="text-zinc-800">{renderInlineBold(syncedProfile.summary)}</p>
+                <p className="text-[11.2px] text-stone-900 leading-[1.42]">
+                  {renderInlineBold(syncedProfile.summary)}
+                </p>
               </section>
             )}
 
+            {/* Technical Skills */}
             {syncedProfile.skillGroups.length > 0 && (
-              <section>
-                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider border-b border-zinc-300 pb-0.5 mb-1.5">
+              <section className="mb-2.5">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-black border-b border-stone-500 pb-0.5 mb-1">
                   Technical Skills
                 </h2>
-                <div className="space-y-1">
-                  {syncedProfile.skillGroups.map((g) => (
-                    <div key={g.id}>
-                      <strong className="font-semibold text-zinc-900">{g.category}: </strong>
-                      <span>{g.items}</span>
+                <div className="space-y-0.5">
+                  {syncedProfile.skillGroups.map((sg) => (
+                    <div key={sg.id} className="text-[11.2px] text-stone-900">
+                      <span className="font-bold text-black">{sg.category}: </span>
+                      <span>{sg.items}</span>
                     </div>
                   ))}
                 </div>
               </section>
             )}
 
-            {syncedProfile.experiences && syncedProfile.experiences.length > 0 && (
-              <section>
-                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider border-b border-zinc-300 pb-0.5 mb-1.5">
+            {/* Experience */}
+            {activeExperiences.length > 0 && (
+              <section className="mb-2.5">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-black border-b border-stone-500 pb-0.5 mb-1">
                   Experience
                 </h2>
-                <div className="space-y-2.5">
-                  {syncedProfile.experiences.map((exp) => (
-                    <div key={exp.id}>
-                      <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 font-semibold text-zinc-950">
+                <div className="space-y-2">
+                  {activeExperiences.map((ex) => (
+                    <div key={ex.id}>
+                      <div className="flex flex-wrap justify-between gap-2 text-[11.4px]">
                         <span>
-                          {exp.role} — {exp.company}
+                          <span className="font-bold text-black">{ex.role}</span>
+                          {ex.company ? ` — ${ex.company}` : ''}
                         </span>
-                        <span className="text-[11px] sm:text-xs font-normal text-zinc-600">
-                          {exp.duration}
+                        <span className="text-[10.8px] font-semibold text-stone-900">
+                          {ex.duration}
+                          {ex.location ? ` | ${ex.location}` : ''}
                         </span>
                       </div>
-                      <ul className="list-disc pl-4 sm:pl-5 mt-1 space-y-0.5 text-zinc-800">
-                        {exp.bullets.map((b, i) => (
-                          <li key={i}>{renderInlineBold(b)}</li>
-                        ))}
+                      <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-stone-900 mt-0.5">
+                        {ex.bullets
+                          .filter((b) => b.trim())
+                          .map((b, bi) => (
+                            <li key={bi}>{renderInlineBold(b)}</li>
+                          ))}
                       </ul>
                     </div>
                   ))}
@@ -211,46 +287,41 @@ export default function Resume() {
               </section>
             )}
 
+            {/* Projects */}
             {syncedProfile.projects.length > 0 && (
-              <section>
-                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider border-b border-zinc-300 pb-0.5 mb-1.5">
+              <section className="mb-2.5">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-black border-b border-stone-500 pb-0.5 mb-1">
                   Projects
                 </h2>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {syncedProfile.projects.map((p) => (
                     <div key={p.id}>
-                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 sm:gap-2">
-                        <div className="font-semibold text-zinc-950 flex flex-wrap items-baseline gap-x-2">
-                          <span>{p.title}</span>
-                          {p.liveUrl && (
-                            <a
-                              href={p.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-xs font-normal underline text-blue-700"
-                            >
-                              Live
-                            </a>
-                          )}
-                          {p.repoUrl && (
-                            <a
-                              href={p.repoUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-xs font-normal underline text-zinc-700"
-                            >
-                              Code
-                            </a>
-                          )}
-                        </div>
-                        <span className="text-[11px] sm:text-xs italic text-zinc-600">
-                          {p.techStack}
-                        </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-[11.6px] text-black">{p.title}</span>
+                        {p.liveUrl && (
+                          <a
+                            href={p.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={`Live Website: ${p.liveUrl}`}
+                            aria-label={`Live Website for ${p.title}`}
+                            className="inline-flex items-center text-stone-900 hover:text-emerald-700"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
                       </div>
-                      <ul className="list-disc pl-4 sm:pl-5 mt-1 space-y-0.5 text-zinc-800">
-                        {p.bullets.map((b, i) => (
-                          <li key={i}>{renderInlineBold(b)}</li>
-                        ))}
+                      {p.techStack && (
+                        <div className="text-[10.8px] italic text-stone-800 mb-0.5">
+                          Tech: {p.techStack}
+                        </div>
+                      )}
+                      <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-stone-900">
+                        {p.bullets
+                          .filter((b) => b.trim())
+                          .map((b, bi) => (
+                            <li key={bi}>{renderInlineBold(b)}</li>
+                          ))}
                       </ul>
                     </div>
                   ))}
@@ -258,44 +329,62 @@ export default function Resume() {
               </section>
             )}
 
+            {/* Education */}
             {syncedProfile.education.length > 0 && (
-              <section>
-                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider border-b border-zinc-300 pb-0.5 mb-1.5">
+              <section className="mb-2.5">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-black border-b border-stone-500 pb-0.5 mb-1">
                   Education
                 </h2>
-                <div className="space-y-1.5">
-                  {syncedProfile.education.map((edu) => (
-                    <div
-                      key={edu.id}
-                      className="flex flex-col sm:flex-row sm:justify-between gap-0.5"
-                    >
-                      <div>
-                        <span className="font-semibold text-zinc-950">{edu.degree}</span> —{' '}
-                        <span>{edu.institution}</span>
-                        {edu.score && <span className="ml-2 text-zinc-700">({edu.score})</span>}
+                <div className="space-y-1">
+                  {syncedProfile.education.map((ed) => (
+                    <div key={ed.id} className="text-[11.2px] text-stone-900">
+                      <div className="flex flex-wrap justify-between gap-2">
+                        <span>
+                          <span className="font-bold text-black">{ed.institution}</span> —{' '}
+                          {ed.degree} {ed.year ? `(${ed.year})` : ''}
+                          {ed.location ? ` • ${ed.location}` : ''}
+                        </span>
+                        <span className="font-bold text-black">{ed.score}</span>
                       </div>
-                      <span className="text-[11px] sm:text-xs text-zinc-600">{edu.year}</span>
                     </div>
                   ))}
                 </div>
               </section>
             )}
 
+            {/* Certifications */}
             {syncedProfile.certifications.length > 0 && (
-              <section>
-                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider border-b border-zinc-300 pb-0.5 mb-1.5">
+              <section className="mb-2.5 last:mb-0">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-black border-b border-stone-500 pb-0.5 mb-1">
                   Certifications
                 </h2>
-                <ul className="list-disc pl-4 sm:pl-5 space-y-0.5">
+                <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-stone-900">
                   {syncedProfile.certifications.map((c) => (
                     <li key={c.id}>
-                      <span className="font-medium">{c.title}</span> — {c.issuer}{' '}
-                      <span className="text-zinc-600">({c.year})</span>
+                      <span className="font-semibold text-black">{c.title}</span>
+                      {c.issuer ? ` — ${c.issuer}` : ''}
+                      {c.year ? ` (${c.year})` : ''}
                     </li>
                   ))}
                 </ul>
               </section>
             )}
+
+            {/* Custom Sections */}
+            {activeCustomSections.map((cs) => (
+              <section key={cs.id} className="mb-2.5 last:mb-0">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-black border-b border-stone-500 pb-0.5 mb-1">
+                  {cs.heading}
+                </h2>
+                <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-stone-900">
+                  {cs.items
+                    .filter((it) => it.trim())
+                    .map((it, idx) => (
+                      <li key={idx}>{renderInlineBold(it)}</li>
+                    ))}
+                </ul>
+              </section>
+            ))}
           </article>
         </div>
       ) : (

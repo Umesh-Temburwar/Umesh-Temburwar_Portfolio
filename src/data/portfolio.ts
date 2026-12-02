@@ -117,6 +117,11 @@ export interface SyncedResumeProfile {
     year: string;
     url?: string;
   }>;
+  customSections?: Array<{
+    id: string;
+    heading: string;
+    items: string[];
+  }>;
   updatedAt: string;
 }
 
