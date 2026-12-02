@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:supabase": "tsx scripts/test-supabase-connection.ts"
+    "test:supabase": "tsx scripts/test-supabase-connection.ts",
+    "optimize:models": "node scripts/optimize-models.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.3.3",

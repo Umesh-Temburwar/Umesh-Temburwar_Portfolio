@@ -21,6 +21,8 @@ import { SectionDotIndicator } from '@/components/SectionDotIndicator';
 import { AnimatedTable } from '@/components/AnimatedTable';
 import { MagneticButton } from '@/components/MagneticButton';
 import { CertificationFlipCard } from '@/components/CertificationFlipCard';
+import { DeviceShowcase } from '@/components/showcase/DeviceShowcase';
+import { CreditsModal } from '@/components/showcase/CreditsModal';
 import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
 
 const Scene = React.lazy(() => import('@/components/three/Scene'));
@@ -402,6 +404,7 @@ const AppContent = () => {
   const { data: portfolioData } = usePortfolio();
   const { scrollTo, stop, start } = useSmoothScroll();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | typeof portfolioData.projects[0] | null>(null);
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const location = useLocation();
@@ -583,11 +586,34 @@ const AppContent = () => {
                       <>
                 {/* 3. FEATURED PROJECTS */}
                 <section id="projects" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
-                  <SectionHeader
-                    num={metaMap?.projects?.num || "03 / PROJECTS"}
-                    title={metaMap?.projects?.title || "Featured Projects"}
-                    subtitle={metaMap?.projects?.subtitle || "SELECT CASE STUDIES & PRODUCTION WORK"}
-                  />
+                  {/* Projects Intro: Desktop = heading left + DeviceShowcase right; Mobile = DeviceShowcase above heading */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12 md:mb-16">
+                    <div className="order-2 lg:order-1 lg:col-span-5">
+                      <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF7A1A] mb-3">
+                        <span className="inline-block w-2 h-2 bg-[#FF7A1A]" />
+                        <span>{metaMap?.projects?.num || "03 / PROJECTS"}</span>
+                      </div>
+                      <h2
+                        className="font-editorial tracking-tight text-white uppercase leading-[1.08] mb-3"
+                        style={{ fontSize: 'clamp(1.85rem, 4vw, 3.2rem)' }}
+                      >
+                        {metaMap?.projects?.title || "Featured Projects"}
+                      </h2>
+                      <p className="font-mono text-xs text-zinc-400 uppercase tracking-widest mb-4">
+                        {metaMap?.projects?.subtitle || "SELECT CASE STUDIES & PRODUCTION WORK"}
+                      </p>
+                      <p className="text-sm text-zinc-400 font-sans leading-relaxed">
+                        Interactive device preview of my production builds — switch between iPhone and MacBook or click the screen to explore the case study.
+                      </p>
+                    </div>
+
+                    <div className="order-1 lg:order-2 lg:col-span-7">
+                      <DeviceShowcase
+                        projects={portfolioData.projects}
+                        onSelectProject={(proj) => setSelectedProject(proj)}
+                      />
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {portfolioData.projects.filter((project) => project.visible !== false).slice(0, 4).map((project, idx) => (
@@ -1062,6 +1088,13 @@ const AppContent = () => {
               <Link to="/resume" className="hover:text-white transition-colors">
                 Resume
               </Link>
+              <button
+                type="button"
+                onClick={() => setCreditsOpen(true)}
+                className="hover:text-white transition-colors cursor-pointer"
+              >
+                Credits
+              </button>
             </div>
 
             {/* Right Column: Back to Top */}
@@ -1077,6 +1110,8 @@ const AppContent = () => {
             </div>
           </div>
         </footer>
+
+        <CreditsModal open={creditsOpen} onClose={() => setCreditsOpen(false)} />
 
         {/* PROJECT DETAIL MODAL */}
         <AnimatePresence>

@@ -13,6 +13,16 @@ Welcome to my personal developer portfolio! This repository contains the source 
 - **Working Contact Form**: Fully functional email contact form powered by EmailJS.
 - **Social Connectivity**: Quick links to my GitHub, LinkedIn, Instagram, and direct Email.
 
+## 3D Device Showcase Model Optimization
+
+Place raw `.glb` models in `public/models/` (`iphone.glb`, `macbook.glb`) and run:
+
+```bash
+npm run optimize:models
+```
+
+This runs `@gltf-transform/cli` via `npx` (`optimize` with `meshopt` compression, `webp` textures, max `2048` desktop / `1024` mobile) and outputs to `public/models/optimized/`. Place project screenshots in `public/screens/*.webp` (`inventory.webp`, `edtech.webp`, `ecommerce.webp`) and attribution in `public/models/CREDITS.md`.
+
 ## Tech Stack
 
 This project is built using modern web technologies:
