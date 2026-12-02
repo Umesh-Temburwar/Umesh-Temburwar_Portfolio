@@ -1,0 +1,162 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { portfolioData } from '@/data/portfolio';
+import { getAuthStatus, loginAdmin, publishPortfolioServer } from '@/lib/adminApi';
+import portfolioHandler from '../../api/portfolio';
+import * as authModule from '../../api/auth';
+
+function createMockRes() {
+  let statusCode = 200;
+  let jsonBody: unknown = null;
+  const headers: Record<string, string> = {};
+
+  const res = {
+    setHeader(name: string, value: string) {
+      headers[name.toLowerCase()] = value;
+    },
+    status(code: number) {
+      statusCode = code;
+      return res;
+    },
+    json(data: unknown) {
+      jsonBody = data;
+      return res;
+    },
+    end(chunk?: string) {
+      if (chunk) {
+        try {
+          jsonBody = JSON.parse(chunk);
+        } catch {
+          jsonBody = chunk;
+        }
+      }
+      return res;
+    },
+  } as unknown as VercelResponse;
+
+  return {
+    res,
+    get statusCode() {
+      return statusCode;
+    },
+    get body() {
+      return jsonBody as Record<string, unknown>;
+    },
+    headers,
+  };
+}
+
+describe('Portfolio CMS schema defaults', () => {
+  it('exposes complete sectionVisibility and visible navbar items by default', () => {
+    expect(portfolioData.sectionVisibility).toMatchObject({
+      about: true,
+      skills: true,
+      projects: true,
+      experience: true,
+      education: true,
+      certifications: true,
+      contact: true,
+    });
+    expect(portfolioData.navbar.items.length).toBeGreaterThan(0);
+    expect(portfolioData.navbar.items.every((i) => i.visible !== false)).toBe(true);
+    expect(portfolioData.footer?.copyrightText).toBeTruthy();
+    expect(portfolioData.hero.cvCtaText).toBe('View CV');
+    expect(portfolioData.hero.cvCtaLink).toBe('/resume');
+  });
+});
+
+describe('/api/portfolio security & fallback handler', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('rejects unauthenticated GET revisions with 401', async () => {
+    vi.spyOn(authModule, 'authenticateRequest').mockResolvedValue(null);
+    const req = {
+      method: 'GET',
+      url: '/api/portfolio?action=revisions',
+      query: { action: 'revisions' },
+      headers: {},
+    } as unknown as VercelRequest;
+    const mock = createMockRes();
+
+    await portfolioHandler(req, mock.res);
+    expect(mock.statusCode).toBe(401);
+  });
+
+  it('rejects authenticated POST without valid CSRF with 403', async () => {
+    vi.spyOn(authModule, 'authenticateRequest').mockResolvedValue({
+      username: 'admin',
+    });
+    vi.spyOn(authModule, 'verifyCsrf').mockReturnValue(false);
+
+    const req = {
+      method: 'POST',
+      url: '/api/portfolio',
+      headers: {},
+      body: { data: portfolioData },
+    } as unknown as VercelRequest;
+    const mock = createMockRes();
+
+    await portfolioHandler(req, mock.res);
+    expect(mock.statusCode).toBe(403);
+  });
+
+  it('returns fallbackToClient: true when SERVICE_ROLE_KEY is unset', async () => {
+    vi.spyOn(authModule, 'authenticateRequest').mockResolvedValue({
+      username: 'admin',
+    });
+    vi.spyOn(authModule, 'verifyCsrf').mockReturnValue(true);
+
+    const prevServiceKey = process.env.SERVICE_ROLE_KEY;
+    const prevSupaKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SERVICE_ROLE_KEY;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    try {
+      const req = {
+        method: 'POST',
+        url: '/api/portfolio',
+        headers: {},
+        body: { data: portfolioData, label: 'Test Publish' },
+      } as unknown as VercelRequest;
+      const mock = createMockRes();
+
+      await portfolioHandler(req, mock.res);
+      expect(mock.statusCode).toBe(200);
+      expect(mock.body.fallbackToClient).toBe(true);
+    } finally {
+      if (prevServiceKey) process.env.SERVICE_ROLE_KEY = prevServiceKey;
+      if (prevSupaKey) process.env.SUPABASE_SERVICE_ROLE_KEY = prevSupaKey;
+    }
+  });
+});
+
+describe('adminApi client helpers', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('sends CSRF and X-Requested-With headers on publish and login', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ authenticated: true, user: 'admin', csrfToken: 'tok-1', success: true }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const auth = await getAuthStatus();
+    expect(auth.authenticated).toBe(true);
+    expect(auth.csrfToken).toBe('tok-1');
+
+    await loginAdmin('admin', 'secret', 'tok-1');
+    const loginInit = fetchMock.mock.calls[1][1] as RequestInit;
+    expect((loginInit.headers as Record<string, string>)['X-CSRF-Token']).toBe('tok-1');
+    expect((loginInit.headers as Record<string, string>)['X-Requested-With']).toBe('XMLHttpRequest');
+
+    await publishPortfolioServer(portfolioData, 'tok-1', 'Unit test');
+    const publishInit = fetchMock.mock.calls[2][1] as RequestInit;
+    expect(publishInit.credentials).toBe('include');
+    expect((publishInit.headers as Record<string, string>)['X-CSRF-Token']).toBe('tok-1');
+  });
+});

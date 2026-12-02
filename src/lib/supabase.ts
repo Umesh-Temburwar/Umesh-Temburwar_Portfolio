@@ -447,6 +447,10 @@ export async function updateContactMessageStatus(
 export async function deleteContactMessage(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
+  if (!supabase) {
+    return { success: false, error: 'Supabase not configured' };
+  }
+
   try {
     const { error } = await supabase
       .from('contact_messages')
@@ -456,9 +460,84 @@ export async function deleteContactMessage(
     if (error) {
       return { success: false, error: error.message };
     }
+
     return { success: true };
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return { success: false, error: msg };
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Unknown error' };
+  }
+}
+
+export interface PortfolioRevision {
+  id: string;
+  label: string;
+  data: Record<string, unknown>;
+  created_at: string;
+}
+
+export async function fetchPortfolioRevisions(limit = 20): Promise<PortfolioRevision[]> {
+  if (!supabase) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from('portfolio_revisions')
+      .select('id, label, data, created_at')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('Error fetching portfolio revisions:', error);
+      return [];
+    }
+
+    return (data || []) as PortfolioRevision[];
+  } catch (err) {
+    console.error('Failed to fetch portfolio revisions:', err);
+    return [];
+  }
+}
+
+export async function createPortfolioRevision(
+  portfolioData: unknown,
+  label = 'Manual snapshot'
+): Promise<{ success: boolean; error?: string }> {
+  if (!supabase) {
+    return { success: false, error: 'Supabase not configured' };
+  }
+
+  try {
+    const { error } = await supabase
+      .from('portfolio_revisions')
+      .insert([{ label, data: portfolioData }]);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Unknown error' };
+  }
+}
+
+export async function deletePortfolioRevision(
+  id: string
+): Promise<{ success: boolean; error?: string }> {
+  if (!supabase) {
+    return { success: false, error: 'Supabase not configured' };
+  }
+
+  try {
+    const { error } = await supabase
+      .from('portfolio_revisions')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Unknown error' };
   }
 }

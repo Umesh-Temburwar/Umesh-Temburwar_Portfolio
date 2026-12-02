@@ -31,6 +31,11 @@ function apiDevPlugin(): Plugin {
               const action = effectiveUrl.replace('/api/resume/', '').replace('/api/resume', '');
               req.query = req.query || {};
               if (action) req.query.action = action;
+            } else if (effectiveUrl.startsWith('/api/portfolio')) {
+              handlerPath = './api/portfolio.ts';
+              const action = effectiveUrl.replace('/api/portfolio/', '').replace('/api/portfolio', '');
+              req.query = req.query || {};
+              if (action) req.query.action = action;
             }
 
             if (handlerPath) {

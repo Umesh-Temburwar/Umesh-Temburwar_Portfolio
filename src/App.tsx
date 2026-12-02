@@ -23,6 +23,7 @@ import { CertificationFlipCard } from '@/components/CertificationFlipCard';
 import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
 
 const GlobalScene = React.lazy(() => import('@/components/three/GlobalScene'));
+const Admin = React.lazy(() => import('./pages/Admin'));
 
 // --- GITHUB ICON ---
 const Github = ({ size = 20, className = '', ...props }: React.SVGProps<SVGSVGElement> & { size?: number | string }) => (
@@ -102,7 +103,8 @@ const FloatingNavBar = ({
   const location = useLocation();
   const navigate = useNavigate();
 
-  const navItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
+  const rawNavItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
+  const navItems = rawNavItems.filter((item) => (item as { visible?: boolean }).visible !== false);
 
   // Single Lenis scroll source with ref + transform-only class toggle (zero React re-renders on scroll)
   useEffect(() => {
@@ -402,6 +404,27 @@ const AppContent = () => {
   const resumeSummary =
     "Full Stack Developer (React.js, Node.js) and Computer Science graduate with hands-on experience building responsive web applications and REST APIs using React.js, Next.js, JavaScript, TypeScript, Node.js, Express.js, PostgreSQL, MongoDB, Supabase, and Git.";
 
+  if (location.pathname.startsWith('/admin')) {
+    return (
+      <Routes>
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-[#0A0A0B] text-zinc-400 flex items-center justify-center text-xs">
+                  Loading Admin CMS...
+                </div>
+              }
+            >
+              <Admin />
+            </Suspense>
+          }
+        />
+      </Routes>
+    );
+  }
+
   return (
     <LayoutGroup>
       <div className="relative min-h-screen bg-[#0A0A0B]/0 text-[#EDEDED] selection:bg-[#FF7A1A]/25 selection:text-[#FF7A1A] z-0">
@@ -438,6 +461,7 @@ const AppContent = () => {
                 {/* ========================================================================= */}
 
                 {/* 1. ABOUT ME (WITH METRICS STRIP & DOT MATRIX WAVE) */}
+                {portfolioData.sectionVisibility?.about !== false && (
                 <section id="about" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="01 / ABOUT ME"
@@ -452,7 +476,7 @@ const AppContent = () => {
                         { value: "3+", label: "Years Building & Coding" },
                         { value: "10+", label: "Full-Stack & AI Projects" },
                         { value: "2,000+", label: "ByteFest Daily Visitors" },
-                        { value: "THE WORK", label: "REAL-WORLD IMPACT." }
+                        { value: "THE WORK", label: "REAL-WORLD IMPACT.", link: "#projects" }
                       ]).map((metric, idx) => (
                         <div key={idx} data-table-row className="border-l-2 border-[#FF7A1A]/60 pl-4 flex flex-col justify-between rounded-r">
                           <div>
@@ -466,8 +490,8 @@ const AppContent = () => {
                               {metric.label}
                             </p>
                           </div>
-                          {idx === 3 && (
-                            <a href="#projects" className="text-[#FF7A1A] font-mono text-xs hover:underline mt-2 flex items-center gap-1 w-fit">
+                          {(metric.link || idx === 3) && (
+                            <a href={metric.link || "#projects"} className="text-[#FF7A1A] font-mono text-xs hover:underline mt-2 flex items-center gap-1 w-fit">
                               EXPLORE WORK ↗
                             </a>
                           )}
@@ -502,7 +526,7 @@ const AppContent = () => {
 
                         <div data-table-row className="p-4 border border-white/10 bg-[#111114]/90 rounded-lg">
                           <span className="text-zinc-500 uppercase tracking-wider block mb-1">Location</span>
-                          <span className="text-white text-sm font-sans">{portfolioData.experience[0]?.location || "Maharashtra, India"}</span>
+                          <span className="text-white text-sm font-sans">{portfolioData.hero.location || portfolioData.experience[0]?.location || "Maharashtra, India"}</span>
                         </div>
                       </div>
                     </AnimatedTable>
@@ -510,10 +534,12 @@ const AppContent = () => {
 
 
                 </section>
+                )}
 
                 <Marquee items={allTech} />
 
                 {/* 2. SKILLS & TECHNOLOGIES */}
+                {portfolioData.sectionVisibility?.skills !== false && (
                 <section id="skills" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="02 / SKILLS"
@@ -560,8 +586,10 @@ const AppContent = () => {
                     </div>
                   </AnimatedTable>
                 </section>
+                )}
 
                 {/* 3. FEATURED PROJECTS */}
+                {portfolioData.sectionVisibility?.projects !== false && (
                 <section id="projects" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="03 / PROJECTS"
@@ -571,7 +599,11 @@ const AppContent = () => {
 
                   <AnimatedTable variant="projects" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {portfolioData.projects.slice(0, 4).map((project) => (
+                      {(() => {
+                        const visible = portfolioData.projects.filter((p) => p.visible !== false);
+                        const featured = visible.filter((p) => p.featured);
+                        return (featured.length > 0 ? featured : visible).slice(0, 4);
+                      })().map((project) => (
                         <div key={project.id} data-table-row data-cursor="project" className="h-full rounded-xl">
                           <TiltCard3D
                             maxTilt={7}
@@ -670,8 +702,10 @@ const AppContent = () => {
                     </Link>
                   </div>
                 </section>
+                )}
 
                 {/* 4. WORK EXPERIENCE */}
+                {portfolioData.sectionVisibility?.experience !== false && (
                 <section id="experience" ref={experienceRef} className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="04 / EXPERIENCE"
@@ -690,7 +724,7 @@ const AppContent = () => {
                     <AnimatedTable variant="experience">
                       <div className="space-y-16">
                         {/* Work Experience */}
-                        {portfolioData.experience.map((exp, idx) => (
+                        {portfolioData.experience.filter((e) => e.visible !== false).map((exp, idx) => (
                           <div
                             key={idx}
                             data-table-row
@@ -720,8 +754,10 @@ const AppContent = () => {
                     </AnimatedTable>
                   </div>
                 </section>
+                )}
 
                 {/* 5. EDUCATION (DEDICATED SECTION) */}
+                {portfolioData.sectionVisibility?.education !== false && (
                 <section id="education" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="05 / EDUCATION"
@@ -731,7 +767,7 @@ const AppContent = () => {
 
                   <AnimatedTable variant="default" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-                      {portfolioData.education.map((edu, idx) => (
+                      {portfolioData.education.filter((e) => e.visible !== false).map((edu, idx) => (
                         <div key={idx} data-table-row className="md:col-span-12 rounded-xl">
                           <TiltCard3D
                             maxTilt={4}
@@ -788,8 +824,10 @@ const AppContent = () => {
                     </div>
                   </AnimatedTable>
                 </section>
+                )}
 
                 {/* 6. CERTIFICATIONS */}
+                {portfolioData.sectionVisibility?.certifications !== false && (
                 <section id="certifications" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num="06 / CERTIFICATIONS"
@@ -799,14 +837,16 @@ const AppContent = () => {
 
                   <AnimatedTable variant="certifications" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {portfolioData.certifications.map((cert, idx) => (
+                      {portfolioData.certifications.filter((c) => c.visible !== false).map((cert, idx) => (
                         <CertificationFlipCard key={idx} cert={cert} />
                       ))}
                     </div>
                   </AnimatedTable>
                 </section>
+                )}
 
                 {/* 7. CONTACT */}
+                {portfolioData.sectionVisibility?.contact !== false && (
                 <section
                   id="contact"
                   className="min-h-screen flex items-center justify-center pt-32 pb-16 md:pb-20 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-28 border-t border-white/10"
@@ -908,6 +948,7 @@ const AppContent = () => {
                     </div>
                   </div>
                 </section>
+                )}
               </>
             } />
 
@@ -943,7 +984,8 @@ const AppContent = () => {
             {/* Left Column: Copyright */}
             <div className="md:text-left">
               <span>
-                &copy; {new Date().getFullYear()} {portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED
+                {portfolioData.footer?.copyrightText ||
+                  `© ${new Date().getFullYear()} ${portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED`}
               </span>
             </div>
 

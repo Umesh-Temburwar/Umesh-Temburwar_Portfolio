@@ -51,7 +51,9 @@ export default function Projects() {
     <div className="pt-32 px-6 max-w-7xl mx-auto min-h-screen text-textMain">
       <SectionHeader num="02 /" title="Projects" />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 mt-8">
-        {portfolioData.projects.map((project, idx) => (
+        {portfolioData.projects
+          .filter((p) => p.visible !== false)
+          .map((project, idx) => (
           <Reveal
             key={project.id}
             delay={Math.min(idx * 80, 480)}

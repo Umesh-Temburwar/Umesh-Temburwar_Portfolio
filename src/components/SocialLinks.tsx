@@ -37,6 +37,9 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({ className = '' }) => {
         if (link.name === 'LinkedIn' && data.hero.linkedinUrl) {
           return { ...link, url: data.hero.linkedinUrl };
         }
+        if (link.name === 'Instagram' && data.hero.instagramUrl) {
+          return { ...link, url: data.hero.instagramUrl };
+        }
         if (link.name === 'Email' && data.contact.email) {
           return { ...link, url: `mailto:${data.contact.email}` };
         }
@@ -45,7 +48,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({ className = '' }) => {
       .filter(
         (link) => link.url && (link.url.startsWith('https://') || link.url.startsWith('mailto:'))
       );
-  }, [data.hero.githubUrl, data.hero.linkedinUrl, data.contact.email]);
+  }, [data.hero.githubUrl, data.hero.linkedinUrl, data.hero.instagramUrl, data.contact.email]);
 
   if (activeLinks.length === 0) return null;
 

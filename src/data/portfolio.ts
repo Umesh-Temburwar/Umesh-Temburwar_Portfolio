@@ -29,6 +29,48 @@ export interface ProjectItem {
   liveUrl: string;
   screenshots: string[];
   coverImage: string;
+  featured?: boolean;
+  visible?: boolean;
+}
+
+export interface NavItem {
+  name: string;
+  href: string;
+  visible?: boolean;
+}
+
+export interface ExperienceItem {
+  role: string;
+  company: string;
+  location: string;
+  duration: string;
+  description: string;
+  highlights: string[];
+  visible?: boolean;
+}
+
+export interface EducationItem {
+  degree: string;
+  institution: string;
+  location: string;
+  duration: string;
+  cgpa: string;
+  degreeType?: string;
+  coreFocus?: string;
+  competencies?: string[];
+  visible?: boolean;
+}
+
+export interface CertificationItem {
+  title: string;
+  issuer: string;
+  date: string;
+  link: string;
+  image: string;
+  credentialType?: string;
+  topics?: string[];
+  hasPdf?: boolean;
+  visible?: boolean;
 }
 
 export const portfolioData = {
@@ -47,20 +89,42 @@ export const portfolioData = {
     ctaText: "Let's talk",
     ctaLink: "/contact",
     items: [
-      { name: "About", href: "#about" },
-      { name: "Skills", href: "#skills" },
-      { name: "Projects", href: "#projects" },
-      { name: "Experience", href: "#experience" },
-      { name: "Education", href: "#education" },
-      { name: "Certifications", href: "#certifications" },
-      { name: "Contact", href: "#contact" },
-    ]
+      { name: "About", href: "#about", visible: true },
+      { name: "Skills", href: "#skills", visible: true },
+      { name: "Projects", href: "#projects", visible: true },
+      { name: "Experience", href: "#experience", visible: true },
+      { name: "Education", href: "#education", visible: true },
+      { name: "Certifications", href: "#certifications", visible: true },
+      { name: "Contact", href: "#contact", visible: true },
+    ] as NavItem[],
+  },
+  footer: {
+    copyrightText: "© 2026 Umesh Temburwar • ALL RIGHTS RESERVED",
+  },
+  sectionVisibility: {
+    about: true,
+    skills: true,
+    projects: true,
+    experience: true,
+    education: true,
+    certifications: true,
+    contact: true,
   },
   hero: {
     name: "Umesh Temburwar",
     title: "Computer Science Engineer | Full-Stack Developer | React · Node.js · TypeScript",
-    role: "Computer Science Engineer | Full-Stack Developer",
+    role: "Full Stack Developer (React.js, Node.js)",
     subtitle: "B.Tech CSE Student (2022-2026)",
+    taglineTop: "ENGINEER. BUILDER. FULL STACK.",
+    location: "Ambajogai, Maharashtra",
+    locationStatus: "BASED IN MAHARASHTRA, INDIA • OPEN FOR ROLES",
+    openToWorkBadge: "OPEN TO SOFTWARE ENGINEERING ROLES",
+    primaryCtaText: "Explore My Work",
+    primaryCtaLink: "#projects",
+    secondaryCtaText: "Let's Connect",
+    secondaryCtaLink: "/contact",
+    cvCtaText: "View CV",
+    cvCtaLink: "/resume",
     description: "I am a fresh, passionate developer seeking software engineering roles, with a strong interest in full-stack web development, Python, AI automation, and cybersecurity.",
     heroStack: ["React", "Node.js", "TypeScript", "MongoDB", "PostgreSQL"],
     idCard: {
@@ -71,6 +135,7 @@ export const portfolioData = {
     githubUrl: "https://github.com/Umesh-Temburwar",
     // TODO: Insert your actual LinkedIn URL here
     linkedinUrl: "https://www.linkedin.com/in/umesh-temburwar",
+    instagramUrl: "https://www.instagram.com/umesh_temburwar",
     // Profile photo (Used for BOTH the Hero section and the dynamic NavBar logo)
     // To update your photo and logo, simply replace the file in the public/ folder or change this path.
     profilePhoto: "/umesh-cutout.png",
@@ -81,11 +146,11 @@ export const portfolioData = {
     content: "I am a Computer Science Engineering student with a solid foundation in building full-stack web applications. My development journey revolves around continuous learning in databases, modern web development, and emerging AI tools. I enjoy translating complex problems into clean, scalable code and am excited to bring my technical skills to professional software engineering roles.",
     bio: "I am dedicated to building robust, accessible, and high-performance digital solutions. My experience ranges from architecting end-to-end full-stack web platforms with React and Node.js to designing resilient REST APIs, automated backend workers, and cloud storage workflows.",
     metrics: [
-      { value: "3+", label: "Years Building & Coding" },
-      { value: "10+", label: "Full-Stack & AI Projects" },
-      { value: "2,000+", label: "ByteFest Daily Visitors" },
-      { value: "THE WORK", label: "REAL-WORLD IMPACT." }
-    ]
+      { value: "3+", label: "Years Building & Coding", link: "" },
+      { value: "10+", label: "Full-Stack & AI Projects", link: "#projects" },
+      { value: "2,000+", label: "ByteFest Daily Visitors", link: "" },
+      { value: "THE WORK", label: "REAL-WORLD IMPACT.", link: "#projects" }
+    ] as Array<{ value: string; label: string; link?: string }>,
   },
   projects: [
     {
@@ -275,7 +340,7 @@ export const portfolioData = {
         "Provided live technical support during the fest."
       ]
     }
-  ],
+  ] as ExperienceItem[],
   education: [
     {
       degree: "B.Tech in Computer Science and Engineering",
@@ -287,7 +352,7 @@ export const portfolioData = {
       coreFocus: "Focusing on Computer Science fundamentals: Data Structures, Algorithms, DBMS, Operating Systems, Computer Networks, and Full-Stack Engineering.",
       competencies: ["Data Structures", "Algorithms", "DBMS & SQL", "Operating Systems", "Computer Networks", "OOP", "Full-Stack Web Dev", "REST APIs"]
     }
-  ],
+  ] as EducationItem[],
   certifications: [
     {
       title: "Data Engineering on AWS – Foundations",
@@ -333,7 +398,7 @@ export const portfolioData = {
       image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&q=80",
       hasPdf: false
     },
-  ] as Array<{ title: string; issuer: string; date: string; link: string; image: string; credentialType?: string; topics?: string[]; hasPdf?: boolean }>,
+  ] as CertificationItem[],
   resume: {
     // TODO: Place your PDF file in the public/resume/ folder and update this path if different
     pdfUrl: "/Umesh-Temburwar-OCT.pdf",

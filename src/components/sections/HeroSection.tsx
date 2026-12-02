@@ -34,10 +34,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="w-full flex items-center justify-between border-b border-white/[0.08] pb-4 z-10">
         <div className="font-mono text-[10px] sm:text-xs text-zinc-400 tracking-[0.2em] uppercase flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#FF7A1A] animate-pulse" />
-          ENGINEER. BUILDER. FULL STACK.
+          {portfolioData.hero.taglineTop || 'ENGINEER. BUILDER. FULL STACK.'}
         </div>
         <div className="hidden sm:block font-mono text-[10px] sm:text-[11px] text-zinc-500 tracking-[0.25em] uppercase">
-          BASED IN MAHARASHTRA, INDIA • OPEN FOR ROLES
+          {portfolioData.hero.locationStatus || 'BASED IN MAHARASHTRA, INDIA • OPEN FOR ROLES'}
         </div>
       </div>
 
@@ -53,15 +53,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Left Column: Role, Line-by-Line Mask Name, Summary, Tech Pills, & CTAs */}
           <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-start text-left p-2 sm:p-4 content-scrim">
             {/* Open to Work Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: THEME_CONFIG.motion.ease }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#FF7A1A]/30 bg-[#FF7A1A]/10 font-mono text-xs text-[#FF7A1A] mb-5"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A] animate-ping" />
-              <span>OPEN TO SOFTWARE ENGINEERING ROLES</span>
-            </motion.div>
+            {(portfolioData.hero.openToWorkBadge ?? 'OPEN TO SOFTWARE ENGINEERING ROLES') && (
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: THEME_CONFIG.motion.ease }}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#FF7A1A]/30 bg-[#FF7A1A]/10 font-mono text-xs text-[#FF7A1A] mb-5"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A] animate-ping" />
+                <span>{portfolioData.hero.openToWorkBadge || 'OPEN TO SOFTWARE ENGINEERING ROLES'}</span>
+              </motion.div>
+            )}
 
             {/* Large Editorial Italic Serif Name with Line-by-Line Mask Reveal */}
             <h1 className="font-editorial italic font-normal text-4xl sm:text-5xl md:text-6xl xl:text-7xl leading-[1.03] text-white tracking-tight mb-4 select-none drop-shadow-[0_8px_30px_rgba(0,0,0,0.8)]">
@@ -92,9 +94,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             >
               <span className="w-2 h-2 bg-[#FF7A1A] shrink-0" />
               <span className="text-[#FF7A1A] font-semibold">
-                Full Stack Developer (React.js, Node.js)
+                {portfolioData.hero.role || 'Full Stack Developer (React.js, Node.js)'}
               </span>
-              <span className="hidden sm:inline text-zinc-500">• B.Tech Computer Science</span>
+              <span className="hidden sm:inline text-zinc-500">
+                • {portfolioData.hero.subtitle || 'B.Tech Computer Science'}
+              </span>
             </motion.div>
 
             {/* Summary Paragraph */}
@@ -130,32 +134,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto"
             >
               <a
-                href="#projects"
+                href={portfolioData.hero.primaryCtaLink || '#projects'}
                 onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo('#projects', { offset: -70, duration: 1.1 });
+                  const target = portfolioData.hero.primaryCtaLink || '#projects';
+                  if (target.startsWith('#')) {
+                    e.preventDefault();
+                    scrollTo(target, { offset: -70, duration: 1.1 });
+                  }
                 }}
                 className="h-11 md:h-12 px-6 rounded-full bg-white text-black font-mono text-xs tracking-wider uppercase font-semibold hover:bg-[#FF7A1A] hover:text-white transition-all flex items-center justify-center gap-2 shadow-lg group w-full sm:w-auto"
               >
-                <span>Explore My Work</span>
+                <span>{portfolioData.hero.primaryCtaText || 'Explore My Work'}</span>
                 <span className="group-hover:translate-y-0.5 transition-transform">↓</span>
               </a>
 
               <Link
-                to="/contact"
+                to={portfolioData.hero.secondaryCtaLink || '/contact'}
                 className="h-11 md:h-12 px-6 rounded-full border border-white/20 bg-[#111114]/70 backdrop-blur-sm text-white font-mono text-xs tracking-wider uppercase hover:border-[#FF7A1A] hover:text-[#FF7A1A] transition-all flex items-center justify-center gap-2 w-full sm:w-auto"
               >
-                <span>Let's Connect</span>
+                <span>{portfolioData.hero.secondaryCtaText || "Let's Connect"}</span>
                 <span>↗</span>
               </Link>
 
               {portfolioData.resume.exists && (
                 <Link
-                  to="/resume"
+                  to={portfolioData.hero.cvCtaLink || '/resume'}
                   className="px-4 py-2 font-mono text-sm text-zinc-400 hover:text-white transition-colors flex items-center justify-center gap-2 w-full sm:w-auto"
                 >
                   <FileText size={16} className="text-[#FF7A1A] shrink-0" />
-                  <span>View CV</span>
+                  <span>{portfolioData.hero.cvCtaText || 'View CV'}</span>
                 </Link>
               )}
             </motion.div>
@@ -169,7 +176,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             >
               <div className="flex items-center gap-2 text-xs text-white/60 font-mono">
                 <span className="text-[#FF7A1A]">📍</span>
-                <span>{portfolioData.experience[0]?.location || 'Ambajogai, Maharashtra'}</span>
+                <span>{portfolioData.hero.location || portfolioData.experience[0]?.location || 'Ambajogai, Maharashtra'}</span>
               </div>
               <SocialLinks />
             </motion.div>

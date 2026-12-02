@@ -18,6 +18,14 @@
       "destination": "/api/resume"
     },
     {
+      "source": "/api/portfolio/:action",
+      "destination": "/api/portfolio?action=:action"
+    },
+    {
+      "source": "/api/portfolio",
+      "destination": "/api/portfolio"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
