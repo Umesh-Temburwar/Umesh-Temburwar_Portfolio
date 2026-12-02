@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Send, Mail, Phone } from 'lucide-react';
 import emailjs from '@emailjs/browser';
+import { useReducedMotion } from 'framer-motion';
 import { Reveal } from '../components/Reveal';
 import { IconLinkedin as Linkedin, IconInstagram as Instagram } from '../components/icons/BrandIcons';
 import { submitContactMessage } from '../lib/supabase';
@@ -16,6 +17,8 @@ const Github = ({ size = 24, className = "" }) => (
 
 export default function Contact() {
   const { data } = usePortfolio();
+  const shouldReduceMotion = useReducedMotion();
+  const [marqueePaused, setMarqueePaused] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -110,68 +113,76 @@ export default function Contact() {
       .finally(() => setIsSubmitting(false));
   };
 
-  return (
-    <div className="pt-32 px-6 max-w-7xl mx-auto min-h-[calc(100vh-80px)] text-textMain pb-12">
-      <div className="grid grid-cols-12 gap-6">
+  const socialPlatforms = [
+    {
+      name: 'GitHub',
+      href: data.hero.githubUrl || 'https://github.com/Umesh-Temburwar',
+      external: true,
+      icon: <Github size={22} />,
+    },
+    {
+      name: 'LinkedIn',
+      href: data.hero.linkedinUrl || 'https://www.linkedin.com/in/umesh-temburwar',
+      external: true,
+      icon: <Linkedin className="w-5 h-5" />,
+    },
+    {
+      name: 'Instagram',
+      href: data.hero.instagramUrl || 'https://www.instagram.com/umesh_temburwar',
+      external: true,
+      icon: <Instagram className="w-5 h-5" />,
+    },
+    {
+      name: 'Email',
+      href: `mailto:${data.contact.email || 'umeshtemburwar2002@gmail.com'}`,
+      external: false,
+      icon: <Mail size={22} />,
+    },
+    {
+      name: 'Phone',
+      href: `tel:${(data.contact.phone || '+91 8856087984').replace(/\s+/g, '')}`,
+      external: false,
+      icon: <Phone size={22} />,
+    },
+  ];
 
-        <Reveal delay={200} className="col-span-12 lg:col-span-5 mb-12 lg:mb-0">
+  return (
+    <div className="pt-28 sm:pt-32 px-6 max-w-7xl mx-auto min-h-[calc(100vh-80px)] text-textMain pb-16">
+      <div className="grid grid-cols-12 gap-8">
+
+        <Reveal delay={200} className="col-span-12 lg:col-span-5 mb-6 lg:mb-0">
           <h3 className="text-3xl font-bold mb-4 uppercase tracking-tighter">Let's Connect</h3>
-          <p className="text-xl text-textMuted mb-12">
+          <p className="text-xl text-textMuted mb-10">
             Find me on these platforms or reach out directly
           </p>
 
-          <div className="flex flex-col gap-6">
-            <a href={data.hero.githubUrl || 'https://github.com/Umesh-Temburwar'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-6 group">
-              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
-                <Github size={24} />
+          <div className="flex flex-col gap-5">
+            <a href={`mailto:${data.contact.email || 'umeshtemburwar2002@gmail.com'}`} className="flex items-center gap-5 group">
+              <div className="w-12 h-12 rounded-xl border border-border flex items-center justify-center group-hover:border-[#FF6A00] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                <Mail size={20} />
               </div>
-              <div>
-                <div className="font-bold text-lg group-hover:text-primary transition-colors">GitHub</div>
-                <div className="text-textMuted font-mono text-sm">Check out my code and projects</div>
-              </div>
-            </a>
-
-            <a href={data.hero.linkedinUrl || 'https://www.linkedin.com/in/umesh-temburwar'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-6 group">
-              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
-                <Linkedin className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="font-bold text-lg group-hover:text-primary transition-colors">LinkedIn</div>
-                <div className="text-textMuted font-mono text-sm">Connect with me professionally</div>
+              <div className="min-w-0">
+                <div className="font-bold text-base group-hover:text-[#FF6A00] transition-colors">Email</div>
+                <div className="text-textMuted font-mono text-xs sm:text-sm truncate">
+                  {data.contact.email || 'umeshtemburwar2002@gmail.com'}
+                </div>
               </div>
             </a>
 
-            <a href="https://www.instagram.com/umesh_temburwar" target="_blank" rel="noopener noreferrer" className="flex items-center gap-6 group">
-              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
-                <Instagram className="w-6 h-6" />
+            <a href={`tel:${(data.contact.phone || '+91 8856087984').replace(/\s+/g, '')}`} className="flex items-center gap-5 group">
+              <div className="w-12 h-12 rounded-xl border border-border flex items-center justify-center group-hover:border-[#FF6A00] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                <Phone size={20} />
               </div>
               <div>
-                <div className="font-bold text-lg group-hover:text-primary transition-colors">Instagram</div>
-                <div className="text-textMuted font-mono text-sm">Follow me for updates and behind-the-scenes</div>
-              </div>
-            </a>
-
-            <a href={`mailto:${data.contact.email || 'umeshtemburwar2002@gmail.com'}`} className="flex items-center gap-6 group">
-              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
-                <Mail size={24} />
-              </div>
-              <div>
-                <div className="font-bold text-lg group-hover:text-primary transition-colors">Email</div>
-                <div className="text-textMuted font-mono text-sm">Send me a direct email</div>
-              </div>
-            </a>
-
-            <a href={`tel:${(data.contact.phone || '+91 8856087984').replace(/\s+/g, '')}`} className="flex items-center gap-6 group">
-              <div className="w-14 h-14 border border-border flex items-center justify-center group-hover:border-primary group-hover:text-primary transition-colors">
-                <Phone size={24} />
-              </div>
-              <div>
-                <div className="font-bold text-lg group-hover:text-primary transition-colors">Phone</div>
-                <div className="text-textMuted font-mono text-sm">{data.contact.phone || '+91 8856087984'}</div>
+                <div className="font-bold text-base group-hover:text-[#FF6A00] transition-colors">Phone</div>
+                <div className="text-textMuted font-mono text-xs sm:text-sm">
+                  {data.contact.phone || '+91 8856087984'}
+                </div>
               </div>
             </a>
           </div>
         </Reveal>
+
         <Reveal delay={400} className="col-span-12 lg:col-span-6 lg:col-start-7">
           <form
             ref={formRef}
@@ -198,11 +209,58 @@ export default function Contact() {
               <div className="text-red-500 font-mono text-sm">{errorMessage}</div>
             )}
 
-            <button type="submit" disabled={isSubmitting} className="self-start px-8 py-4 bg-textMain text-background hover:bg-primary hover:text-background font-mono text-sm uppercase tracking-widest transition-colors flex items-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed">
-              {isSubmitting ? 'Sending...' : 'Send Message'} {!isSubmitting && <Send size={16} className="group-hover:translate-x-1 transition-transform" />}
+            <button type="submit" disabled={isSubmitting} className="self-start px-8 py-4 rounded-full bg-[#FF6A00] text-black hover:bg-[#ff7f24] font-mono text-xs font-bold uppercase tracking-widest transition-colors flex items-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed">
+              {isSubmitting ? 'Sending...' : 'Send Message'} {!isSubmitting && <Send size={15} className="group-hover:translate-x-1 transition-transform" />}
             </button>
           </form>
         </Reveal>
+
+        {/* Below Form: First Social Logos, Then Looping Animated Logo Names */}
+        <div className="col-span-12 mt-6 pt-8 border-t border-white/10 space-y-5">
+          {/* 1. Social Logos Row */}
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            {socialPlatforms.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                aria-label={item.name}
+                title={item.name}
+                className="w-12 h-12 rounded-2xl border border-white/10 bg-black/50 flex items-center justify-center text-zinc-300 hover:border-[#FF6A00] hover:text-[#FF6A00] hover:-translate-y-0.5 transition-all shadow-lg"
+              >
+                {item.icon}
+              </a>
+            ))}
+          </div>
+
+          {/* 2. Animated Looping Logo Names */}
+          <div
+            onMouseEnter={() => setMarqueePaused(true)}
+            onMouseLeave={() => setMarqueePaused(false)}
+            className="py-3 border-y border-white/10 overflow-hidden bg-black/40 rounded-xl"
+          >
+            <div
+              className={`flex gap-8 whitespace-nowrap w-max ${
+                shouldReduceMotion ? '' : 'animate-[skillsMarquee_18s_linear_infinite]'
+              }`}
+              style={{ animationPlayState: marqueePaused ? 'paused' : 'running' }}
+            >
+              {[...socialPlatforms, ...socialPlatforms, ...socialPlatforms].map((item, idx) => (
+                <a
+                  key={`${item.name}-${idx}`}
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  className="font-mono text-xs text-zinc-300 hover:text-[#FF6A00] uppercase tracking-[0.22em] flex items-center gap-2.5 transition-colors"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
+                  <span>{item.name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
