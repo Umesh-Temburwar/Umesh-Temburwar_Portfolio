@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, X, Info, CheckCircle2, Cpu, AlertTriangle, Layers, ShieldCheck } from 'lucide-react';
 import { FiGithub } from 'react-icons/fi';
@@ -16,6 +17,7 @@ const SectionHeader = ({ num, title }: { num: string; title: string }) => (
 );
 
 export default function Projects() {
+  const navigate = useNavigate();
   const { data: portfolioData } = usePortfolio();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | typeof portfolioData.projects[0] | null>(null);
 
@@ -66,13 +68,13 @@ export default function Projects() {
             >
               <div
                 className="w-full h-64 overflow-hidden relative cursor-pointer"
-                onClick={() => setSelectedProject(project)}
+                onClick={() => navigate(`/projects/${project.id}`)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setSelectedProject(project);
+                    navigate(`/projects/${project.id}`);
                   }
                 }}
                 aria-label={`View details for ${project.title}`}
@@ -139,11 +141,11 @@ export default function Projects() {
 
                 <div className="flex flex-wrap gap-4 items-center" style={{ transform: 'translateZ(18px)' }}>
                   <button
-                    onClick={() => setSelectedProject(project)}
+                    onClick={() => navigate(`/projects/${project.id}`)}
                     className="text-sm font-mono text-textMain border-b border-textMain hover:border-primary hover:text-primary transition-colors pb-1 flex items-center gap-1 cursor-pointer"
                     aria-label={`View detailed overview of ${project.title}`}
                   >
-                    <Info size={12} /> VIEW DETAILS
+                    <Info size={12} /> VIEW PROJECT PAGE
                   </button>
                   {project.githubUrl && (
                     <a

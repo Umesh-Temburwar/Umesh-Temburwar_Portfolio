@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink, X, Menu, Mail, Phone, Copy, Check } from 'luc
 import { IconLinkedin } from './components/icons/BrandIcons';
 import { useLocation, Link, Routes, Route, useNavigate } from 'react-router-dom';
 import Projects from './pages/Projects';
+import ProjectDetail from './pages/ProjectDetail';
 import Resume from './pages/Resume';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
@@ -414,6 +415,7 @@ const AppContent = () => {
   const [activeSection, setActiveSection] = useState('hero');
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const handleCopy = (value: string, label: string) => {
     if (navigator.clipboard?.writeText) {
@@ -617,7 +619,7 @@ const AppContent = () => {
                       <DeviceShowcase
                         projects={portfolioData.projects}
                         exitPulse={projectExitPulse}
-                        onSelectProject={(proj) => setSelectedProject(proj)}
+                        onSelectProject={(proj) => navigate(`/projects/${proj.id}`)}
                       />
                     </div>
                   </div>
@@ -639,7 +641,10 @@ const AppContent = () => {
                           className="h-full border border-white/10 bg-[#0b0b0e]/92 rounded-xl flex flex-col justify-between group hover:border-[#FF7A1A]/40 transition-colors overflow-hidden shadow-xl"
                         >
                           {project.coverImage && (
-                            <div className="w-full h-52 overflow-hidden bg-black/80 relative">
+                            <div
+                              onClick={() => navigate(`/projects/${project.id}`)}
+                              className="w-full h-52 overflow-hidden bg-black/80 relative cursor-pointer"
+                            >
                               <img
                                 src={project.coverImage}
                                 alt={project.title}
@@ -681,10 +686,10 @@ const AppContent = () => {
 
                             <div className="flex items-center justify-between pt-5 border-t border-white/10">
                               <button
-                                onClick={() => setSelectedProject(project)}
+                                onClick={() => navigate(`/projects/${project.id}`)}
                                 className="font-mono text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
                               >
-                                Case Study Details <ArrowRight size={14} />
+                                View Project Page <ArrowRight size={14} />
                               </button>
 
                               <div className="flex items-center gap-3">
@@ -1036,6 +1041,7 @@ const AppContent = () => {
 
             {/* OTHER APP ROUTES */}
             <Route path="/projects" element={<Projects />} />
+            <Route path="/projects/:id" element={<ProjectDetail />} />
             <Route path="/resume" element={<Resume />} />
             <Route path="/contact" element={<Contact />} />
 

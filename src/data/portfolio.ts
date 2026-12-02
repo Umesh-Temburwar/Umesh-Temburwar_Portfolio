@@ -29,6 +29,15 @@ export interface ProjectItem {
   liveUrl: string;
   screenshots: string[];
   coverImage: string;
+  videoUrl?: string;
+  videos?: Array<{ title: string; url: string; duration?: string }>;
+  documentation?: {
+    overview?: string;
+    setupSteps?: string[];
+    apiOrModules?: string[];
+    deployment?: string;
+    docsUrl?: string;
+  };
   featured?: boolean;
   visible?: boolean;
 }
