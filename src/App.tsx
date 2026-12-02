@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform, useMotionValue, useAnimationFrame, LayoutGroup } from 'framer-motion';
 import { ArrowRight, ExternalLink, X, Menu, Mail, Phone, Copy, Check } from 'lucide-react';
 import { IconLinkedin } from './components/icons/BrandIcons';
@@ -21,6 +21,8 @@ import { AnimatedTable } from '@/components/AnimatedTable';
 import { MagneticButton } from '@/components/MagneticButton';
 import { CertificationFlipCard } from '@/components/CertificationFlipCard';
 import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
+
+const Scene = React.lazy(() => import('@/components/three/Scene'));
 
 // --- GITHUB ICON ---
 const Github = ({ size = 20, className = '', ...props }: React.SVGProps<SVGSVGElement> & { size?: number | string }) => (
@@ -227,13 +229,13 @@ const FloatingNavBar = ({
       </AnimatePresence>
 
       {/* Fixed height wrapper to prevent layout shift */}
-      <div className="no-print fixed top-4 left-0 right-0 h-14 z-[70] pointer-events-none">
+      <div className="no-print fixed top-4 left-0 right-0 h-14 z-50 pointer-events-none">
         <header
           ref={headerRef}
           className="navbar-gpu-layer top-0 left-1/2 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
         >
           <nav
-            className="w-full h-14 flex items-center justify-between gap-3 sm:gap-6 px-3.5 sm:px-5 rounded-full border border-white/10 bg-[#0A0A0B]/70 backdrop-blur-xl pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
+            className="w-full h-14 flex items-center justify-between gap-3 sm:gap-6 px-3.5 sm:px-5 rounded-full border border-white/10 bg-black/60 backdrop-blur-xl pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
             aria-label="Main Navigation"
           >
           {/* Zone 1: Logo + Brand Identity */}
@@ -436,8 +438,11 @@ const AppContent = () => {
 
   return (
     <LayoutGroup>
-      <div className="relative min-h-screen bg-[#0A0A0B] text-[#EDEDED] selection:bg-[#FF7A1A]/25 selection:text-[#FF7A1A] z-0">
+      <div className="relative min-h-screen bg-[#0a0a0a] text-[#EDEDED] selection:bg-[#FF6A00]/25 selection:text-[#FF6A00] z-0">
         <Preloader />
+        <Suspense fallback={<div className="fixed inset-0 z-0 bg-[#0a0a0a]" aria-hidden="true" />}>
+          <Scene />
+        </Suspense>
         <CustomCursor />
 
         {/* Global Scroll Progress Bar */}
@@ -471,7 +476,7 @@ const AppContent = () => {
                     about: (
                       <>
                         {/* 1. ABOUT ME */}
-                        <section id="about" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10">
+                        <section id="about" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10">
                           <SectionHeader
                             num={metaMap?.about?.num || "01 / ABOUT ME"}
                             title={metaMap?.about?.title || portfolioData.about.title || "About Me"}
@@ -543,7 +548,7 @@ const AppContent = () => {
                     skills: (
                       <>
                 {/* 2. SKILLS & TECHNOLOGIES */}
-                <section id="skills" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="skills" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num={metaMap?.skills?.num || "02 / SKILLS"}
                     title={metaMap?.skills?.title || "Skills & Technologies"}
@@ -551,7 +556,7 @@ const AppContent = () => {
                   />
 
                   <AnimatedTable variant="skills" className="rounded-xl overflow-hidden">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                       {portfolioData.skills.core.map((group, idx) => (
                         <div key={idx} data-table-row className="h-full rounded-xl">
                           <TiltCard3D
@@ -594,7 +599,7 @@ const AppContent = () => {
                     projects: (
                       <>
                 {/* 3. FEATURED PROJECTS */}
-                <section id="projects" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="projects" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num={metaMap?.projects?.num || "03 / PROJECTS"}
                     title={metaMap?.projects?.title || "Featured Projects"}
@@ -707,7 +712,7 @@ const AppContent = () => {
                     experience: (
                       <>
                 {/* 4. WORK EXPERIENCE */}
-                <section id="experience" ref={experienceRef} className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="experience" ref={experienceRef} className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num={metaMap?.experience?.num || "04 / EXPERIENCE"}
                     title={metaMap?.experience?.title || "Work Experience"}
@@ -760,7 +765,7 @@ const AppContent = () => {
                     education: (
                       <>
                 {/* 5. EDUCATION (DEDICATED SECTION) */}
-                <section id="education" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="education" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num={metaMap?.education?.num || "05 / EDUCATION"}
                     title={metaMap?.education?.title || "Education"}
@@ -831,7 +836,7 @@ const AppContent = () => {
                     certifications: (
                       <>
                 {/* 6. CERTIFICATIONS */}
-                <section id="certifications" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="certifications" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num={metaMap?.certifications?.num || "06 / CERTIFICATIONS"}
                     title={metaMap?.certifications?.title || "Certifications & Credentials"}
@@ -853,26 +858,29 @@ const AppContent = () => {
                 {/* 7. CONTACT */}
                 <section
                   id="contact"
-                  className="min-h-screen flex items-center justify-center pt-32 pb-16 md:pb-20 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-28 border-t border-white/10"
+                  className="py-16 md:py-24 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10"
                 >
-                  <div className="w-full max-w-5xl mx-auto px-6 md:px-16 py-16 md:py-24 rounded-3xl border border-white/10 bg-gradient-to-b from-[#0e1014] to-[#070708] relative overflow-hidden text-center flex flex-col items-center shadow-2xl">
-                    <div className="font-mono text-xs text-orange-400 uppercase tracking-[0.3em] mb-6">
+                  <div className="w-full max-w-5xl mx-auto px-6 md:px-16 py-16 rounded-3xl border border-white/10 bg-black/60 backdrop-blur-md relative overflow-hidden text-center flex flex-col items-center shadow-2xl">
+                    <div className="font-mono text-xs text-[#FF6A00] uppercase tracking-[0.3em] mb-6">
                       {metaMap?.contact?.num || portfolioData.contact.tag || '■ 07 / INITIATE A CONVERSATION'}
                     </div>
 
-                    <h2 className="font-editorial italic text-4xl md:text-6xl lg:text-7xl leading-[1.05] text-balance text-center text-white max-w-4xl mb-6">
+                    <h2
+                      className="font-editorial italic leading-[1.08] text-balance text-center text-white max-w-4xl mb-6"
+                      style={{ fontSize: 'clamp(2.25rem, 5vw, 4.5rem)' }}
+                    >
                       {metaMap?.contact?.title || portfolioData.contact.heading || "Let's build something exceptional together."}
                     </h2>
 
-                    <p className="text-zinc-400 text-sm md:text-base max-w-xl text-center font-sans mb-10 leading-relaxed font-light">
+                    <p className="text-zinc-400 text-[15px] md:text-base max-w-xl text-center font-sans mb-10 leading-[1.6] font-light">
                       {portfolioData.contact.description || "Whether you have an engineering role opening, an ambitious full-stack project, or simply want to connect, my inbox is always open."}
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-10">
-                      <MagneticButton>
+                      <MagneticButton className="w-full sm:w-auto">
                         <Link
                           to="/contact"
-                          className="h-12 md:h-14 px-8 rounded-full bg-white text-black font-mono text-xs md:text-sm uppercase tracking-wider font-semibold hover:bg-[#FF7A1A] hover:text-white transition-all shadow-xl hover:shadow-[0_0_24px_rgba(255,122,26,0.4)] flex items-center justify-center gap-2 w-full sm:w-auto"
+                          className="min-h-[48px] px-8 rounded-full bg-[#FF6A00] text-black font-mono text-xs md:text-sm uppercase tracking-wider font-bold hover:bg-[#ff7f24] transition-all shadow-[0_0_24px_rgba(255,106,0,0.35)] flex items-center justify-center gap-2 w-full sm:w-auto"
                         >
                           <span>Send a message</span>
                           <span className="text-base">↗</span>
@@ -880,10 +888,10 @@ const AppContent = () => {
                       </MagneticButton>
 
                       {portfolioData.resume.exists && (
-                        <MagneticButton>
+                        <MagneticButton className="w-full sm:w-auto">
                           <Link
                             to="/resume"
-                            className="h-12 md:h-14 px-8 rounded-full border border-white/20 bg-white/[0.03] text-white font-mono text-xs md:text-sm uppercase tracking-wider hover:border-[#FF7A1A] hover:text-[#FF7A1A] hover:shadow-[0_0_24px_rgba(255,122,26,0.25)] transition-all flex items-center justify-center gap-2 w-full sm:w-auto"
+                            className="min-h-[48px] px-8 rounded-full border border-white/25 bg-black/40 text-white font-mono text-xs md:text-sm uppercase tracking-wider hover:border-[#FF6A00] hover:text-[#FF6A00] transition-all flex items-center justify-center gap-2 w-full sm:w-auto"
                           >
                             <span>Review full CV</span>
                           </Link>
@@ -891,45 +899,45 @@ const AppContent = () => {
                       )}
                     </div>
 
-                    {/* Contact Info Row: Copy-to-clipboard chips with toast + social icons */}
-                    <div className="mt-12 pt-10 border-t border-white/10 w-full flex flex-col sm:flex-row items-center justify-center gap-4">
+                    {/* Contact Info Row: Stacked full-width on mobile (min 48px), row on desktop */}
+                    <div className="pt-8 border-t border-white/10 w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5">
                       <button
                         type="button"
                         onClick={() => handleCopy(portfolioData.contact.email, 'Email')}
-                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-4 sm:px-5 py-3 bg-white/[0.02] hover:border-[#FF7A1A] hover:bg-[#FF7A1A]/[0.04] transition-all flex items-center gap-3 group shadow-sm justify-center sm:justify-start cursor-pointer min-h-[48px]"
+                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-4 sm:px-5 py-3 bg-white/[0.02] hover:border-[#FF6A00] hover:bg-[#FF6A00]/[0.05] transition-all flex items-center gap-3 group shadow-sm justify-center sm:justify-start cursor-pointer min-h-[48px]"
                         title="Click to copy email"
                       >
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-black transition-colors shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#FF6A00]/15 border border-[#FF6A00]/30 flex items-center justify-center text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-black transition-colors shrink-0">
                           <Mail size={16} />
                         </div>
                         <span className="text-xs sm:text-sm md:text-base font-mono text-zinc-300 group-hover:text-white transition-colors break-all sm:break-normal">
                           {portfolioData.contact.email}
                         </span>
-                        <Copy size={14} className="text-zinc-500 group-hover:text-[#FF7A1A] ml-1 shrink-0" />
+                        <Copy size={14} className="text-zinc-500 group-hover:text-[#FF6A00] ml-1 shrink-0" />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleCopy(portfolioData.contact.phone || '+91 8856087984', 'Phone')}
-                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-4 sm:px-5 py-3 bg-white/[0.02] hover:border-[#FF7A1A] hover:bg-[#FF7A1A]/[0.04] transition-all flex items-center gap-3 group shadow-sm justify-center sm:justify-start cursor-pointer min-h-[48px]"
+                        className="w-full sm:w-auto border border-white/10 rounded-2xl px-4 sm:px-5 py-3 bg-white/[0.02] hover:border-[#FF6A00] hover:bg-[#FF6A00]/[0.05] transition-all flex items-center gap-3 group shadow-sm justify-center sm:justify-start cursor-pointer min-h-[48px]"
                         title="Click to copy phone"
                       >
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-black transition-colors shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#FF6A00]/15 border border-[#FF6A00]/30 flex items-center justify-center text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-black transition-colors shrink-0">
                           <Phone size={16} />
                         </div>
                         <span className="text-xs sm:text-sm md:text-base font-mono text-zinc-300 group-hover:text-white transition-colors">
                           {portfolioData.contact.phone}
                         </span>
-                        <Copy size={14} className="text-zinc-500 group-hover:text-[#FF7A1A] ml-1 shrink-0" />
+                        <Copy size={14} className="text-zinc-500 group-hover:text-[#FF6A00] ml-1 shrink-0" />
                       </button>
 
-                      <div className="flex items-center gap-3 justify-center">
+                      <div className="flex items-center gap-3 justify-center w-full sm:w-auto">
                         {portfolioData.hero.githubUrl && (
                           <a
                             href={portfolioData.hero.githubUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-12 h-12 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-orange-500 hover:text-orange-400 text-zinc-400 transition-all flex items-center justify-center shadow-sm"
+                            className="flex-1 sm:flex-initial min-w-[48px] h-12 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#FF6A00] hover:text-[#FF6A00] text-zinc-400 transition-all flex items-center justify-center shadow-sm"
                             title="GitHub Profile"
                             aria-label="GitHub Profile"
                           >
@@ -941,7 +949,7 @@ const AppContent = () => {
                             href={portfolioData.hero.linkedinUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-12 h-12 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-orange-500 hover:text-orange-400 text-zinc-400 transition-all flex items-center justify-center shadow-sm"
+                            className="flex-1 sm:flex-initial min-w-[48px] h-12 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#FF6A00] hover:text-[#FF6A00] text-zinc-400 transition-all flex items-center justify-center shadow-sm"
                             title="LinkedIn Profile"
                             aria-label="LinkedIn Profile"
                           >
@@ -976,7 +984,7 @@ const AppContent = () => {
                           <section
                             key={sec.id}
                             id={sec.id}
-                            className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim"
+                            className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim"
                           >
                             <SectionHeader
                               num={sec.tag}
@@ -1032,9 +1040,9 @@ const AppContent = () => {
           )}
         </AnimatePresence>
 
-        {/* 3-COLUMN FOOTER */}
-        <footer className="no-print py-8 border-t border-white/10 px-6 md:px-10 lg:px-12 bg-[#070708]/85 backdrop-blur-md">
-          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-4 md:gap-6 font-mono text-xs text-zinc-500 uppercase tracking-widest text-center">
+        {/* 3-COLUMN FOOTER (Centered & stacked on mobile) */}
+        <footer className="no-print relative z-10 py-10 border-t border-white/10 px-5 md:px-10 bg-black/75 backdrop-blur-md">
+          <div className="w-full max-w-6xl mx-auto flex flex-col items-center text-center md:grid md:grid-cols-3 gap-5 md:gap-6 font-mono text-xs text-zinc-500 uppercase tracking-widest">
             {/* Left Column: Copyright */}
             <div className="md:text-left">
               <span>
