@@ -261,12 +261,12 @@ export default function ProjectDetail() {
         </div>
       </div>
 
-      {/* Hero Header */}
+      {/* Hero Header: Visual-first split layout so project photo is immediately visible */}
       <motion.header
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="border border-white/10 bg-[#0d0d10]/90 rounded-2xl p-6 sm:p-10 mb-8 shadow-2xl relative overflow-hidden"
+        className="border border-white/10 bg-[#0d0d10]/90 rounded-2xl p-6 sm:p-8 mb-8 shadow-2xl relative overflow-hidden"
       >
         <div
           className="absolute -top-24 -right-24 w-72 h-72 rounded-full pointer-events-none opacity-35 blur-3xl"
@@ -275,72 +275,101 @@ export default function ProjectDetail() {
           }}
         />
 
-        <div className="relative z-10">
-          <div className="flex flex-wrap items-center gap-3 mb-4 font-mono text-[11px] uppercase tracking-[0.22em]">
-            <span className="px-3 py-1 rounded-full bg-[#FF6A00]/15 border border-[#FF6A00]/40 text-[#FF7A1A]">
-              {project.category || 'Full-Stack Application'}
-            </span>
-            <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300">
-              Status: {project.status || 'Completed'}
-            </span>
-          </div>
-
-          <h1
-            className="font-editorial text-white tracking-tight uppercase leading-[1.05] mb-3"
-            style={{ fontSize: 'clamp(2rem, 4.5vw, 3.6rem)' }}
-          >
-            {project.title}
-          </h1>
-
-          {project.subtitle ? (
-            <p className="font-mono text-xs sm:text-sm text-[#FF7A1A]/90 uppercase tracking-widest mb-4">
-              {project.subtitle}
-            </p>
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          {/* Primary Project Image Shown First on Mobile & Right/Featured on Desktop */}
+          {photos.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(0)}
+              className="order-1 lg:order-2 lg:col-span-6 group relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/15 bg-black/80 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
+            >
+              <img
+                src={photos[0]}
+                alt={project.title}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-75 group-hover:opacity-95 transition-opacity" />
+              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between font-mono text-[11px] text-zinc-200">
+                <span className="px-2.5 py-1 rounded-full bg-black/75 border border-white/15">
+                  {photos.length} {photos.length === 1 ? 'Photo' : 'Photos'}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-[#FF6A00] text-black font-semibold">
+                  Click to Zoom
+                </span>
+              </div>
+            </button>
           ) : null}
 
-          <p className="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-3xl mb-7">
-            {project.shortDescription || project.description}
-          </p>
+          <div className={`order-2 lg:order-1 ${photos.length > 0 ? 'lg:col-span-6' : 'lg:col-span-12'}`}>
+            <div className="flex flex-wrap items-center gap-3 mb-4 font-mono text-[11px] uppercase tracking-[0.22em]">
+              <span className="px-3 py-1 rounded-full bg-[#FF6A00]/15 border border-[#FF6A00]/40 text-[#FF7A1A]">
+                {project.category || 'Full-Stack Application'}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300">
+                Status: {project.status || 'Completed'}
+              </span>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {project.liveUrl ? (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold transition-colors inline-flex items-center gap-2"
-              >
-                <ExternalLink size={14} />
-                <span>Live Demo</span>
-              </a>
+            <h1
+              className="font-editorial text-white tracking-tight uppercase leading-[1.05] mb-3"
+              style={{ fontSize: 'clamp(1.85rem, 3.8vw, 3.1rem)' }}
+            >
+              {project.title}
+            </h1>
+
+            {project.subtitle ? (
+              <p className="font-mono text-xs sm:text-sm text-[#FF7A1A]/90 uppercase tracking-widest mb-4">
+                {project.subtitle}
+              </p>
             ) : null}
-            {project.githubUrl ? (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 rounded-full border border-white/20 hover:border-[#FF6A00] text-white hover:text-[#FF7A1A] font-mono text-xs uppercase tracking-widest transition-colors inline-flex items-center gap-2"
-              >
-                <FiGithub size={14} />
-                <span>Source Code</span>
-              </a>
-            ) : null}
-            {(project.documentation?.docsUrl || project.githubUrl) ? (
-              <a
-                href={project.documentation?.docsUrl || `${project.githubUrl}#readme`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-3 rounded-full border border-white/10 bg-white/[0.03] hover:border-white/30 text-zinc-300 hover:text-white font-mono text-xs uppercase tracking-widest transition-colors inline-flex items-center gap-2"
-              >
-                <BookOpen size={14} />
-                <span>README / Docs</span>
-              </a>
-            ) : null}
+
+            <p className="text-zinc-300 text-sm sm:text-base leading-relaxed mb-6">
+              {project.shortDescription || project.description}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {project.liveUrl ? (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2.5 rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold transition-colors inline-flex items-center gap-2"
+                >
+                  <ExternalLink size={14} />
+                  <span>Live Demo</span>
+                </a>
+              ) : null}
+              {project.githubUrl ? (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2.5 rounded-full border border-white/20 hover:border-[#FF6A00] text-white hover:text-[#FF7A1A] font-mono text-xs uppercase tracking-widest transition-colors inline-flex items-center gap-2"
+                >
+                  <FiGithub size={14} />
+                  <span>Source Code</span>
+                </a>
+              ) : null}
+              {(project.documentation?.docsUrl || project.githubUrl) ? (
+                <a
+                  href={project.documentation?.docsUrl || `${project.githubUrl}#readme`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2.5 rounded-full border border-white/10 bg-white/[0.03] hover:border-white/30 text-zinc-300 hover:text-white font-mono text-xs uppercase tracking-widest transition-colors inline-flex items-center gap-2"
+                >
+                  <BookOpen size={14} />
+                  <span>README / Docs</span>
+                </a>
+              ) : null}
+            </div>
           </div>
         </div>
       </motion.header>
 
-      {/* Section Filter Tabs */}
+      {/* Section Filter Tabs (Visual-first order: Photos -> Videos -> Overview -> Documentation) */}
       <div
         role="tablist"
         aria-label="Project detail sections"
@@ -348,9 +377,9 @@ export default function ProjectDetail() {
       >
         {[
           { id: 'all' as DetailTab, label: 'All Details', icon: Layers },
-          { id: 'overview' as DetailTab, label: 'Overview', icon: FileText },
           { id: 'photos' as DetailTab, label: `Photos (${photos.length})`, icon: Images },
           { id: 'videos' as DetailTab, label: `Videos (${videos.length})`, icon: Film },
+          { id: 'overview' as DetailTab, label: 'Overview', icon: FileText },
           { id: 'docs' as DetailTab, label: 'Documentation', icon: BookOpen },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -376,12 +405,137 @@ export default function ProjectDetail() {
       </div>
 
       <div className="space-y-12">
-        {/* 01 / OVERVIEW & ALL ABOUT PROJECT */}
+        {/* 01 / PHOTOS & SCREENSHOTS GALLERY (FIRST) */}
+        {showSection('photos') ? (
+          <section aria-labelledby="sec-photos" className="space-y-6">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF7A1A]">
+                <span className="inline-block w-2 h-2 bg-[#FF7A1A]" />
+                <h2 id="sec-photos">01 / Photos &amp; Screenshots</h2>
+              </div>
+              <span className="font-mono text-[11px] text-zinc-500 uppercase">
+                Click any photo to enlarge
+              </span>
+            </div>
+
+            {photos.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {photos.map((src, idx) => (
+                  <button
+                    key={`${src}-${idx}`}
+                    type="button"
+                    onClick={() => setLightboxIndex(idx)}
+                    className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-black/70 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] ${
+                      idx === 0 && photos.length > 1 ? 'md:col-span-2 aspect-[16/9]' : 'aspect-[16/10]'
+                    }`}
+                  >
+                    <img
+                      src={src}
+                      alt={`${project.title} screenshot ${idx + 1}`}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[11px] text-zinc-200">
+                      <span>
+                        {idx === 0 ? 'Primary Preview' : `Screenshot ${idx + 1}`}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-[#FF7A1A]">
+                        Zoom
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="border border-white/10 bg-[#0d0d10]/80 rounded-2xl p-8 text-center font-mono text-xs text-zinc-400">
+                No screenshots attached to this project yet.
+              </div>
+            )}
+          </section>
+        ) : null}
+
+        {/* 02 / VIDEOS & DEMO WALKTHROUGHS */}
+        {showSection('videos') ? (
+          <section aria-labelledby="sec-videos" className="space-y-6">
+            <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF7A1A]">
+              <span className="inline-block w-2 h-2 bg-[#FF7A1A]" />
+              <h2 id="sec-videos">02 / Videos &amp; Walkthroughs</h2>
+            </div>
+
+            {videos.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6">
+                {videos.map((vid, idx) => (
+                  <div
+                    key={`${vid.url}-${idx}`}
+                    className="border border-white/10 bg-[#0d0d10]/90 rounded-2xl overflow-hidden shadow-xl"
+                  >
+                    <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 font-mono text-xs text-white">
+                        <Play size={13} className="text-[#FF7A1A]" />
+                        <span>{vid.title}</span>
+                      </div>
+                      {vid.duration ? (
+                        <span className="font-mono text-[11px] text-zinc-400">{vid.duration}</span>
+                      ) : null}
+                    </div>
+                    <div className="aspect-video w-full bg-black">
+                      {vid.isDirectVideo ? (
+                        <video
+                          src={vid.url}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          poster={project.coverImage}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : vid.embedUrl ? (
+                        <iframe
+                          src={vid.embedUrl}
+                          title={vid.title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className="w-full h-full border-0"
+                        />
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="border border-white/10 bg-[#0d0d10]/85 rounded-2xl p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                <div>
+                  <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-white mb-2">
+                    <Film size={15} className="text-[#FF7A1A]" />
+                    <span>Video Walkthrough</span>
+                  </div>
+                  <p className="text-sm text-zinc-400 max-w-xl">
+                    A recorded demo video has not been linked for this build yet. You can explore the live deployed application directly or inspect the source repository.
+                  </p>
+                </div>
+                {project.liveUrl ? (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 px-5 py-2.5 rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold inline-flex items-center gap-2 transition-colors"
+                  >
+                    <ExternalLink size={13} />
+                    <span>Launch Live App</span>
+                  </a>
+                ) : null}
+              </div>
+            )}
+          </section>
+        ) : null}
+
+        {/* 03 / OVERVIEW & ALL ABOUT PROJECT */}
         {showSection('overview') ? (
           <section aria-labelledby="sec-overview" className="space-y-6">
             <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF7A1A]">
               <span className="inline-block w-2 h-2 bg-[#FF7A1A]" />
-              <h2 id="sec-overview">01 / All About Project</h2>
+              <h2 id="sec-overview">03 / All About Project</h2>
             </div>
 
             <div className="border border-white/10 bg-[#0d0d10]/90 rounded-2xl p-6 sm:p-8 space-y-6">
@@ -452,130 +606,6 @@ export default function ProjectDetail() {
                 </div>
               </div>
             </div>
-          </section>
-        ) : null}
-
-        {/* 02 / PHOTOS & SCREENSHOTS GALLERY */}
-        {showSection('photos') ? (
-          <section aria-labelledby="sec-photos" className="space-y-6">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF7A1A]">
-                <span className="inline-block w-2 h-2 bg-[#FF7A1A]" />
-                <h2 id="sec-photos">02 / Photos &amp; Screenshots</h2>
-              </div>
-              <span className="font-mono text-[11px] text-zinc-500 uppercase">
-                Click any photo to enlarge
-              </span>
-            </div>
-
-            {photos.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {photos.map((src, idx) => (
-                  <button
-                    key={`${src}-${idx}`}
-                    type="button"
-                    onClick={() => setLightboxIndex(idx)}
-                    className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-black/70 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] ${
-                      idx === 0 && photos.length > 1 ? 'md:col-span-2 aspect-[16/9]' : 'aspect-[16/10]'
-                    }`}
-                  >
-                    <img
-                      src={src}
-                      alt={`${project.title} screenshot ${idx + 1}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
-                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[11px] text-zinc-200">
-                      <span>
-                        {idx === 0 ? 'Primary Preview' : `Screenshot ${idx + 1}`}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-[#FF7A1A]">
-                        Zoom
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="border border-white/10 bg-[#0d0d10]/80 rounded-2xl p-8 text-center font-mono text-xs text-zinc-400">
-                No screenshots attached to this project yet.
-              </div>
-            )}
-          </section>
-        ) : null}
-
-        {/* 03 / VIDEOS & DEMO WALKTHROUGHS */}
-        {showSection('videos') ? (
-          <section aria-labelledby="sec-videos" className="space-y-6">
-            <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF7A1A]">
-              <span className="inline-block w-2 h-2 bg-[#FF7A1A]" />
-              <h2 id="sec-videos">03 / Videos &amp; Walkthroughs</h2>
-            </div>
-
-            {videos.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6">
-                {videos.map((vid, idx) => (
-                  <div
-                    key={`${vid.url}-${idx}`}
-                    className="border border-white/10 bg-[#0d0d10]/90 rounded-2xl overflow-hidden shadow-xl"
-                  >
-                    <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 font-mono text-xs text-white">
-                        <Play size={13} className="text-[#FF7A1A]" />
-                        <span>{vid.title}</span>
-                      </div>
-                      {vid.duration ? (
-                        <span className="font-mono text-[11px] text-zinc-400">{vid.duration}</span>
-                      ) : null}
-                    </div>
-                    <div className="aspect-video w-full bg-black">
-                      {vid.isDirectVideo ? (
-                        <video
-                          src={vid.url}
-                          controls
-                          playsInline
-                          preload="metadata"
-                          poster={project.coverImage}
-                          className="w-full h-full object-contain"
-                        />
-                      ) : vid.embedUrl ? (
-                        <iframe
-                          src={vid.embedUrl}
-                          title={vid.title}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                          className="w-full h-full border-0"
-                        />
-                      ) : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="border border-white/10 bg-[#0d0d10]/85 rounded-2xl p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-                <div>
-                  <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-white mb-2">
-                    <Film size={15} className="text-[#FF7A1A]" />
-                    <span>Video Walkthrough</span>
-                  </div>
-                  <p className="text-sm text-zinc-400 max-w-xl">
-                    A recorded demo video has not been linked for this build yet. You can explore the live deployed application directly or inspect the source repository.
-                  </p>
-                </div>
-                {project.liveUrl ? (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0 px-5 py-2.5 rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold inline-flex items-center gap-2 transition-colors"
-                  >
-                    <ExternalLink size={13} />
-                    <span>Launch Live App</span>
-                  </a>
-                ) : null}
-              </div>
-            )}
           </section>
         ) : null}
 
