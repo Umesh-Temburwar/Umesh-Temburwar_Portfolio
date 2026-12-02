@@ -94,7 +94,7 @@ export const LaptopIntro: React.FC = () => {
       wrapper.style.opacity = '0';
       lid.style.transform = 'rotateX(-94deg)';
 
-      // 0.0 - 0.5s: Glow fades in, laptop rises in with 3/4 angle
+      // 0.0 - 0.5s: Glow fades in, laptop rises in smoothly with 3/4 angle
       if (glow) {
         controlsList.push(animate(glow, { opacity: [0, 0.85] }, { duration: 0.5, ease: 'easeOut' }));
       }
@@ -103,11 +103,11 @@ export const LaptopIntro: React.FC = () => {
           wrapper,
           {
             opacity: [0, 1],
-            y: [40, 0],
+            y: [44, 0],
             rotateX: [10, 10],
-            rotateY: [-22, -22],
+            rotateY: [-20, -20],
           },
-          { duration: 0.5, ease: [0.16, 1, 0.3, 1] }
+          { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
         )
       );
 
@@ -118,24 +118,24 @@ export const LaptopIntro: React.FC = () => {
         }, 600)
       );
 
-      // 0.5 - 1.5s: Lid opens smoothly with tiny overshoot + orange light spill
+      // 0.48 - 1.45s: Lid opens smoothly with subtle overshoot + orange light spill
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           controlsList.push(
             animate(
               lid,
-              { rotateX: [-94, 4, 0] },
-              { duration: 1.0, ease: [0.16, 1, 0.3, 1], times: [0, 0.82, 1] }
+              { rotateX: [-94, 3, 0] },
+              { duration: 0.95, ease: [0.22, 1, 0.36, 1], times: [0, 0.8, 1] }
             )
           );
           if (spill) {
-            controlsList.push(animate(spill, { opacity: [0, 0.7] }, { duration: 0.8, ease: 'easeOut' }));
+            controlsList.push(animate(spill, { opacity: [0, 0.65] }, { duration: 0.8, ease: 'easeOut' }));
           }
-        }, 500)
+        }, 480)
       );
 
-      // 1.2 - 2.2s: Screen boots ("UT" + loading bar) & laptop rotates to face camera
+      // 1.15 - 2.15s: Screen boots (dynamic role + loading bar) & laptop rotates to face camera
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
@@ -144,21 +144,21 @@ export const LaptopIntro: React.FC = () => {
             animate(
               wrapper,
               { rotateX: 0, rotateY: 0 },
-              { duration: 1.0, ease: [0.16, 1, 0.3, 1] }
+              { duration: 0.95, ease: [0.22, 1, 0.36, 1] }
             )
           );
-        }, 1200)
+        }, 1150)
       );
 
-      // 1.75s: Transition screen to Hero preview
+      // 1.85s: Transition screen to Full Hero + Photo layout
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           setBootPhase('hero');
-        }, 1750)
+        }, 1850)
       );
 
-      // 2.6 - 4.0s: Dolly into screen + fade body/shadow
+      // 2.55 - 3.95s: Smooth camera dolly into screen + fade body/shadow
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
@@ -167,37 +167,37 @@ export const LaptopIntro: React.FC = () => {
             animate(
               wrapper,
               { x, y, scale },
-              { duration: 1.4, ease: [0.65, 0, 0.35, 1] }
+              { duration: 1.35, ease: [0.65, 0, 0.35, 1] }
             )
           );
           if (body) {
-            controlsList.push(animate(body, { opacity: 0 }, { duration: 0.65, ease: 'easeOut' }));
+            controlsList.push(animate(body, { opacity: 0 }, { duration: 0.55, ease: 'easeOut' }));
           }
           if (shadow) {
-            controlsList.push(animate(shadow, { opacity: 0 }, { duration: 0.65, ease: 'easeOut' }));
+            controlsList.push(animate(shadow, { opacity: 0 }, { duration: 0.55, ease: 'easeOut' }));
           }
           if (spill) {
-            controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.7, ease: 'easeOut' }));
+            controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.6, ease: 'easeOut' }));
           }
-        }, 2600)
+        }, 2550)
       );
 
-      // ~60% of zoom (~3.4s): wake R3F background canvas
+      // ~60% of zoom (~3.35s): wake R3F background canvas
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           markSceneReady();
-        }, 3400)
+        }, 3350)
       );
 
-      // 3.5 - 4.3s: Crossfade overlay 1 -> 0, then unmount
+      // 3.5 - 4.3s: Seamless crossfade overlay 1 -> 0, then unmount
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           const fadeCtrl = animate(
             overlay,
             { opacity: 0 },
-            { duration: 0.8, ease: [0.16, 1, 0.3, 1] }
+            { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
           );
           controlsList.push(fadeCtrl);
           fadeCtrl.finished.then(() => {
