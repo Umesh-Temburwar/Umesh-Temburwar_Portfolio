@@ -131,7 +131,6 @@ html.lenis body {
   position: fixed;
   will-change: transform, opacity;
   transform: translate3d(-50%, 0, 0);
-  contain: layout paint;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }

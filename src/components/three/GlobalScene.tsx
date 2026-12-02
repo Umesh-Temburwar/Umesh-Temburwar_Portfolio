@@ -1,7 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
-import { THEME_CONFIG } from '@/config/theme';
 import { THEME_3D_CONFIG, getInterpolated3DIntensity } from '@/config/theme3d';
 import { useDeviceCapabilities } from '@/hooks/useDeviceCapabilities';
 import { useScrollRailTracker, scrollRailState } from '@/hooks/useScrollRail';
@@ -46,11 +45,23 @@ const LightweightGridFallback: React.FC = () => (
 export const GlobalScene: React.FC = () => {
   const caps = useDeviceCapabilities();
   const [degraded, setDegraded] = useState(false);
+  const [isTabVisible, setIsTabVisible] = useState(() =>
+    typeof document !== 'undefined' ? document.visibilityState === 'visible' : true
+  );
   const bgLayerRef = useRef<HTMLDivElement>(null);
 
   useScrollRailTracker(caps.enableHeavy3D);
 
-  // Depth-of-field parallax (0.2x scroll speed) & mouse parallax clamped to +/-10px
+  // Pause rendering when tab is hidden
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      setIsTabVisible(document.visibilityState === 'visible');
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
+  // Smooth opacity & pointer parallax (max 30% in Hero, 12-15% in text-heavy sections)
   useEffect(() => {
     if (!caps.enableHeavy3D || caps.prefersReducedMotion) return;
 
@@ -58,25 +69,23 @@ export const GlobalScene: React.FC = () => {
     const maxPx = THEME_3D_CONFIG.parallax.maxMouseOffsetPx;
     let curX = 0;
     let curY = 0;
-    let curScrollShift = 0;
-    let curOpacity = 0.9;
+    let curOpacity = 0.3;
 
     const tick = () => {
-      const targetX = Math.max(-maxPx, Math.min(maxPx, -scrollRailState.pointerX * maxPx));
-      const targetY = Math.max(-maxPx, Math.min(maxPx, scrollRailState.pointerY * maxPx));
-      const targetScrollShift = -scrollRailState.progress * 36 * THEME_3D_CONFIG.parallax.scrollFactor;
-      const targetIntensity = getInterpolated3DIntensity(scrollRailState.progress).bgIntensity;
+      if (document.visibilityState === 'visible') {
+        const targetX = Math.max(-maxPx, Math.min(maxPx, -scrollRailState.pointerX * maxPx));
+        const targetY = Math.max(-maxPx, Math.min(maxPx, scrollRailState.pointerY * maxPx));
+        const targetIntensity = getInterpolated3DIntensity(scrollRailState.progress).bgIntensity;
 
-      curX += (targetX - curX) * 0.08;
-      curY += (targetY - curY) * 0.08;
-      curScrollShift += (targetScrollShift - curScrollShift) * 0.08;
-      curOpacity += (targetIntensity - curOpacity) * 0.06;
+        curX += (targetX - curX) * 0.08;
+        curY += (targetY - curY) * 0.08;
+        curOpacity += (targetIntensity - curOpacity) * 0.06;
 
-      if (bgLayerRef.current) {
-        bgLayerRef.current.style.transform = `translate3d(${curX.toFixed(2)}px, ${(curY + curScrollShift).toFixed(2)}px, 0) scale(1.03)`;
-        bgLayerRef.current.style.opacity = curOpacity.toFixed(3);
+        if (bgLayerRef.current) {
+          bgLayerRef.current.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+          bgLayerRef.current.style.opacity = curOpacity.toFixed(3);
+        }
       }
-
       rafId = requestAnimationFrame(tick);
     };
 
@@ -89,14 +98,15 @@ export const GlobalScene: React.FC = () => {
   }
 
   return (
-    <div className="fixed inset-0 -z-10 pointer-events-none bg-[#0A0A0B] overflow-hidden" aria-hidden="true">
-      {/* Crisp 3D Canvas layer with 0.2x parallax */}
+    <div className="fixed inset-0 z-0 pointer-events-none bg-[#0A0A0B] overflow-hidden" aria-hidden="true">
       <div
         ref={bgLayerRef}
         className="w-full h-full will-change-transform"
+        style={{ opacity: 0.3 }}
       >
         <Canvas
-          dpr={THEME_CONFIG.performance.dpr}
+          dpr={[1, 1.5]}
+          frameloop={isTabVisible ? 'always' : 'never'}
           camera={{ position: [0, 1.2, 8.5], fov: 48, near: 0.1, far: 45 }}
           gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
         >

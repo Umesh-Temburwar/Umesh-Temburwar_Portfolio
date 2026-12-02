@@ -67,8 +67,8 @@ export function initSectionScrollOrchestrator(rootEl: HTMLElement | null): () =>
       if (heading) {
         tl.fromTo(
           heading,
-          { opacity: 0, y: 22, clipPath: 'inset(0 0 100% 0)' },
-          { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: fast },
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: fast },
           0.08
         );
       }

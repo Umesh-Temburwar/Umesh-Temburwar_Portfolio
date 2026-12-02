@@ -23,7 +23,6 @@ import { CertificationFlipCard } from '@/components/CertificationFlipCard';
 import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
 
 const GlobalScene = React.lazy(() => import('@/components/three/GlobalScene'));
-const Admin = React.lazy(() => import('./pages/Admin'));
 
 // --- GITHUB ICON ---
 const Github = ({ size = 20, className = '', ...props }: React.SVGProps<SVGSVGElement> & { size?: number | string }) => (
@@ -47,11 +46,11 @@ const Marquee = ({ items }: { items: string[] }) => {
   });
 
   return (
-    <div className="py-6 border-y border-white/10 overflow-hidden bg-black/40 backdrop-blur-sm flex whitespace-nowrap select-none">
-      <motion.div className="flex gap-12 items-center" style={{ x }}>
+    <div className="w-full max-w-full py-5 px-5 sm:px-8 border-y border-white/10 overflow-hidden bg-black/50 backdrop-blur-md flex whitespace-nowrap select-none">
+      <motion.div className="flex gap-10 sm:gap-12 items-center" style={{ x }}>
         {[...items, ...items, ...items, ...items].map((item, i) => (
-          <span key={i} className="text-xs md:text-sm font-mono text-zinc-500 uppercase tracking-[0.25em] flex items-center gap-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-orange-500/60" />
+          <span key={i} className="text-xs md:text-sm font-mono text-zinc-400 uppercase tracking-[0.22em] flex items-center gap-4 shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A]/70" />
             {item}
           </span>
         ))}
@@ -62,14 +61,19 @@ const Marquee = ({ items }: { items: string[] }) => {
 
 // --- SECTION HEADER (CINEMATIC EDITORIAL) ---
 const SectionHeader = ({ num, title, subtitle }: { num: string; title: string; subtitle?: string }) => (
-  <div className="col-span-12 mb-14 border-b border-white/10 pb-6">
+  <div className="relative z-10 col-span-12 mb-10 md:mb-14 border-b border-white/10 pb-5">
     <div data-section-num className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-[#FF7A1A] mb-3">
       <span className="inline-block w-2 h-2 bg-[#FF7A1A]" />
       <span>{num}</span>
     </div>
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-      <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial tracking-tight text-white uppercase">{title}</h2>
-      {subtitle && <span data-section-sub className="font-mono text-xs text-zinc-500 uppercase tracking-widest">{subtitle}</span>}
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+      <h2
+        className="font-editorial tracking-tight text-white uppercase leading-[1.08]"
+        style={{ fontSize: 'clamp(1.85rem, 4vw, 3.2rem)' }}
+      >
+        {title}
+      </h2>
+      {subtitle && <span data-section-sub className="font-mono text-xs text-zinc-400 uppercase tracking-widest">{subtitle}</span>}
     </div>
   </div>
 );
@@ -103,11 +107,7 @@ const FloatingNavBar = ({
   const location = useLocation();
   const navigate = useNavigate();
 
-  const rawNavItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
-  const visibleNavItems = rawNavItems.filter((item) => (item as { visible?: boolean }).visible !== false);
-  const maxNavTabs = (portfolioData.navbar as { maxVisibleItems?: number })?.maxVisibleItems;
-  const navItems =
-    maxNavTabs && maxNavTabs > 0 ? visibleNavItems.slice(0, maxNavTabs) : visibleNavItems;
+  const navItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
 
   // Single Lenis scroll source with ref + transform-only class toggle (zero React re-renders on scroll)
   useEffect(() => {
@@ -212,7 +212,7 @@ const FloatingNavBar = ({
       </AnimatePresence>
 
       {/* Fixed height wrapper to prevent layout shift */}
-      <div className="no-print fixed top-4 left-0 right-0 h-14 z-[70] pointer-events-none">
+      <div className="fixed top-4 left-0 right-0 h-14 z-[70] pointer-events-none">
         <header
           ref={headerRef}
           className="navbar-gpu-layer top-0 left-1/2 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
@@ -287,59 +287,62 @@ const FloatingNavBar = ({
             </Link>
 
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-1.5 sm:p-2 text-zinc-300 hover:text-white lg:hidden rounded-lg hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              className="p-2 text-zinc-200 hover:text-white lg:hidden rounded-lg hover:bg-white/10 transition-colors cursor-pointer shrink-0 min-w-[40px] min-h-[40px] flex items-center justify-center"
               aria-label="Toggle Navigation Menu"
+              aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
-
-          {/* Mobile Dropdown Panel (Below 1024px) */}
-          <AnimatePresence>
-            {isMobileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                transition={{ duration: 0.2 }}
-                className="absolute top-full left-0 right-0 mt-3 bg-[#0d0f12]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl p-5 flex flex-col gap-1 lg:hidden z-50 pointer-events-auto max-h-[75vh] overflow-y-auto"
-              >
-                {navItems.map((item) => (
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    onClick={(e) => {
-                      scrollToSection(e, item.href.replace('#', ''));
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="min-h-[44px] flex items-center text-sm font-mono text-zinc-300 hover:text-white border-b border-white/5 transition-colors"
-                  >
-                    {item.name}
-                  </a>
-                ))}
-                <div className="pt-2 flex items-center justify-between">
-                  <Link
-                    to="/resume"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-xs font-mono text-zinc-400 hover:text-white"
-                  >
-                    Resume (CV)
-                  </Link>
-                  <Link
-                    to="/contact"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-xs font-mono text-orange-400 hover:text-orange-300 font-semibold"
-                  >
-                    Get in Touch ↗
-                  </Link>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </nav>
       </header>
       </div>
+
+      {/* Mobile Dropdown Panel Rendered Outside Header Layer (Never Clipped) */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.22 }}
+            className="fixed top-20 left-4 right-4 bg-[#0d0f12]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-5 flex flex-col gap-1 lg:hidden z-[75] pointer-events-auto max-h-[75vh] overflow-y-auto"
+          >
+            {navItems.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                onClick={(e) => {
+                  scrollToSection(e, item.href.replace('#', ''));
+                  setIsMobileMenuOpen(false);
+                }}
+                className="min-h-[44px] flex items-center justify-between text-sm font-mono text-zinc-200 hover:text-[#FF7A1A] border-b border-white/5 transition-colors"
+              >
+                <span>{item.name}</span>
+                <span className="text-xs text-zinc-500">↗</span>
+              </a>
+            ))}
+            <div className="pt-3 flex items-center justify-between">
+              <Link
+                to="/resume"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="min-h-[40px] flex items-center text-xs font-mono text-zinc-300 hover:text-white"
+              >
+                Resume (CV)
+              </Link>
+              <Link
+                to="/contact"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="min-h-[40px] flex items-center text-xs font-mono text-[#FF7A1A] hover:underline font-semibold"
+              >
+                Get in Touch ↗
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };
@@ -361,10 +364,8 @@ const AppContent = () => {
     }
   };
 
-  // Scroll Progress and Parallax (optimized 2D GPU acceleration)
-  const { scrollY, scrollYProgress } = useScroll();
-  const heroParallaxY = useTransform(scrollY, [0, 600], [0, 60]);
-  const heroOpacity = useTransform(scrollY, [0, 500], [1, 0.4]);
+  // Scroll Progress
+  const { scrollYProgress } = useScroll();
 
   const experienceRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -407,27 +408,6 @@ const AppContent = () => {
   const resumeSummary =
     "Full Stack Developer (React.js, Node.js) and Computer Science graduate with hands-on experience building responsive web applications and REST APIs using React.js, Next.js, JavaScript, TypeScript, Node.js, Express.js, PostgreSQL, MongoDB, Supabase, and Git.";
 
-  if (location.pathname.startsWith('/admin')) {
-    return (
-      <Routes>
-        <Route
-          path="/admin/*"
-          element={
-            <Suspense
-              fallback={
-                <div className="min-h-screen bg-[#0A0A0B] text-zinc-400 flex items-center justify-center text-xs">
-                  Loading Admin CMS...
-                </div>
-              }
-            >
-              <Admin />
-            </Suspense>
-          }
-        />
-      </Routes>
-    );
-  }
-
   return (
     <LayoutGroup>
       <div className="relative min-h-screen bg-[#0A0A0B]/0 text-[#EDEDED] selection:bg-[#FF7A1A]/25 selection:text-[#FF7A1A] z-0">
@@ -446,108 +426,91 @@ const AppContent = () => {
         <FloatingNavBar activeSection={activeSection} setActiveSection={setActiveSection} />
         {location.pathname === '/' && <SectionDotIndicator activeSection={activeSection} />}
 
-        <main ref={mainRef}>
+        <main ref={mainRef} className="relative z-10">
           <Routes>
             <Route path="/" element={
               <>
                 <HeroSection
                   portfolioData={portfolioData}
                   resumeSummary={resumeSummary}
-                  heroParallaxY={heroParallaxY}
-                  heroOpacity={heroOpacity}
                   scrollTo={scrollTo}
                 />
 
-                {/* ========================================================================= */}
-                {/* SECTIONS ARRANGED 1:1 TO MATCH NAVBAR:                                  */}
-                {/* 1. ABOUT  2. SKILLS  3. PROJECTS  4. EXPERIENCE  5. CERTIFICATIONS  6. CONTACT */}
-                {/* ========================================================================= */}
-
-                {/* 1. ABOUT ME (WITH METRICS STRIP & DOT MATRIX WAVE) */}
-                {portfolioData.sectionVisibility?.about !== false && (
-                <section id="about" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                {/* 1. ABOUT ME */}
+                <section id="about" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10">
                   <SectionHeader
-                    num={portfolioData.sectionMeta?.about?.num || "01 / ABOUT ME"}
-                    title={portfolioData.sectionMeta?.about?.title || portfolioData.about.title || "About Me"}
-                    subtitle={portfolioData.sectionMeta?.about?.subtitle || portfolioData.about.subtitle || "THE PERSON BEHIND THE WORK"}
+                    num="01 / ABOUT ME"
+                    title={portfolioData.about.title || "About Me"}
+                    subtitle={portfolioData.about.subtitle || "THE PERSON BEHIND THE WORK"}
                   />
 
-                  {/* Impact Metrics Row (AnimatedTable stats count-up at 60% visible) */}
-                  <AnimatedTable variant="stats" className="mb-16 rounded-xl">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6 border border-white/10 bg-[#111114]/90 p-6 sm:p-8 rounded-xl">
-                      {(portfolioData.about.metrics || [
-                        { value: "3+", label: "Years Building & Coding" },
-                        { value: "10+", label: "Full-Stack & AI Projects" },
-                        { value: "2,000+", label: "ByteFest Daily Visitors" },
-                        { value: "THE WORK", label: "REAL-WORLD IMPACT.", link: "#projects" }
-                      ]).map((metric, idx) => (
-                        <div key={idx} data-table-row className="border-l-2 border-[#FF7A1A]/60 pl-4 flex flex-col justify-between rounded-r">
-                          <div>
-                            <div
-                              data-table-counter={/^[0-9]/.test(metric.value) ? metric.value : undefined}
-                              className="font-editorial text-4xl sm:text-5xl text-white"
-                            >
-                              {metric.value}
-                            </div>
-                            <p className="font-mono text-xs text-zinc-400 mt-2 uppercase tracking-wider">
-                              {metric.label}
-                            </p>
+                  {/* Clean 3-Card Impact Metrics Grid */}
+                  <AnimatedTable variant="stats" className="mb-10 md:mb-14 rounded-xl">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
+                      {[
+                        { value: "2,000+", label: "ByteFest Visitors", count: "2,000+" },
+                        { value: "4+", label: "Production Projects", count: "4+" },
+                        { value: "AWS", label: "Certified (Data & AI/ML)", count: undefined },
+                      ].map((metric, idx) => (
+                        <div
+                          key={idx}
+                          data-table-row
+                          className="p-6 rounded-xl bg-black/50 backdrop-blur-md border border-white/10 flex flex-col justify-between"
+                        >
+                          <div
+                            data-table-counter={metric.count}
+                            className="font-editorial text-4xl sm:text-5xl text-white leading-none"
+                          >
+                            {metric.value}
                           </div>
-                          {(metric.link || idx === 3) && (
-                            <a href={metric.link || "#projects"} className="text-[#FF7A1A] font-mono text-xs hover:underline mt-2 flex items-center gap-1 w-fit">
-                              EXPLORE WORK ↗
-                            </a>
-                          )}
+                          <p className="font-mono text-xs text-zinc-400 mt-3 uppercase tracking-wider">
+                            {metric.label}
+                          </p>
                         </div>
                       ))}
                     </div>
                   </AnimatedTable>
 
-                  <div className="grid grid-cols-12 gap-8 items-start">
-                    <div className="col-span-12 lg:col-span-8 pr-0 lg:pr-12">
-                      <TiltCard3D maxTilt={4} scale={1.006} className="p-6 sm:p-8 rounded-xl border border-white/[0.08] bg-[#111114]/80">
-                        <p className="text-xl sm:text-2xl font-editorial italic text-zinc-200 leading-relaxed mb-6">
+                  <div className="grid grid-cols-12 gap-6 md:gap-8 items-start">
+                    <div className="col-span-12 lg:col-span-7">
+                      <TiltCard3D maxTilt={4} scale={1.006} className="p-6 sm:p-8 rounded-xl border border-white/10 bg-black/50 backdrop-blur-md">
+                        <p className="text-lg sm:text-2xl font-editorial italic text-zinc-200 leading-relaxed mb-4 line-clamp-3 md:line-clamp-none">
                           {portfolioData.about.content}
                         </p>
-                        <p className="text-sm md:text-base text-zinc-400 font-sans leading-relaxed">
+                        <p className="hidden md:block text-[15px] md:text-base text-zinc-400 font-sans leading-[1.6]">
                           {portfolioData.about.bio || "I am dedicated to building robust, accessible, and high-performance digital solutions. My experience ranges from architecting end-to-end full-stack web platforms with React and Node.js to designing resilient REST APIs, automated backend workers, and cloud storage workflows."}
                         </p>
                       </TiltCard3D>
                     </div>
 
-                    <AnimatedTable variant="default" className="col-span-12 lg:col-span-4 border-l-0 lg:border-l border-white/10 pl-0 lg:pl-10 mt-6 lg:mt-0">
-                      <div className="flex flex-col gap-4 font-mono text-xs">
-                        <div data-table-row className="p-4 border border-white/10 bg-[#111114]/90 rounded-lg">
+                    {/* Merged Single Info Card: Degree / Institution / Location */}
+                    <div className="col-span-12 lg:col-span-5">
+                      <div className="p-6 sm:p-7 rounded-xl border border-white/10 bg-black/50 backdrop-blur-md space-y-4 font-mono text-xs">
+                        <div>
                           <span className="text-zinc-500 uppercase tracking-wider block mb-1">Academic Degree</span>
                           <span className="text-white text-sm font-sans">{portfolioData.education[0]?.degree}</span>
                         </div>
-
-                        <div data-table-row className="p-4 border border-white/10 bg-[#111114]/90 rounded-lg">
+                        <div className="pt-3 border-t border-white/10">
                           <span className="text-zinc-500 uppercase tracking-wider block mb-1">Institution</span>
                           <span className="text-white text-sm font-sans">{portfolioData.education[0]?.institution}</span>
                         </div>
-
-                        <div data-table-row className="p-4 border border-white/10 bg-[#111114]/90 rounded-lg">
+                        <div className="pt-3 border-t border-white/10">
                           <span className="text-zinc-500 uppercase tracking-wider block mb-1">Location</span>
-                          <span className="text-white text-sm font-sans">{portfolioData.hero.location || portfolioData.experience[0]?.location || "Maharashtra, India"}</span>
+                          <span className="text-white text-sm font-sans">{portfolioData.experience[0]?.location || "Ambajogai, Maharashtra"}</span>
                         </div>
                       </div>
-                    </AnimatedTable>
+                    </div>
                   </div>
-
-
                 </section>
-                )}
 
                 <Marquee items={allTech} />
 
                 {/* 2. SKILLS & TECHNOLOGIES */}
-                {portfolioData.sectionVisibility?.skills !== false && (
-                <section id="skills" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="skills" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num={portfolioData.sectionMeta?.skills?.num || "02 / SKILLS"}
-                    title={portfolioData.sectionMeta?.skills?.title || "Skills & Technologies"}
-                    subtitle={portfolioData.sectionMeta?.skills?.subtitle || "CORE ARSENAL & MODERN TOOLING"}
+                    num="02 / SKILLS"
+                    title="Skills & Technologies"
+                    subtitle="CORE ARSENAL & MODERN TOOLING"
                   />
 
                   <AnimatedTable variant="skills" className="rounded-xl overflow-hidden">
@@ -589,29 +552,23 @@ const AppContent = () => {
                     </div>
                   </AnimatedTable>
                 </section>
-                )}
 
                 {/* 3. FEATURED PROJECTS */}
-                {portfolioData.sectionVisibility?.projects !== false && (
-                <section id="projects" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="projects" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num={portfolioData.sectionMeta?.projects?.num || "03 / PROJECTS"}
-                    title={portfolioData.sectionMeta?.projects?.title || "Featured Projects"}
-                    subtitle={portfolioData.sectionMeta?.projects?.subtitle || "SELECT CASE STUDIES & PRODUCTION WORK"}
+                    num="03 / PROJECTS"
+                    title="Featured Projects"
+                    subtitle="SELECT CASE STUDIES & PRODUCTION WORK"
                   />
 
                   <AnimatedTable variant="projects" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {(() => {
-                        const visible = portfolioData.projects.filter((p) => p.visible !== false);
-                        const featured = visible.filter((p) => p.featured);
-                        return (featured.length > 0 ? featured : visible).slice(0, 4);
-                      })().map((project) => (
+                      {portfolioData.projects.slice(0, 4).map((project) => (
                         <div key={project.id} data-table-row data-cursor="project" className="h-full rounded-xl">
                           <TiltCard3D
                             maxTilt={7}
                             scale={1.015}
-                            className="h-full border border-white/10 bg-[#111114]/90 rounded-xl flex flex-col justify-between group hover:border-[#FF7A1A]/40 transition-all overflow-hidden shadow-xl"
+                            className="h-full border border-white/10 bg-black/50 backdrop-blur-md rounded-xl flex flex-col justify-between group hover:border-[#FF7A1A]/40 transition-all overflow-hidden shadow-xl"
                           >
                             {project.coverImage && (
                               <div
@@ -705,15 +662,13 @@ const AppContent = () => {
                     </Link>
                   </div>
                 </section>
-                )}
 
                 {/* 4. WORK EXPERIENCE */}
-                {portfolioData.sectionVisibility?.experience !== false && (
-                <section id="experience" ref={experienceRef} className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="experience" ref={experienceRef} className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num={portfolioData.sectionMeta?.experience?.num || "04 / EXPERIENCE"}
-                    title={portfolioData.sectionMeta?.experience?.title || "Work Experience"}
-                    subtitle={portfolioData.sectionMeta?.experience?.subtitle || "PROJECT COORDINATION & TECHNICAL ROLES"}
+                    num="04 / EXPERIENCE"
+                    title="Work Experience"
+                    subtitle="PROJECT COORDINATION & TECHNICAL ROLES"
                   />
 
                   <div className="col-span-12 lg:col-span-10 lg:col-start-2 relative">
@@ -727,7 +682,7 @@ const AppContent = () => {
                     <AnimatedTable variant="experience">
                       <div className="space-y-16">
                         {/* Work Experience */}
-                        {portfolioData.experience.filter((e) => e.visible !== false).map((exp, idx) => (
+                        {portfolioData.experience.map((exp, idx) => (
                           <div
                             key={idx}
                             data-table-row
@@ -757,25 +712,23 @@ const AppContent = () => {
                     </AnimatedTable>
                   </div>
                 </section>
-                )}
 
                 {/* 5. EDUCATION (DEDICATED SECTION) */}
-                {portfolioData.sectionVisibility?.education !== false && (
-                <section id="education" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="education" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num={portfolioData.sectionMeta?.education?.num || "05 / EDUCATION"}
-                    title={portfolioData.sectionMeta?.education?.title || "Education"}
-                    subtitle={portfolioData.sectionMeta?.education?.subtitle || "ACADEMIC BACKGROUND & FORMAL STUDIES"}
+                    num="05 / EDUCATION"
+                    title="Education"
+                    subtitle="ACADEMIC BACKGROUND & FORMAL STUDIES"
                   />
 
                   <AnimatedTable variant="default" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-                      {portfolioData.education.filter((e) => e.visible !== false).map((edu, idx) => (
+                      {portfolioData.education.map((edu, idx) => (
                         <div key={idx} data-table-row className="md:col-span-12 rounded-xl">
                           <TiltCard3D
                             maxTilt={4}
                             scale={1.008}
-                            className="border border-white/10 bg-[#111114]/90 backdrop-blur-md rounded-xl p-8 hover:border-[#FF7A1A]/40 transition-all shadow-xl"
+                            className="border border-white/10 bg-black/50 backdrop-blur-md backdrop-blur-md rounded-xl p-8 hover:border-[#FF7A1A]/40 transition-all shadow-xl"
                           >
                             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b border-white/10" style={{ transform: 'translateZ(18px)' }}>
                               <div>
@@ -827,29 +780,25 @@ const AppContent = () => {
                     </div>
                   </AnimatedTable>
                 </section>
-                )}
 
                 {/* 6. CERTIFICATIONS */}
-                {portfolioData.sectionVisibility?.certifications !== false && (
-                <section id="certifications" className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim">
+                <section id="certifications" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num={portfolioData.sectionMeta?.certifications?.num || "06 / CERTIFICATIONS"}
-                    title={portfolioData.sectionMeta?.certifications?.title || "Certifications & Credentials"}
-                    subtitle={portfolioData.sectionMeta?.certifications?.subtitle || "VERIFIED TECHNICAL ACHIEVEMENTS"}
+                    num="06 / CERTIFICATIONS"
+                    title="Certifications & Credentials"
+                    subtitle="VERIFIED TECHNICAL ACHIEVEMENTS"
                   />
 
                   <AnimatedTable variant="certifications" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {portfolioData.certifications.filter((c) => c.visible !== false).map((cert, idx) => (
+                      {portfolioData.certifications.map((cert, idx) => (
                         <CertificationFlipCard key={idx} cert={cert} />
                       ))}
                     </div>
                   </AnimatedTable>
                 </section>
-                )}
 
                 {/* 7. CONTACT */}
-                {portfolioData.sectionVisibility?.contact !== false && (
                 <section
                   id="contact"
                   className="min-h-screen flex items-center justify-center pt-32 pb-16 md:pb-20 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-12 scroll-mt-28 border-t border-white/10"
@@ -951,39 +900,6 @@ const AppContent = () => {
                     </div>
                   </div>
                 </section>
-                )}
-
-                {/* CUSTOM CMS SECTIONS */}
-                {(portfolioData.customSections || [])
-                  .filter((sec) => sec.visible !== false)
-                  .map((sec) => (
-                    <section
-                      key={sec.id}
-                      id={sec.id}
-                      className="py-14 md:py-24 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 scroll-mt-24 border-t border-white/10 content-scrim"
-                    >
-                      <SectionHeader
-                        num={sec.tag}
-                        title={sec.title}
-                        subtitle={sec.subtitle}
-                      />
-                      {sec.description && (
-                        <p className="text-sm md:text-base text-zinc-400 font-sans leading-relaxed max-w-3xl mb-6">
-                          {sec.description}
-                        </p>
-                      )}
-                      {sec.items && sec.items.length > 0 && (
-                        <ul className="space-y-3 border border-white/10 bg-[#111114]/90 rounded-xl p-6 sm:p-8">
-                          {sec.items.map((item, idx) => (
-                            <li key={idx} className="flex items-start gap-3 text-sm text-zinc-200 font-sans">
-                              <span className="text-[#FF7A1A] font-mono text-xs mt-1">■</span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </section>
-                  ))}
               </>
             } />
 
@@ -1014,13 +930,12 @@ const AppContent = () => {
         </AnimatePresence>
 
         {/* 3-COLUMN FOOTER */}
-        <footer className="no-print py-8 border-t border-white/10 px-6 md:px-10 lg:px-12 bg-[#070708]/85 backdrop-blur-md">
+        <footer className="py-8 border-t border-white/10 px-6 md:px-10 lg:px-12 bg-[#070708]/85 backdrop-blur-md">
           <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-4 md:gap-6 font-mono text-xs text-zinc-500 uppercase tracking-widest text-center">
             {/* Left Column: Copyright */}
             <div className="md:text-left">
               <span>
-                {portfolioData.footer?.copyrightText ||
-                  `© ${new Date().getFullYear()} ${portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED`}
+                &copy; {new Date().getFullYear()} {portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED
               </span>
             </div>
 
