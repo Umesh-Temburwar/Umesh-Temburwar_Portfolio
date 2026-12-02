@@ -557,97 +557,101 @@ const AppContent = () => {
                     subtitle={metaMap?.projects?.subtitle || "SELECT CASE STUDIES & PRODUCTION WORK"}
                   />
 
-                  <AnimatedTable variant="projects" className="rounded-xl">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {portfolioData.projects.filter((project) => project.visible !== false).slice(0, 4).map((project) => (
-                        <div key={project.id} data-table-row data-cursor="project" className="h-full rounded-xl">
-                          <TiltCard3D
-                            maxTilt={7}
-                            scale={1.015}
-                            className="h-full border border-white/10 bg-black/50 backdrop-blur-md rounded-xl flex flex-col justify-between group hover:border-[#FF7A1A]/40 transition-all overflow-hidden shadow-xl"
-                          >
-                            {project.coverImage && (
-                              <div
-                                className="w-full h-52 overflow-hidden bg-black/80 relative"
-                                style={{ transform: 'translateZ(20px)' }}
-                              >
-                                <img
-                                  src={project.coverImage}
-                                  alt={project.title}
-                                  className="w-full h-full object-cover object-top opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
-                                  onError={(e) => {
-                                    (e.target as HTMLElement).style.display = 'none';
-                                  }}
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-transparent to-transparent" />
-                              </div>
-                            )}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {portfolioData.projects.filter((project) => project.visible !== false).slice(0, 4).map((project, idx) => (
+                      <motion.div
+                        key={project.id}
+                        initial={{ opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.12 }}
+                        transition={{ duration: 0.35, delay: idx * 0.05 }}
+                        data-cursor="project"
+                        className="h-full rounded-xl"
+                      >
+                        <TiltCard3D
+                          maxTilt={5}
+                          scale={1.01}
+                          className="h-full border border-white/10 bg-[#0b0b0e]/92 rounded-xl flex flex-col justify-between group hover:border-[#FF7A1A]/40 transition-colors overflow-hidden shadow-xl"
+                        >
+                          {project.coverImage && (
+                            <div className="w-full h-52 overflow-hidden bg-black/80 relative">
+                              <img
+                                src={project.coverImage}
+                                alt={project.title}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover object-top opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-transform duration-500"
+                                onError={(e) => {
+                                  (e.target as HTMLElement).style.display = 'none';
+                                }}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-transparent to-transparent" />
+                            </div>
+                          )}
 
-                            <div className="p-7 flex flex-col flex-grow" style={{ transform: 'translateZ(25px)' }}>
-                              <div className="flex items-center justify-between mb-3 font-mono text-[11px] text-[#FF7A1A] uppercase tracking-widest">
-                                <span>{project.category || 'Full-Stack Application'}</span>
-                                <span className="text-zinc-500">{project.status}</span>
-                              </div>
+                          <div className="p-7 flex flex-col flex-grow">
+                            <div className="flex items-center justify-between mb-3 font-mono text-[11px] text-[#FF7A1A] uppercase tracking-widest">
+                              <span>{project.category || 'Full-Stack Application'}</span>
+                              <span className="text-zinc-500">{project.status}</span>
+                            </div>
 
-                              <h3 className="font-editorial text-2xl sm:text-3xl text-white mb-3 group-hover:text-[#FF7A1A] transition-colors">
-                                {project.title}
-                              </h3>
+                            <h3 className="font-editorial text-2xl sm:text-3xl text-white mb-3 group-hover:text-[#FF7A1A] transition-colors">
+                              {project.title}
+                            </h3>
 
-                              <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-                                {project.shortDescription || project.description}
-                              </p>
+                            <p className="text-zinc-400 text-sm leading-relaxed mb-6">
+                              {project.shortDescription || project.description}
+                            </p>
 
-                              <div className="flex flex-wrap gap-2 mb-8 mt-auto" style={{ transform: 'translateZ(15px)' }}>
-                                {project.tech.slice(0, 5).map((t) => (
-                                  <span
-                                    key={t}
-                                    data-table-chip
-                                    className="font-mono text-[11px] text-zinc-400 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded"
-                                  >
-                                    {t}
-                                  </span>
-                                ))}
-                              </div>
-
-                              <div className="flex items-center justify-between pt-5 border-t border-white/10" style={{ transform: 'translateZ(18px)' }}>
-                                <button
-                                  onClick={() => setSelectedProject(project)}
-                                  className="font-mono text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                            <div className="flex flex-wrap gap-2 mb-8 mt-auto">
+                              {project.tech.slice(0, 5).map((t) => (
+                                <span
+                                  key={t}
+                                  className="font-mono text-[11px] text-zinc-400 bg-white/[0.03] border border-white/10 px-2.5 py-1 rounded"
                                 >
-                                  Case Study Details <ArrowRight size={14} />
-                                </button>
+                                  {t}
+                                </span>
+                              ))}
+                            </div>
 
-                                <div className="flex items-center gap-3">
-                                  {project.liveUrl && (
-                                    <a
-                                      href={project.liveUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
-                                      title="Live Demo"
-                                    >
-                                      <ExternalLink size={16} />
-                                    </a>
-                                  )}
-                                  {project.githubUrl && (
-                                    <a
-                                      href={project.githubUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
-                                      title="Source Code"
-                                    >
-                                      <Github size={16} />
-                                    </a>
-                                  )}
-                                </div>
+                            <div className="flex items-center justify-between pt-5 border-t border-white/10">
+                              <button
+                                onClick={() => setSelectedProject(project)}
+                                className="font-mono text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                Case Study Details <ArrowRight size={14} />
+                              </button>
+
+                              <div className="flex items-center gap-3">
+                                {project.liveUrl && (
+                                  <a
+                                    href={project.liveUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
+                                    title="Live Demo"
+                                  >
+                                    <ExternalLink size={16} />
+                                  </a>
+                                )}
+                                {project.githubUrl && (
+                                  <a
+                                    href={project.githubUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-2 border border-white/10 hover:border-[#FF7A1A] hover:text-[#FF7A1A] rounded transition-colors"
+                                    title="Source Code"
+                                  >
+                                    <Github size={16} />
+                                  </a>
+                                )}
                               </div>
                             </div>
-                          </TiltCard3D>
-                        </div>
-                      ))}
-                    </div>
-                  </AnimatedTable>
+                          </div>
+                        </TiltCard3D>
+                      </motion.div>
+                    ))}
+                  </div>
 
                   <div className="mt-12 text-center">
                     <Link

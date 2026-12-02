@@ -106,7 +106,7 @@ export function useTableReveal(
           scrollTrigger: {
             trigger: root,
             start: triggerStart,
-            once: false,
+            once: true,
           },
         }
       );
@@ -125,7 +125,7 @@ export function useTableReveal(
             scrollTrigger: {
               trigger: root,
               start: triggerStart,
-              once: false,
+              once: true,
             },
           }
         );
@@ -145,7 +145,7 @@ export function useTableReveal(
             scrollTrigger: {
               trigger: root,
               start: triggerStart,
-              once: false,
+              once: true,
             },
           }
         );
