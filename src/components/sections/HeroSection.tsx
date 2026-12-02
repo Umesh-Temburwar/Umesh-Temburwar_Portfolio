@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Download } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { ParticlePortrait } from '@/components/ParticlePortrait';
 import { SocialLinks } from '@/components/SocialLinks';
 import { THEME_CONFIG } from '@/config/theme';
@@ -108,8 +108,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   to="/resume"
                   className="min-h-[46px] px-7 rounded-full border border-white/30 bg-black/50 text-white font-mono text-xs tracking-wider uppercase font-semibold hover:border-[#FF7A1A] hover:text-[#FF7A1A] transition-colors flex items-center justify-center gap-2 w-full sm:w-auto"
                 >
-                  <Download size={15} className="shrink-0" />
-                  <span>Download CV</span>
+                  <FileText size={15} className="shrink-0" />
+                  <span>View CV</span>
                 </Link>
               )}
             </div>
