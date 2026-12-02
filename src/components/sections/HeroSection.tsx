@@ -80,11 +80,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       id="hero"
-      className="relative min-h-[100svh] w-full max-w-6xl mx-auto px-5 md:px-10 pt-24 sm:pt-28 pb-6 flex flex-col justify-between overflow-x-clip"
+      className="relative min-h-[100svh] w-full max-w-6xl mx-auto px-5 md:px-10 pt-20 sm:pt-24 pb-4 flex flex-col justify-between overflow-x-clip"
     >
       {/* Main 12-Col Vertically Centered Hero */}
-      <div className="w-full flex-1 flex items-center py-4 md:py-6 z-10">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="w-full flex-1 flex items-center py-2 lg:py-3 z-10">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* LEFT (7 cols): Light/transparent over 3D background */}
           <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-start text-left">
             {/* 1. Open-to-work pill */}
@@ -92,7 +92,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               initial={{ opacity: 0, y: 10 }}
               animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
               transition={{ duration: 0.35, ease: THEME_CONFIG.motion.ease }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-[11px] uppercase tracking-wider text-[#FF6A00] mb-5"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-[11px] uppercase tracking-wider text-[#FF6A00] mb-3.5"
             >
               <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
               <span>{portfolioData.hero.openToWorkBadge || 'Open to software engineering roles'}</span>
@@ -104,7 +104,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 initial={{ opacity: 0, y: 8 }}
                 animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
                 transition={{ duration: 0.2, ease: THEME_CONFIG.motion.ease }}
-                className="flex items-center gap-3 font-sans font-medium text-[18px] md:text-[22px] lg:text-[24px] text-white/90 tracking-tight mb-3"
+                className="flex items-center gap-3 font-sans font-medium text-[18px] md:text-[21px] lg:text-[22px] text-white/90 tracking-tight mb-2"
               >
                 <span className="w-8 h-[2px] bg-[#FF6A00] shrink-0" aria-hidden="true" />
                 <img
@@ -118,8 +118,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span className="sr-only"> - </span>
 
               <span
-                className="block text-white tracking-[-0.02em] leading-[0.95] mb-5"
-                style={{ fontSize: 'clamp(2.75rem, 7.6vw, 6.75rem)' }}
+                className="block text-white tracking-[-0.02em] leading-[0.95] mb-3.5"
+                style={{ fontSize: 'clamp(2.5rem, 6.4vw, 5.75rem)' }}
               >
                 <span className="block overflow-hidden">
                   <motion.span
@@ -151,7 +151,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               initial={{ opacity: 0, y: 10 }}
               animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
               transition={{ duration: 0.35, ease: THEME_CONFIG.motion.ease, delay: 0.36 }}
-              className="flex items-center gap-2.5 font-mono text-xs sm:text-sm text-zinc-300 uppercase tracking-[0.2em] mb-6 lg:whitespace-nowrap"
+              className="flex items-center gap-2.5 font-mono text-xs sm:text-sm text-zinc-300 uppercase tracking-[0.2em] mb-4 lg:whitespace-nowrap"
             >
               <span className="w-2 h-2 bg-[#FF6A00] shrink-0" aria-hidden="true" />
               <span>{sublineText}</span>
@@ -162,7 +162,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               initial={{ opacity: 0, y: 10 }}
               animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
               transition={{ duration: 0.35, ease: THEME_CONFIG.motion.ease, delay: 0.44 }}
-              className="text-zinc-300 text-[15px] sm:text-base leading-[1.6] font-sans max-w-xl mb-6"
+              className="text-zinc-300 text-[14px] sm:text-[15px] leading-[1.55] font-sans max-w-xl mb-4 line-clamp-2"
             >
               {portfolioData.hero.description ||
                 'I build production-style React, TypeScript & Node.js apps: ERP/POS inventory, hyperlocal e-commerce, and EdTech platforms.'}
@@ -173,7 +173,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               initial={{ opacity: 0, y: 8 }}
               animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
               transition={{ duration: 0.35, ease: THEME_CONFIG.motion.ease, delay: 0.52 }}
-              className="flex items-center gap-2 mb-8 w-full overflow-x-auto pb-1 sm:overflow-visible sm:flex-wrap no-scrollbar"
+              className="flex items-center gap-2 mb-5 w-full overflow-x-auto pb-1 sm:overflow-visible sm:flex-wrap no-scrollbar"
             >
               {visibleChips.map((tech) => (
                 <span
@@ -242,7 +242,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onPointerLeave={handlePhotoLeave}
               initial={{ opacity: 1, scale: 1 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative w-[70%] max-w-[270px] sm:max-w-[330px] lg:w-full lg:max-w-[380px] flex items-center justify-center"
+              className="relative w-[70%] max-w-[260px] sm:max-w-[310px] lg:w-full lg:max-w-[350px] flex items-center justify-center"
             >
               {/* Soft radial orange glow behind arch */}
               <div
@@ -257,12 +257,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {/* Arch / Pill Frame without border */}
               <motion.div
                 style={shouldReduceMotion ? undefined : { x: px, y: py }}
-                className="relative w-full aspect-[4/5] rounded-t-full rounded-b-[32px] overflow-hidden flex items-end justify-center"
+                className="relative w-full aspect-[4/4.2] rounded-t-full rounded-b-[32px] overflow-hidden flex items-end justify-center"
               >
                 <img
                   src={heroPhoto}
                   alt="Umesh Temburwar, Full Stack Developer"
-                  className="w-[92%] h-[92%] object-contain object-bottom pointer-events-none select-none"
+                  className="w-full h-full object-contain object-bottom pointer-events-none select-none"
                   style={{
                     maskImage: 'linear-gradient(to bottom, black 0%, black 88%, transparent 100%)',
                     WebkitMaskImage:
