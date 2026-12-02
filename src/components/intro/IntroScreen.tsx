@@ -137,7 +137,7 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
             <div className="col-span-5 flex justify-center relative">
               <div className="relative w-full max-w-[360px] flex items-center justify-center">
                 <div
-                  className="relative w-full aspect-[4/4.6] overflow-hidden border border-white/10 bg-[#0d0d10]"
+                  className="relative w-full aspect-[4/4.6] overflow-hidden"
                   style={{ borderRadius: '180px 180px 32px 32px' }}
                 >
                   <div

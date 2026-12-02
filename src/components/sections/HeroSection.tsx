@@ -222,10 +222,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 }}
               />
 
-              {/* Arch / Pill Frame with orange rim glow */}
+              {/* Arch / Pill Frame without border */}
               <motion.div
                 style={shouldReduceMotion ? undefined : { x: px, y: py }}
-                className="relative w-full aspect-[4/5] rounded-t-full rounded-b-[32px] border border-[#FF6A00]/30 bg-gradient-to-b from-[#FF6A00]/[0.06] via-black/40 to-black/70 overflow-hidden shadow-[0_0_40px_rgba(255,106,0,0.12)] flex items-end justify-center"
+                className="relative w-full aspect-[4/5] rounded-t-full rounded-b-[32px] overflow-hidden flex items-end justify-center"
               >
                 <img
                   src={heroPhoto}
