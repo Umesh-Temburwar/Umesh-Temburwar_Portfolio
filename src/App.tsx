@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, Suspense } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform, useMotionValue, useAnimationFrame, LayoutGroup } from 'framer-motion';
 import { ArrowRight, ExternalLink, X, Menu, Mail, Phone, Copy, Check } from 'lucide-react';
 import { IconLinkedin } from './components/icons/BrandIcons';
@@ -21,8 +21,6 @@ import { AnimatedTable } from '@/components/AnimatedTable';
 import { MagneticButton } from '@/components/MagneticButton';
 import { CertificationFlipCard } from '@/components/CertificationFlipCard';
 import { initSectionScrollOrchestrator } from '@/lib/scrollOrchestrator';
-
-const GlobalScene = React.lazy(() => import('@/components/three/GlobalScene'));
 
 // --- GITHUB ICON ---
 const Github = ({ size = 20, className = '', ...props }: React.SVGProps<SVGSVGElement> & { size?: number | string }) => (
@@ -419,11 +417,8 @@ const AppContent = () => {
 
   return (
     <LayoutGroup>
-      <div className="relative min-h-screen bg-[#0A0A0B]/0 text-[#EDEDED] selection:bg-[#FF7A1A]/25 selection:text-[#FF7A1A] z-0">
+      <div className="relative min-h-screen bg-[#0A0A0B] text-[#EDEDED] selection:bg-[#FF7A1A]/25 selection:text-[#FF7A1A] z-0">
         <Preloader />
-        <Suspense fallback={null}>
-          <GlobalScene />
-        </Suspense>
         <CustomCursor />
 
         {/* Global Scroll Progress Bar */}
