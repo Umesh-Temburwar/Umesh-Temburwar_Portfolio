@@ -3,14 +3,14 @@ import { usePortfolio } from '@/context/PortfolioContext';
 
 interface IntroScreenProps {
   bootPhase: 'off' | 'booting' | 'hero';
+  variant?: 'desktop' | 'mobile';
 }
 
 /**
- * Full 16:10 Hero + Photo section rendered inside the 3D MacBook Air lid.
- * Boot phase displays the dynamic role (instead of "UT"), then reveals
- * the full Hero + Photo layout so the dolly-in crossfades seamlessly.
+ * Full Hero + Photo section rendered inside the 3D MacBook Air lid (desktop)
+ * or 3D iPhone 18 Pro OLED screen (mobile).
  */
-export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
+export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase, variant = 'desktop' }) => {
   const { data: portfolioData } = usePortfolio();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.25);
@@ -81,12 +81,63 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
         </div>
       </div>
 
-      {/* Phase 2: Full Hero + Photo Section Page (1300x812 16:10, crisp text without will-change) */}
+      {/* Phase 2: Full Hero + Photo Section Page */}
       <div
         className={`absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-500 ease-out ${
           bootPhase === 'hero' ? 'opacity-100' : 'opacity-0'
         }`}
       >
+        {variant === 'mobile' ? (
+          <div className="w-full h-full bg-[#0a0a0a] text-[#EDEDED] flex flex-col justify-between px-4 pt-9 pb-5 overflow-hidden">
+            <div className="flex flex-col items-start text-left gap-2.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-[8px] uppercase tracking-wider text-[#FF6A00]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
+                <span className="truncate max-w-[170px]">
+                  {portfolioData.hero.openToWorkBadge || 'Open to software engineering roles'}
+                </span>
+              </div>
+
+              <div className="text-[30px] leading-[0.95] tracking-[-0.02em] text-white">
+                <span className="block font-sans font-bold">{roleLead}</span>
+                <span className="block font-editorial italic font-normal text-[#FF6A00]">{roleAccent}</span>
+              </div>
+
+              <div className="flex items-center gap-1.5 font-mono text-[8px] text-zinc-300 uppercase tracking-[0.16em]">
+                <span className="w-1.5 h-1.5 bg-[#FF6A00] shrink-0" />
+                <span className="truncate">{sublineText}</span>
+              </div>
+
+              <p className="text-zinc-300 text-[10px] leading-[1.45] font-sans line-clamp-3">
+                {portfolioData.hero.description ||
+                  'I build production-style React, TypeScript & Node.js apps: ERP/POS inventory, hyperlocal e-commerce, and EdTech platforms.'}
+              </p>
+
+              <div className="flex flex-col gap-1.5 w-full pt-1">
+                <div className="h-8 rounded-full bg-[#FF6A00] text-black font-mono text-[9px] tracking-wider uppercase font-bold flex items-center justify-center">
+                  Hire me ↗
+                </div>
+                <div className="h-8 rounded-full border border-white/25 bg-black/40 text-white font-mono text-[9px] tracking-wider uppercase font-semibold flex items-center justify-center">
+                  View CV
+                </div>
+              </div>
+            </div>
+
+            <div className="relative w-[128px] mx-auto aspect-[4/4.2] flex items-end justify-center mt-1">
+              <div
+                className="absolute inset-0 rounded-full pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 45%, rgba(255,106,0,0.26) 0%, transparent 72%)',
+                }}
+              />
+              <img
+                src={heroPhoto}
+                alt="Umesh Temburwar, Full Stack Developer"
+                className="relative z-10 w-full h-full object-contain object-bottom"
+              />
+            </div>
+          </div>
+        ) : (
         <div
           className="origin-center bg-[#0a0a0a] text-[#EDEDED] flex flex-col justify-between px-14 pt-20 pb-8 shrink-0"
           style={{
@@ -184,6 +235,7 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
             <span className="text-zinc-500">BUILDING & SHIPPING SINCE 2021</span>
           </div>
         </div>
+        )}
       </div>
     </div>
   );
