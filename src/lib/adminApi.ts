@@ -24,11 +24,13 @@ export interface AuthSessionStatus {
 }
 
 export interface ApiResumeStatus {
-  isDynamic: boolean;
   url: string;
-  filename?: string;
-  uploadedAt?: string;
-  size?: number;
+  downloadUrl?: string;
+  filename: string;
+  size: number | null;
+  uploadedAt: string | null;
+  exists?: boolean;
+  isFallback: boolean;
 }
 
 function buildHeaders(csrfToken?: string | null, includeJson = true): Record<string, string> {

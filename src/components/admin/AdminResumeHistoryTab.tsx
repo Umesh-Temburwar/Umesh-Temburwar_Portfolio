@@ -112,7 +112,11 @@ export function AdminResumeHistoryTab({
       if (supaUrl) {
         onReplaceDraft({
           ...draft,
-          hero: { ...draft.hero },
+          resume: {
+            ...draft.resume,
+            pdfUrl: supaUrl,
+            exists: true,
+          },
         });
         setStatusMsg(`Uploaded to Supabase storage fallback (${file.name}).`);
       } else {
@@ -175,7 +179,8 @@ export function AdminResumeHistoryTab({
     }
   };
 
-  const activeResumeUrl = resumeStatus?.url || '/resume.pdf';
+  const isDynamicResume = Boolean(resumeStatus && !resumeStatus.isFallback);
+  const activeResumeUrl = resumeStatus?.url || '/Umesh-Temburwar-OCT.pdf';
 
   return (
     <div className="space-y-6">
@@ -190,10 +195,10 @@ export function AdminResumeHistoryTab({
             </div>
             <div>
               <p className="text-sm font-semibold text-white">
-                {resumeStatus?.filename || 'Bundled Static Resume (/resume.pdf)'}
+                {resumeStatus?.filename || 'Bundled Static Resume (/Umesh-Temburwar-OCT.pdf)'}
               </p>
               <p className="text-xs text-zinc-400">
-                Source: {resumeStatus?.isDynamic ? 'Dynamic Cloud Blob' : 'Static Public File'}
+                Source: {isDynamicResume ? 'Dynamic Cloud Blob' : 'Static Public File'}
                 {resumeStatus?.uploadedAt
                   ? ` · Updated ${new Date(resumeStatus.uploadedAt).toLocaleString()}`
                   : ''}
@@ -226,7 +231,7 @@ export function AdminResumeHistoryTab({
                 disabled={uploading}
               />
             </label>
-            {resumeStatus?.isDynamic && (
+            {isDynamicResume && (
               <button
                 type="button"
                 onClick={handleRevertStatic}

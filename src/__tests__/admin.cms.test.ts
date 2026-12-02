@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { portfolioData } from '@/data/portfolio';
-import { getAuthStatus, loginAdmin, publishPortfolioServer } from '@/lib/adminApi';
+import {
+  getAuthStatus,
+  getResumeStatus,
+  loginAdmin,
+  publishPortfolioServer,
+} from '@/lib/adminApi';
 import portfolioHandler from '../../api/portfolio';
 import * as authModule from '../../api/auth';
 
@@ -158,5 +163,24 @@ describe('adminApi client helpers', () => {
     const publishInit = fetchMock.mock.calls[2][1] as RequestInit;
     expect(publishInit.credentials).toBe('include');
     expect((publishInit.headers as Record<string, string>)['X-CSRF-Token']).toBe('tok-1');
+  });
+
+  it('parses /api/resume status contract with isFallback', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        url: 'https://blob.example/resume.pdf',
+        filename: 'resume.pdf',
+        size: 1024,
+        uploadedAt: '2026-12-02T00:00:00.000Z',
+        isFallback: false,
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const status = await getResumeStatus();
+    expect(status?.isFallback).toBe(false);
+    expect(status?.url).toBe('https://blob.example/resume.pdf');
   });
 });
