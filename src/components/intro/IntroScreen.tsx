@@ -46,6 +46,26 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase, variant = '
   const roleWords = cleanRole.split(/\s+/).filter(Boolean);
   const roleLead = roleWords.length > 1 ? roleWords.slice(0, -1).join(' ') : 'Full Stack';
   const roleAccent = roleWords.length > 0 ? roleWords[roleWords.length - 1] : 'Developer';
+
+  const [typedCount, setTypedCount] = useState(0);
+
+  useEffect(() => {
+    if (bootPhase !== 'booting') {
+      return;
+    }
+    setTypedCount(0);
+    const stepMs = Math.max(28, Math.min(48, Math.floor(820 / Math.max(1, cleanRole.length))));
+    const interval = window.setInterval(() => {
+      setTypedCount((prev) => {
+        if (prev >= cleanRole.length) {
+          window.clearInterval(interval);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, stepMs);
+    return () => window.clearInterval(interval);
+  }, [bootPhase, cleanRole]);
   const sublineText = portfolioData.hero.subtitle || 'B.TECH CSE STUDENT (2022-2026)';
   const heroStack =
     portfolioData.hero.heroStack && portfolioData.hero.heroStack.length > 0
@@ -60,21 +80,34 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase, variant = '
 
   return (
     <div ref={containerRef} className="relative w-full h-full bg-[#0a0a0a] overflow-hidden">
-      {/* Phase 1: Dynamic Role Boot Screen */}
+      {/* Phase 1: Dynamic Role Typewriter Boot Screen */}
       <div
-        className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center bg-[#0a0a0a] transition-opacity duration-500 ease-out ${
+        className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-5 text-center bg-[#0a0a0a] transition-opacity duration-400 ease-out ${
           bootPhase === 'booting' ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
-        <div className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-zinc-400 mb-2">
+        <div
+          className={`font-mono uppercase tracking-[0.26em] text-zinc-400 mb-2 ${
+            variant === 'mobile' ? 'text-[9px]' : 'text-[10px] sm:text-xs'
+          }`}
+        >
           {firstName} {lastName}
         </div>
-        <div className="font-editorial italic text-xl sm:text-3xl text-[#FF6A00] tracking-tight mb-4 max-w-[88%] leading-tight">
-          {activeRole}
+        <div
+          className={`font-editorial italic text-[#FF6A00] tracking-tight mb-4 max-w-[92%] leading-tight min-h-[1.4em] ${
+            variant === 'mobile' ? 'text-xl' : 'text-2xl sm:text-4xl'
+          }`}
+        >
+          <span>{cleanRole.slice(0, typedCount)}</span>
+          <span className="inline-block w-[2px] h-[0.9em] bg-[#FF6A00] ml-1 align-middle animate-pulse" />
         </div>
-        <div className="w-32 sm:w-44 h-[2px] bg-white/10 rounded-full overflow-hidden">
+        <div
+          className={`h-[2px] bg-white/10 rounded-full overflow-hidden ${
+            variant === 'mobile' ? 'w-28' : 'w-36 sm:w-48'
+          }`}
+        >
           <div
-            className={`h-full bg-[#FF6A00] transition-all duration-700 ease-out ${
+            className={`h-full bg-[#FF6A00] transition-all duration-1000 ease-out ${
               bootPhase === 'booting' ? 'w-full' : 'w-0'
             }`}
           />

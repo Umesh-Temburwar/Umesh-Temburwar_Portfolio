@@ -142,15 +142,15 @@ export const LaptopIntro: React.FC = () => {
           }, 850)
         );
 
-        // Phase 3 (1.4s): Reveal Mobile Hero inside OLED screen
+        // Phase 3 (2.15s): Reveal Mobile Hero inside OLED screen after role finishes typing
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('hero');
-          }, 1400)
+          }, 2150)
         );
 
-        // Phase 4 (1.9s -> 2.8s): Smooth GPU dolly into OLED screen
+        // Phase 4 (2.6s -> 3.55s): Smooth GPU dolly into OLED screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -159,7 +159,7 @@ export const LaptopIntro: React.FC = () => {
               animate(
                 wrapper,
                 { x, y, scale },
-                { duration: 0.9, ease: [0.65, 0, 0.35, 1] }
+                { duration: 0.95, ease: [0.65, 0, 0.35, 1] }
               )
             );
             if (shadow) {
@@ -168,24 +168,24 @@ export const LaptopIntro: React.FC = () => {
             if (spill) {
               controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.3, ease: 'easeOut' }));
             }
-          }, 1900)
+          }, 2600)
         );
 
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             markSceneReady();
-          }, 2400)
+          }, 3100)
         );
 
-        // Phase 5 (2.6s -> 3.1s): Seamless crossfade to already-settled mobile Hero
+        // Phase 5 (3.3s -> 3.85s): Seamless crossfade to already-settled mobile Hero
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             const fadeCtrl = animate(
               overlay,
               { opacity: 0 },
-              { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
+              { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
             );
             controlsList.push(fadeCtrl);
             fadeCtrl.finished.then(() => {
@@ -193,7 +193,7 @@ export const LaptopIntro: React.FC = () => {
                 completeIntro();
               }
             });
-          }, 2600)
+          }, 3300)
         );
         return;
       }
@@ -260,15 +260,15 @@ export const LaptopIntro: React.FC = () => {
         }, 1150)
       );
 
-      // 1.75s: Transition screen to Full Hero + Photo layout
+      // 2.45s: Transition screen to Full Hero + Photo layout after role finishes typing
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           setBootPhase('hero');
-        }, 1750)
+        }, 2450)
       );
 
-      // 2.45 - 3.85s: Smooth GPU dolly into screen + fade body/shadow
+      // 2.9 - 4.2s: Smooth GPU dolly into screen + fade body/shadow
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
@@ -277,7 +277,7 @@ export const LaptopIntro: React.FC = () => {
             animate(
               wrapper,
               { x, y, scale },
-              { duration: 1.35, ease: [0.65, 0, 0.35, 1] }
+              { duration: 1.3, ease: [0.65, 0, 0.35, 1] }
             )
           );
           if (body) {
@@ -289,25 +289,25 @@ export const LaptopIntro: React.FC = () => {
           if (spill) {
             controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' }));
           }
-        }, 2450)
+        }, 2900)
       );
 
-      // ~60% of zoom (~3.2s): wake R3F background canvas
+      // ~60% of zoom (~3.65s): wake R3F background canvas
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           markSceneReady();
-        }, 3200)
+        }, 3650)
       );
 
-      // 3.35 - 4.15s: Seamless crossfade overlay 1 -> 0, then unmount
+      // 3.8 - 4.5s: Seamless crossfade overlay 1 -> 0, then unmount
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           const fadeCtrl = animate(
             overlay,
             { opacity: 0 },
-            { duration: 0.75, ease: [0.22, 1, 0.36, 1] }
+            { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
           );
           controlsList.push(fadeCtrl);
           fadeCtrl.finished.then(() => {
@@ -315,7 +315,7 @@ export const LaptopIntro: React.FC = () => {
               completeIntro();
             }
           });
-        }, 3350)
+        }, 3800)
       );
     };
 
