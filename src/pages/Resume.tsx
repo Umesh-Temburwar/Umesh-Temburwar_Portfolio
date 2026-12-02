@@ -150,7 +150,7 @@ export default function Resume() {
           <article
             id="resume-a4-sheet"
             style={{ fontFamily: 'Calibri, Arial, Helvetica, sans-serif' }}
-            className="bg-white text-black border border-stone-300 shadow-2xl rounded-sm px-5 py-5 sm:px-8 sm:py-6 text-[11.5px] leading-[1.4] break-words"
+            className="bg-white text-black border border-stone-300 shadow-2xl rounded-sm px-5 py-6 sm:px-8 sm:py-7 text-[12px] leading-[1.48] sm:min-h-[1050px] flex flex-col justify-between gap-2.5 break-words"
           >
             {/* Header (1:1 match with Resume Studio & generated ATS PDF) */}
             <header className="border-b-[1.5px] border-black pb-2 mb-2.5 text-center">
