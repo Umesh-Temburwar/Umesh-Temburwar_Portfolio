@@ -41,7 +41,6 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
 
   const firstName = dedupedWords[0] || 'Umesh';
   const lastName = dedupedWords.slice(1).join(' ') || 'Temburwar';
-  const fullName = `${firstName} ${lastName}`.trim() || 'Umesh Temburwar';
   const activeRole = portfolioData.hero.role || 'Full Stack Developer';
   const cleanRole = activeRole.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
   const roleWords = cleanRole.split(/\s+/).filter(Boolean);
@@ -103,11 +102,6 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-xs uppercase tracking-wider text-[#FF6A00] mb-5">
                 <span className="w-2 h-2 rounded-full bg-[#FF6A00]" />
                 <span>{portfolioData.hero.openToWorkBadge || 'Open to software engineering roles'}</span>
-              </div>
-
-              <div className="flex items-center gap-3 font-sans font-medium text-2xl text-white/90 tracking-tight mb-3">
-                <span className="w-8 h-[2px] bg-[#FF6A00] shrink-0" />
-                <span>{fullName}</span>
               </div>
 
               <div className="text-[84px] leading-[0.95] tracking-[-0.02em] text-white mb-5">
