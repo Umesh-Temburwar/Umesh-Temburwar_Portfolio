@@ -527,20 +527,18 @@ html.lenis body {
 
 @media (max-height: 820px) and (min-width: 1024px) {
   .hero-left {
-    gap: clamp(10px, 1.76vh, 22px);
+    gap: clamp(8px, 1.5vh, 20px);
   }
   .hero-statement {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.5;
   }
   .hero-chips {
     flex-wrap: nowrap;
     overflow: hidden;
   }
   .hero-cta-btn {
-    height: 48px;
+    height: 46px;
   }
 }
 
@@ -550,9 +548,6 @@ html.lenis body {
   }
   .hero-chips {
     display: none;
-  }
-  .hero-statement {
-    -webkit-line-clamp: 1;
   }
   .hero-photo-frame {
     height: min(64vh, 480px);
