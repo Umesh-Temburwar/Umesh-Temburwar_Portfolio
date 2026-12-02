@@ -267,7 +267,7 @@ export default function Contact() {
               <div className="text-red-500 font-mono text-sm">{errorMessage}</div>
             )}
 
-            <button type="submit" disabled={isSubmitting} className="w-full sm:w-auto self-start px-8 py-3.5 rounded-full bg-[#FF6A00] text-black hover:bg-[#ff7f24] font-mono text-xs font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="submit" disabled={isSubmitting} className="mt-3 sm:mt-4 w-full sm:w-auto self-start px-8 py-3.5 rounded-full bg-[#FF6A00] text-black hover:bg-[#ff7f24] font-mono text-xs font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed">
               {isSubmitting ? 'Sending...' : 'Send Message'} {!isSubmitting && <Send size={15} className="group-hover:translate-x-1 transition-transform" />}
             </button>
           </form>
