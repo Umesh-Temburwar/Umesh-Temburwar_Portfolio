@@ -11,11 +11,12 @@ export interface MacbookProps {
 }
 
 /**
- * 3D CSS MacBook Air component.
- * - `variant="loop"` (default): standalone looping float/lid animation.
- * - `variant="intro"`: static transforms driven externally by LaptopIntro timeline.
+ * 3D CSS MacBook Air component matching the exact 3D geometry, lid/body angles,
+ * keyboard keys, trackpad, and shadow.
+ * - `variant="loop"` (default): runs the continuous 3D rotation & lid keyframe showcase.
+ * - `variant="intro"`: driven externally by LaptopIntro's 60fps timeline.
  */
-export const Macbook: React.FC<MacbookProps> = ({
+const Macbook: React.FC<MacbookProps> = ({
   variant = 'loop',
   screenContent,
   screenRef,
@@ -25,87 +26,110 @@ export const Macbook: React.FC<MacbookProps> = ({
   className = '',
 }) => {
   const isIntro = variant === 'intro';
+  const keyBaseClasses =
+    'w-[4.5%] h-[18%] bg-[#363840] float-left m-[0.6%] rounded-[2px] shadow-[0_-1px_0_#191a1e]';
 
   return (
     <div
-      className={`relative select-none [perspective:1600px] ${className}`}
-      style={{ transformStyle: 'preserve-3d' }}
+      className={`relative w-full aspect-[150/96] [perspective:1200px] select-none ${className}`}
     >
       <div
-        className={`relative w-full aspect-[16/10] [transform-style:preserve-3d] ${
-          !isIntro ? 'animate-[macbookFloat_6s_ease-in-out_infinite]' : ''
+        className={`relative w-full h-full [transform-style:preserve-3d] ${
+          !isIntro ? 'animate-[macbookRotate_10s_ease-in-out_infinite]' : ''
         }`}
+        style={{
+          transform: isIntro ? undefined : 'rotateX(-20deg) rotateY(0deg) rotateZ(0deg)',
+        }}
       >
-        {/* Screen / Lid Assembly (hinged at bottom edge) */}
+        {/* Screen / Lid Assembly */}
         <div
           ref={lidRef}
-          className="absolute inset-0 origin-bottom [transform-style:preserve-3d]"
+          className={`absolute inset-0 origin-bottom [transform-style:preserve-3d] rounded-[12px] sm:rounded-[16px] bg-[#2a2c32] bg-[linear-gradient(45deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0)_100%)] shadow-[inset_0_2px_6px_rgba(255,255,255,0.22)] ${
+            !isIntro ? 'animate-[macbookLidScreen_10s_ease-in-out_infinite]' : ''
+          }`}
           style={{
-            transform: isIntro ? 'rotateX(-94deg)' : 'rotateX(-8deg)',
+            transform: isIntro ? 'rotateX(-90deg)' : 'rotateX(0deg)',
           }}
         >
-          {/* Outer Aluminum Lid Shell */}
-          <div className="relative w-full h-full rounded-[14px] sm:rounded-[18px] bg-[#16171b] border border-white/15 p-[3%] shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden">
-            {/* Webcam notch dot */}
-            <div className="absolute top-[1.6%] left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-zinc-700 z-20" />
+          {/* Inner Screen Bezel Face */}
+          <div
+            className="absolute inset-0 rounded-[12px] sm:rounded-[16px] bg-[#16171b] border border-white/15 p-[3.2%] flex flex-col justify-between"
+            style={{ transform: 'translateZ(2px)' }}
+          >
+            {/* Webcam */}
+            <div className="w-1.5 h-1.5 rounded-full bg-black border border-white/10 mx-auto mb-[1%]" />
 
             {/* Display Screen Area */}
             <div
               ref={screenRef}
-              className="relative w-full h-full rounded-[8px] sm:rounded-[10px] bg-[#0a0a0a] overflow-hidden border border-white/5"
+              className="relative w-full flex-1 bg-[#0a0a0a] rounded-[6px] sm:rounded-[8px] overflow-hidden border border-white/10 shadow-[inset_0_0_4px_rgba(0,0,0,1)]"
             >
               {screenContent ?? (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0d0d10] to-[#0a0a0a]">
-                  <span className="font-mono text-xs tracking-[0.25em] text-[#FF6A00]/80 uppercase">
-                    UT • PORTFOLIO
+                <div className="w-full h-full flex items-center justify-center bg-[#0a0a0a]">
+                  <span className="font-mono text-[10px] tracking-[0.25em] text-[#FF6A00]">
+                    MACBOOK AIR
                   </span>
                 </div>
               )}
+              {/* Screen Gloss Shade */}
+              <div
+                className={`pointer-events-none absolute inset-0 bg-[linear-gradient(-135deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0.08)_47%,rgba(255,255,255,0)_48%)] ${
+                  !isIntro ? 'opacity-100' : 'opacity-40'
+                }`}
+              />
             </div>
+
+            <span className="text-[7px] sm:text-[8px] font-mono tracking-widest text-zinc-500 text-center mt-[1%]">
+              MacBook Air
+            </span>
           </div>
         </div>
 
-        {/* Keyboard Base / Chassis */}
+        {/* Keyboard Body */}
         <div
           ref={bodyRef}
-          className="absolute left-[-4%] right-[-4%] top-[98%] h-[58%] origin-top [transform-style:preserve-3d]"
+          className="absolute inset-0 origin-bottom [transform-style:preserve-3d] rounded-[12px] sm:rounded-[16px] bg-[#24262c] border border-white/15"
           style={{
-            transform: 'rotateX(76deg)',
+            transform: 'rotateX(-90deg)',
           }}
         >
-          <div className="w-full h-full rounded-b-[16px] rounded-t-[4px] bg-gradient-to-b from-[#23252b] via-[#18191e] to-[#111216] border border-white/15 p-[5%] flex flex-col justify-between shadow-[0_25px_45px_rgba(0,0,0,0.9)]">
-            {/* Keyboard well */}
-            <div className="w-full h-[58%] rounded bg-[#0c0d10] border border-white/5 p-[2.5%] grid grid-rows-4 gap-[4%]">
-              {[0, 1, 2, 3].map((row) => (
-                <div key={row} className="grid grid-cols-12 gap-[2%]">
-                  {Array.from({ length: 12 }).map((_, col) => (
-                    <div
-                      key={col}
-                      className="rounded-[2px] bg-[#1a1c22] border border-white/[0.04]"
-                    />
-                  ))}
-                </div>
+          <div
+            className="absolute inset-0 rounded-[12px] sm:rounded-[16px] bg-[#1c1d22] p-[4%] flex flex-col justify-between"
+            style={{ transform: 'translateZ(-2px)' }}
+          >
+            {/* Trackpad */}
+            <div className="w-[30%] h-[32%] mx-auto rounded-[4px] bg-[#16171c] border border-white/[0.06] shadow-[inset_0_0_4px_rgba(0,0,0,0.6)]" />
+
+            {/* Keyboard Deck */}
+            <div className="w-full h-[52%] rounded-[4px] bg-[#141519] border border-white/[0.06] p-[2%] overflow-hidden">
+              {Array.from({ length: 42 }).map((_, i) => (
+                <div key={`key-norm-${i}`} className={keyBaseClasses} />
+              ))}
+              <div className={`${keyBaseClasses} !w-[30%]`} />
+              {Array.from({ length: 10 }).map((_, i) => (
+                <div key={`key-f-${i}`} className={`${keyBaseClasses} !h-[12%]`} />
               ))}
             </div>
-
-            {/* Trackpad */}
-            <div className="w-[34%] h-[28%] mx-auto rounded-md bg-[#16181d] border border-white/[0.06]" />
           </div>
         </div>
-
-        {/* Soft Ground Shadow */}
-        <div
-          ref={shadowRef}
-          className="absolute -bottom-[22%] left-[6%] right-[6%] h-10 rounded-full pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(255,106,0,0.12) 45%, transparent 75%)',
-            filter: 'blur(14px)',
-          }}
-        />
       </div>
+
+      {/* Soft 3D Ground Shadow */}
+      <div
+        ref={shadowRef}
+        className={`absolute left-[10%] right-[10%] -bottom-[18%] h-8 rounded-full pointer-events-none ${
+          !isIntro ? 'animate-[macbookShadow_10s_ease-in-out_infinite]' : ''
+        }`}
+        style={{
+          transform: 'rotateX(80deg)',
+          background:
+            'radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(255,106,0,0.12) 40%, transparent 72%)',
+          filter: 'blur(12px)',
+        }}
+      />
     </div>
   );
 };
 
+export { Macbook };
 export default Macbook;

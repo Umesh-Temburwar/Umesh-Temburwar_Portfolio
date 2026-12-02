@@ -31,6 +31,59 @@
   }
 }
 
+@keyframes skillsMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes macbookRotate {
+  0%, 100% {
+    transform: rotateX(-20deg) rotateY(0deg) rotateZ(0deg);
+  }
+  15% {
+    transform: rotateX(-20deg) rotateY(-20deg) rotateZ(0deg);
+  }
+  45% {
+    transform: rotateX(-20deg) rotateY(18deg) rotateZ(0deg);
+  }
+  75% {
+    transform: rotateX(-16deg) rotateY(-8deg) rotateZ(0deg);
+  }
+}
+
+@keyframes macbookLidScreen {
+  0%, 100% {
+    transform: rotateX(0deg);
+  }
+  20% {
+    transform: rotateX(-80deg);
+  }
+  40% {
+    transform: rotateX(10deg);
+  }
+  55% {
+    transform: rotateX(-4deg);
+  }
+  65% {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes macbookShadow {
+  0%, 100% {
+    transform: rotateX(80deg) scale(1);
+    opacity: 0.7;
+  }
+  30% {
+    transform: rotateX(80deg) scale(0.92);
+    opacity: 0.45;
+  }
+}
+
 @keyframes macbookFloat {
   0%, 100% {
     transform: translateY(0px);
@@ -155,6 +208,59 @@ html.lenis body {
   opacity: 0.94;
 }
 
+@keyframes skillsMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes macbookRotate {
+  0%, 100% {
+    transform: rotateX(-20deg) rotateY(0deg) rotateZ(0deg);
+  }
+  15% {
+    transform: rotateX(-20deg) rotateY(-20deg) rotateZ(0deg);
+  }
+  45% {
+    transform: rotateX(-20deg) rotateY(18deg) rotateZ(0deg);
+  }
+  75% {
+    transform: rotateX(-16deg) rotateY(-8deg) rotateZ(0deg);
+  }
+}
+
+@keyframes macbookLidScreen {
+  0%, 100% {
+    transform: rotateX(0deg);
+  }
+  20% {
+    transform: rotateX(-80deg);
+  }
+  40% {
+    transform: rotateX(10deg);
+  }
+  55% {
+    transform: rotateX(-4deg);
+  }
+  65% {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes macbookShadow {
+  0%, 100% {
+    transform: rotateX(80deg) scale(1);
+    opacity: 0.7;
+  }
+  30% {
+    transform: rotateX(80deg) scale(0.92);
+    opacity: 0.45;
+  }
+}
+
 @keyframes macbookFloat {
   0%, 100% {
     transform: translateY(0px);
@@ -237,6 +343,59 @@ html.lenis body {
   background-size: 60% 100%;
   background-repeat: no-repeat;
   animation: tableRowSweep 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes skillsMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes macbookRotate {
+  0%, 100% {
+    transform: rotateX(-20deg) rotateY(0deg) rotateZ(0deg);
+  }
+  15% {
+    transform: rotateX(-20deg) rotateY(-20deg) rotateZ(0deg);
+  }
+  45% {
+    transform: rotateX(-20deg) rotateY(18deg) rotateZ(0deg);
+  }
+  75% {
+    transform: rotateX(-16deg) rotateY(-8deg) rotateZ(0deg);
+  }
+}
+
+@keyframes macbookLidScreen {
+  0%, 100% {
+    transform: rotateX(0deg);
+  }
+  20% {
+    transform: rotateX(-80deg);
+  }
+  40% {
+    transform: rotateX(10deg);
+  }
+  55% {
+    transform: rotateX(-4deg);
+  }
+  65% {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes macbookShadow {
+  0%, 100% {
+    transform: rotateX(80deg) scale(1);
+    opacity: 0.7;
+  }
+  30% {
+    transform: rotateX(80deg) scale(0.92);
+    opacity: 0.45;
+  }
 }
 
 @keyframes macbookFloat {

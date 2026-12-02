@@ -147,7 +147,6 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
                   style={{
                     background:
                       'radial-gradient(circle, rgba(255,106,0,0.22) 0%, rgba(255,106,0,0.04) 55%, transparent 72%)',
-                    filter: 'blur(24px)',
                   }}
                 />
                 <div

@@ -11,12 +11,12 @@ import NotFound from './pages/NotFound';
 import { type ProjectItem } from './data/portfolio';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollContext';
-import { SkillBadge3D } from '@/components/SkillBadge3D';
 import { TiltCard3D } from '@/components/TiltCard3D';
 import { CustomCursor } from '@/components/CustomCursor';
 import { IntroProvider } from '@/context/IntroContext';
 import { LaptopIntro } from '@/components/intro/LaptopIntro';
 import { HeroSection } from '@/components/sections/HeroSection';
+import { SkillsSection } from '@/components/sections/SkillsSection';
 import { SectionDotIndicator } from '@/components/SectionDotIndicator';
 import { AnimatedTable } from '@/components/AnimatedTable';
 import { MagneticButton } from '@/components/MagneticButton';
@@ -546,57 +546,7 @@ const AppContent = () => {
                 <Marquee items={allTech} />
                       </>
                     ),
-                    skills: (
-                      <>
-                {/* 2. SKILLS & TECHNOLOGIES */}
-                <section id="skills" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
-                  <SectionHeader
-                    num={metaMap?.skills?.num || "02 / SKILLS"}
-                    title={metaMap?.skills?.title || "Skills & Technologies"}
-                    subtitle={metaMap?.skills?.subtitle || "CORE ARSENAL & MODERN TOOLING"}
-                  />
-
-                  <AnimatedTable variant="skills" className="rounded-xl overflow-hidden">
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                      {portfolioData.skills.core.map((group, idx) => (
-                        <div key={idx} data-table-row className="h-full rounded-xl">
-                          <TiltCard3D
-                            maxTilt={6}
-                            scale={1.01}
-                            className="h-full p-6 sm:p-7 border border-white/10 bg-[#0c0e12]/80 backdrop-blur-md rounded-xl hover:border-orange-500/40 transition-all flex flex-col justify-between shadow-lg"
-                          >
-                            <div>
-                              <div
-                                data-table-header
-                                className="flex items-center justify-between mb-5 pb-3 border-b border-white/10"
-                                style={{ transform: 'translateZ(15px)' }}
-                              >
-                                <h3 className="font-mono text-xs text-[#FF7A1A] uppercase tracking-[0.2em] font-semibold">
-                                  {group.category}
-                                </h3>
-                                <span
-                                  data-table-counter={`0${idx + 1}`}
-                                  className="text-xs font-mono text-zinc-500 bg-white/5 px-2 py-0.5 rounded"
-                                >
-                                  0{idx + 1}
-                                </span>
-                              </div>
-                              <div className="flex flex-wrap gap-2.5" style={{ transform: 'translateZ(20px)' }}>
-                                {group.items.map((item, itemIdx) => (
-                                  <div key={item} data-table-chip>
-                                    <SkillBadge3D name={item} index={itemIdx} />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          </TiltCard3D>
-                        </div>
-                      ))}
-                    </div>
-                  </AnimatedTable>
-                </section>
-                      </>
-                    ),
+                    skills: <SkillsSection scrollTo={scrollTo} />,
                     projects: (
                       <>
                 {/* 3. FEATURED PROJECTS */}
