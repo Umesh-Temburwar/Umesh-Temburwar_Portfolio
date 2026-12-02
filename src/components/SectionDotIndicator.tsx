@@ -24,7 +24,7 @@ export const SectionDotIndicator: React.FC<SectionDotIndicatorProps> = ({
   return (
     <nav
       aria-label="Section progress indicator"
-      className="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end gap-3.5 pointer-events-auto"
+      className="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end gap-3.5 pointer-events-auto"
     >
       {visibleSections.map((section) => {
         const isActive = activeSection === section.id;

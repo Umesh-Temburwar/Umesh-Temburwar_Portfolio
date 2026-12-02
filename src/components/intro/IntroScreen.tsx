@@ -173,17 +173,12 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
                   />
                 </div>
 
-                <div className="absolute -top-3 right-0 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px] text-white flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span>Available for roles</span>
+                <div className="absolute top-10 -left-4 z-20 px-3.5 py-2 rounded-full bg-black/80 border border-white/15 font-mono text-[11px] text-zinc-200">
+                  {portfolioData.hero.location || 'Ambajogai, Maharashtra'}
                 </div>
 
-                <div className="absolute top-1/2 -left-6 -translate-y-1/2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px] text-zinc-200">
-                  {portfolioData.hero.location || 'Ambajogai, MH'}
-                </div>
-
-                <div className="absolute -bottom-3 right-2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px] text-[#FF6A00]">
-                  {portfolioData.projects.length}+ Full-Stack Apps
+                <div className="absolute bottom-10 -left-4 z-20 px-3.5 py-2 rounded-full bg-black/80 border border-[#FF6A00]/30 font-mono text-[11px] text-[#FF6A00]">
+                  10+ Full-Stack Apps
                 </div>
               </div>
             </div>

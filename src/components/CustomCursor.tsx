@@ -12,19 +12,22 @@ export const CustomCursor: React.FC = () => {
     );
   });
   const [cursorMode, setCursorMode] = useState<'default' | 'pointer' | 'project'>('default');
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (!enabled) return;
 
-    let mouseX = -100;
-    let mouseY = -100;
-    let ringX = -100;
-    let ringY = -100;
+    let mouseX = -200;
+    let mouseY = -200;
+    let ringX = -200;
+    let ringY = -200;
     let rafId: number;
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       mouseX = e.clientX;
       mouseY = e.clientY;
+      setVisible(true);
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
@@ -40,6 +43,10 @@ export const CustomCursor: React.FC = () => {
       }
     };
 
+    const onLeave = () => {
+      setVisible(false);
+    };
+
     const animateRing = () => {
       ringX += (mouseX - ringX) * 0.16;
       ringY += (mouseY - ringY) * 0.16;
@@ -50,10 +57,14 @@ export const CustomCursor: React.FC = () => {
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    window.addEventListener('blur', onLeave);
     rafId = requestAnimationFrame(animateRing);
 
     return () => {
       window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('blur', onLeave);
       cancelAnimationFrame(rafId);
     };
   }, [enabled]);
@@ -63,7 +74,12 @@ export const CustomCursor: React.FC = () => {
   const ringSize = cursorMode === 'project' ? 54 : cursorMode === 'pointer' ? 40 : 28;
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-[90] hidden md:block" aria-hidden="true">
+    <div
+      className={`fixed inset-0 pointer-events-none z-[90] hidden md:block transition-opacity duration-200 ${
+        visible ? 'opacity-100' : 'opacity-0'
+      }`}
+      aria-hidden="true"
+    >
       {/* Inner sharp orange dot */}
       <div
         ref={dotRef}

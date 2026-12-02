@@ -5,8 +5,14 @@
 @tailwind utilities;
 
 @layer base {
+  html,
   body {
-    @apply bg-background text-textMain font-sans antialiased overflow-x-hidden;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  body {
+    @apply bg-background text-textMain font-sans antialiased;
   }
 }
 
@@ -496,5 +502,59 @@ html.lenis body {
     background-image: none;
     color: #ff6a00;
     animation: none;
+  }
+}
+
+/* Height-aware Hero & Compact Mode for 125% / 150% zoom laptop viewports */
+.hero-section {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.hero-left {
+  gap: clamp(12px, 2.2vh, 28px);
+}
+
+.hero-headline {
+  font-size: clamp(2.75rem, min(7.5vw, 12.5vh), 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.hero-photo-frame {
+  height: min(68vh, 620px);
+}
+
+@media (max-height: 820px) and (min-width: 1024px) {
+  .hero-left {
+    gap: clamp(10px, 1.76vh, 22px);
+  }
+  .hero-statement {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hero-chips {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .hero-cta-btn {
+    height: 48px;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 1024px) {
+  .hero-headline {
+    font-size: clamp(2.5rem, min(7vw, 11vh), 5.25rem);
+  }
+  .hero-chips {
+    display: none;
+  }
+  .hero-statement {
+    -webkit-line-clamp: 1;
+  }
+  .hero-photo-frame {
+    height: min(64vh, 480px);
   }
 }

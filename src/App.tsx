@@ -230,13 +230,13 @@ const FloatingNavBar = ({
       </AnimatePresence>
 
       {/* Fixed height wrapper to prevent layout shift */}
-      <div className="no-print fixed top-4 left-0 right-0 h-14 z-50 pointer-events-none">
+      <div className="no-print fixed top-3 left-0 right-0 h-14 lg:h-16 z-50 pointer-events-none">
         <header
           ref={headerRef}
           className="navbar-gpu-layer top-0 left-1/2 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
         >
           <nav
-            className="w-full h-14 flex items-center justify-between gap-3 sm:gap-6 px-3.5 sm:px-5 rounded-full border border-white/10 bg-black/60 backdrop-blur-xl pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
+            className="w-full h-14 lg:h-16 flex items-center justify-between gap-3 sm:gap-6 px-3.5 sm:px-5 rounded-full border border-white/10 bg-black/60 backdrop-blur-xl pointer-events-auto relative shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
             aria-label="Main Navigation"
           >
           {/* Zone 1: Logo + Brand Identity */}
@@ -250,7 +250,7 @@ const FloatingNavBar = ({
             }}
             className="flex items-center gap-3 group cursor-pointer select-none py-0.5 shrink-0"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-white/20 group-hover:border-orange-500 group-hover:shadow-[0_0_12px_rgba(245,165,36,0.4)] transition-all duration-300 flex items-center justify-center bg-[#111317] shrink-0">
+            <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-full overflow-hidden border border-white/20 group-hover:border-orange-500 group-hover:shadow-[0_0_12px_rgba(245,165,36,0.4)] transition-all duration-300 flex items-center justify-center bg-[#111317] shrink-0">
               <img
                 src={(portfolioData.navbar?.avatarUrl && portfolioData.navbar.avatarUrl !== '/umesh.jpg') ? portfolioData.navbar.avatarUrl : ((portfolioData.hero.profilePhoto && portfolioData.hero.profilePhoto !== '/umesh.jpg') ? portfolioData.hero.profilePhoto : '/umesh-cutout.png')}
                 alt={portfolioData.navbar?.brandName || portfolioData.hero.name || 'Umesh Temburwar'}
@@ -258,17 +258,19 @@ const FloatingNavBar = ({
               />
             </div>
             <div className="flex flex-col text-left">
-              <span className="font-bold text-xs sm:text-sm text-white leading-tight whitespace-nowrap group-hover:text-orange-400 transition-colors">
+              <span className="font-bold text-xs sm:text-sm lg:text-base text-white leading-tight whitespace-nowrap group-hover:text-orange-400 transition-colors">
                 {portfolioData.navbar?.brandName || portfolioData.hero.name || 'Umesh Temburwar'}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-mono text-orange-400 whitespace-nowrap hidden sm:inline-block">
-                {portfolioData.navbar?.brandRole || portfolioData.hero.role || 'Full Stack Developer'}
+              <span className="text-[10px] sm:text-xs font-mono text-orange-400 whitespace-nowrap hidden sm:inline-block">
+                {portfolioData.navbar?.brandRole && portfolioData.navbar.brandRole !== 'Computer Science Engineer'
+                  ? portfolioData.navbar.brandRole
+                  : 'Full Stack Developer'}
               </span>
             </div>
           </Link>
 
           {/* Zone 2: Navigation Links (Centered, whitespace-nowrap) */}
-          <div className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 font-mono text-xs lg:text-sm text-white/70 shrink-0">
+          <div className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 font-mono text-sm text-white/70 shrink-0">
             {navItems.map((item) => {
               const targetId = item.href.replace('#', '');
               const isActive = location.pathname === '/' && activeSection === targetId;
@@ -298,7 +300,7 @@ const FloatingNavBar = ({
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to={portfolioData.navbar?.ctaLink || "/contact"}
-              className="shrink-0 px-4 sm:px-5 py-2 rounded-full border border-white/20 bg-white/[0.04] text-xs font-mono text-white hover:bg-white hover:text-black transition-all flex items-center gap-1.5 shadow-sm group whitespace-nowrap"
+              className="shrink-0 h-10 px-4 sm:px-5 rounded-full border border-white/20 bg-white/[0.04] text-xs font-mono text-white hover:bg-white hover:text-black transition-all flex items-center gap-1.5 shadow-sm group whitespace-nowrap"
             >
               <span>{portfolioData.navbar?.ctaText || "Let's talk"}</span>
               <span className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">↗</span>
