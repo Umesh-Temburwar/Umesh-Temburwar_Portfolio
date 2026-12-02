@@ -35,6 +35,7 @@ function mergePortfolio(cloud: Partial<PortfolioDataType> | null | undefined): P
     header: { ...defaultPortfolioData.header, ...cloud.header },
     navbar: mergedNavbar,
     footer: { ...defaultPortfolioData.footer, ...cloud.footer },
+    sectionOrder: cloud.sectionOrder?.length ? cloud.sectionOrder : defaultPortfolioData.sectionOrder,
     sectionVisibility: { ...defaultPortfolioData.sectionVisibility, ...cloud.sectionVisibility },
     sectionMeta: { ...defaultPortfolioData.sectionMeta, ...cloud.sectionMeta },
     customSections: cloud.customSections ?? defaultPortfolioData.customSections,

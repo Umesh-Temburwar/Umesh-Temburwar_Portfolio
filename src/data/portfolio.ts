@@ -171,6 +171,7 @@ export const portfolioData = {
   footer: {
     copyrightText: "© 2026 Umesh Temburwar • ALL RIGHTS RESERVED",
   },
+  sectionOrder: ['about', 'skills', 'projects', 'experience', 'education', 'certifications', 'contact'],
   sectionVisibility: {
     about: true,
     skills: true,
@@ -187,6 +188,7 @@ export const portfolioData = {
     experience: { num: '04 / EXPERIENCE', title: 'Work Experience', subtitle: 'PROJECT COORDINATION & TECHNICAL ROLES' },
     education: { num: '05 / EDUCATION', title: 'Education', subtitle: 'ACADEMIC BACKGROUND & FORMAL STUDIES' },
     certifications: { num: '06 / CERTIFICATIONS', title: 'Certifications & Credentials', subtitle: 'VERIFIED TECHNICAL ACHIEVEMENTS' },
+    contact: { num: '07 / INITIATE A CONVERSATION', title: "Let's build something exceptional together.", subtitle: 'OPEN FOR ROLES & COLLABORATION' },
   } as Record<string, SectionHeaderMeta>,
   customSections: [] as CustomSectionItem[],
   hero: {

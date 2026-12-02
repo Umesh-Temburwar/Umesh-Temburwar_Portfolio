@@ -107,7 +107,16 @@ const FloatingNavBar = ({
   const location = useLocation();
   const navigate = useNavigate();
 
-  const navItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
+  const rawNavItems = portfolioData.navbar?.items?.length ? portfolioData.navbar.items : defaultNavItems;
+  const sectionVisMap = portfolioData.sectionVisibility as Record<string, boolean> | undefined;
+  const visibleNavItems = rawNavItems.filter((item) => {
+    if ((item as { visible?: boolean }).visible === false) return false;
+    const hashId = item.href.startsWith('#') ? item.href.slice(1) : '';
+    if (hashId && sectionVisMap && sectionVisMap[hashId] === false) return false;
+    return true;
+  });
+  const maxNavTabs = (portfolioData.navbar as { maxVisibleItems?: number })?.maxVisibleItems;
+  const navItems = maxNavTabs && maxNavTabs > 0 ? visibleNavItems.slice(0, maxNavTabs) : visibleNavItems;
 
   // Single Lenis scroll source with ref + transform-only class toggle (zero React re-renders on scroll)
   useEffect(() => {
@@ -212,7 +221,7 @@ const FloatingNavBar = ({
       </AnimatePresence>
 
       {/* Fixed height wrapper to prevent layout shift */}
-      <div className="fixed top-4 left-0 right-0 h-14 z-[70] pointer-events-none">
+      <div className="no-print fixed top-4 left-0 right-0 h-14 z-[70] pointer-events-none">
         <header
           ref={headerRef}
           className="navbar-gpu-layer top-0 left-1/2 w-[calc(100%-2rem)] max-w-6xl pointer-events-none"
@@ -436,13 +445,24 @@ const AppContent = () => {
                   scrollTo={scrollTo}
                 />
 
-                {/* 1. ABOUT ME */}
-                <section id="about" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10">
-                  <SectionHeader
-                    num="01 / ABOUT ME"
-                    title={portfolioData.about.title || "About Me"}
-                    subtitle={portfolioData.about.subtitle || "THE PERSON BEHIND THE WORK"}
-                  />
+                {(() => {
+                  const defaultOrder = ['about', 'skills', 'projects', 'experience', 'education', 'certifications', 'contact'];
+                  const rawOrder = (portfolioData as { sectionOrder?: string[] }).sectionOrder;
+                  const baseOrder = Array.isArray(rawOrder) && rawOrder.length > 0 ? rawOrder : defaultOrder;
+                  const orderedKeys = [...baseOrder, ...defaultOrder.filter((k) => !baseOrder.includes(k))];
+                  const visibilityMap = portfolioData.sectionVisibility as Record<string, boolean> | undefined;
+                  const metaMap = portfolioData.sectionMeta as Record<string, { num?: string; title?: string; subtitle?: string }> | undefined;
+
+                  const builtInSections: Record<string, React.ReactNode> = {
+                    about: (
+                      <>
+                        {/* 1. ABOUT ME */}
+                        <section id="about" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10">
+                          <SectionHeader
+                            num={metaMap?.about?.num || "01 / ABOUT ME"}
+                            title={metaMap?.about?.title || portfolioData.about.title || "About Me"}
+                            subtitle={metaMap?.about?.subtitle || portfolioData.about.subtitle || "THE PERSON BEHIND THE WORK"}
+                          />
 
                   {/* Clean 3-Card Impact Metrics Grid */}
                   <AnimatedTable variant="stats" className="mb-10 md:mb-14 rounded-xl">
@@ -504,13 +524,16 @@ const AppContent = () => {
                 </section>
 
                 <Marquee items={allTech} />
-
+                      </>
+                    ),
+                    skills: (
+                      <>
                 {/* 2. SKILLS & TECHNOLOGIES */}
                 <section id="skills" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="02 / SKILLS"
-                    title="Skills & Technologies"
-                    subtitle="CORE ARSENAL & MODERN TOOLING"
+                    num={metaMap?.skills?.num || "02 / SKILLS"}
+                    title={metaMap?.skills?.title || "Skills & Technologies"}
+                    subtitle={metaMap?.skills?.subtitle || "CORE ARSENAL & MODERN TOOLING"}
                   />
 
                   <AnimatedTable variant="skills" className="rounded-xl overflow-hidden">
@@ -552,18 +575,21 @@ const AppContent = () => {
                     </div>
                   </AnimatedTable>
                 </section>
-
+                      </>
+                    ),
+                    projects: (
+                      <>
                 {/* 3. FEATURED PROJECTS */}
                 <section id="projects" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="03 / PROJECTS"
-                    title="Featured Projects"
-                    subtitle="SELECT CASE STUDIES & PRODUCTION WORK"
+                    num={metaMap?.projects?.num || "03 / PROJECTS"}
+                    title={metaMap?.projects?.title || "Featured Projects"}
+                    subtitle={metaMap?.projects?.subtitle || "SELECT CASE STUDIES & PRODUCTION WORK"}
                   />
 
                   <AnimatedTable variant="projects" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {portfolioData.projects.slice(0, 4).map((project) => (
+                      {portfolioData.projects.filter((project) => project.visible !== false).slice(0, 4).map((project) => (
                         <div key={project.id} data-table-row data-cursor="project" className="h-full rounded-xl">
                           <TiltCard3D
                             maxTilt={7}
@@ -662,13 +688,16 @@ const AppContent = () => {
                     </Link>
                   </div>
                 </section>
-
+                      </>
+                    ),
+                    experience: (
+                      <>
                 {/* 4. WORK EXPERIENCE */}
                 <section id="experience" ref={experienceRef} className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="04 / EXPERIENCE"
-                    title="Work Experience"
-                    subtitle="PROJECT COORDINATION & TECHNICAL ROLES"
+                    num={metaMap?.experience?.num || "04 / EXPERIENCE"}
+                    title={metaMap?.experience?.title || "Work Experience"}
+                    subtitle={metaMap?.experience?.subtitle || "PROJECT COORDINATION & TECHNICAL ROLES"}
                   />
 
                   <div className="col-span-12 lg:col-span-10 lg:col-start-2 relative">
@@ -682,7 +711,7 @@ const AppContent = () => {
                     <AnimatedTable variant="experience">
                       <div className="space-y-16">
                         {/* Work Experience */}
-                        {portfolioData.experience.map((exp, idx) => (
+                        {portfolioData.experience.filter((exp) => exp.visible !== false).map((exp, idx) => (
                           <div
                             key={idx}
                             data-table-row
@@ -712,18 +741,21 @@ const AppContent = () => {
                     </AnimatedTable>
                   </div>
                 </section>
-
+                      </>
+                    ),
+                    education: (
+                      <>
                 {/* 5. EDUCATION (DEDICATED SECTION) */}
                 <section id="education" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="05 / EDUCATION"
-                    title="Education"
-                    subtitle="ACADEMIC BACKGROUND & FORMAL STUDIES"
+                    num={metaMap?.education?.num || "05 / EDUCATION"}
+                    title={metaMap?.education?.title || "Education"}
+                    subtitle={metaMap?.education?.subtitle || "ACADEMIC BACKGROUND & FORMAL STUDIES"}
                   />
 
                   <AnimatedTable variant="default" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-                      {portfolioData.education.map((edu, idx) => (
+                      {portfolioData.education.filter((edu) => edu.visible !== false).map((edu, idx) => (
                         <div key={idx} data-table-row className="md:col-span-12 rounded-xl">
                           <TiltCard3D
                             maxTilt={4}
@@ -780,24 +812,30 @@ const AppContent = () => {
                     </div>
                   </AnimatedTable>
                 </section>
-
+                      </>
+                    ),
+                    certifications: (
+                      <>
                 {/* 6. CERTIFICATIONS */}
                 <section id="certifications" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim">
                   <SectionHeader
-                    num="06 / CERTIFICATIONS"
-                    title="Certifications & Credentials"
-                    subtitle="VERIFIED TECHNICAL ACHIEVEMENTS"
+                    num={metaMap?.certifications?.num || "06 / CERTIFICATIONS"}
+                    title={metaMap?.certifications?.title || "Certifications & Credentials"}
+                    subtitle={metaMap?.certifications?.subtitle || "VERIFIED TECHNICAL ACHIEVEMENTS"}
                   />
 
                   <AnimatedTable variant="certifications" className="rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {portfolioData.certifications.map((cert, idx) => (
+                      {portfolioData.certifications.filter((cert) => cert.visible !== false).map((cert, idx) => (
                         <CertificationFlipCard key={idx} cert={cert} />
                       ))}
                     </div>
                   </AnimatedTable>
                 </section>
-
+                      </>
+                    ),
+                    contact: (
+                      <>
                 {/* 7. CONTACT */}
                 <section
                   id="contact"
@@ -805,11 +843,11 @@ const AppContent = () => {
                 >
                   <div className="w-full max-w-5xl mx-auto px-6 md:px-16 py-16 md:py-24 rounded-3xl border border-white/10 bg-gradient-to-b from-[#0e1014] to-[#070708] relative overflow-hidden text-center flex flex-col items-center shadow-2xl">
                     <div className="font-mono text-xs text-orange-400 uppercase tracking-[0.3em] mb-6">
-                      {portfolioData.contact.tag || '■ 07 / INITIATE A CONVERSATION'}
+                      {metaMap?.contact?.num || portfolioData.contact.tag || '■ 07 / INITIATE A CONVERSATION'}
                     </div>
 
                     <h2 className="font-editorial italic text-4xl md:text-6xl lg:text-7xl leading-[1.05] text-balance text-center text-white max-w-4xl mb-6">
-                      {portfolioData.contact.heading || "Let's build something exceptional together."}
+                      {metaMap?.contact?.title || portfolioData.contact.heading || "Let's build something exceptional together."}
                     </h2>
 
                     <p className="text-zinc-400 text-sm md:text-base max-w-xl text-center font-sans mb-10 leading-relaxed font-light">
@@ -900,6 +938,52 @@ const AppContent = () => {
                     </div>
                   </div>
                 </section>
+                      </>
+                    ),
+                  };
+
+                  return (
+                    <>
+                      {orderedKeys
+                        .filter((secKey) => builtInSections[secKey] && visibilityMap?.[secKey] !== false)
+                        .map((secKey) => (
+                          <React.Fragment key={secKey}>{builtInSections[secKey]}</React.Fragment>
+                        ))}
+
+                      {/* CUSTOM CMS SECTIONS */}
+                      {(portfolioData.customSections || [])
+                        .filter((sec) => sec.visible !== false)
+                        .map((sec) => (
+                          <section
+                            key={sec.id}
+                            id={sec.id}
+                            className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-24 border-t border-white/10 content-scrim"
+                          >
+                            <SectionHeader
+                              num={sec.tag}
+                              title={sec.title}
+                              subtitle={sec.subtitle}
+                            />
+                            {sec.description && (
+                              <p className="text-sm md:text-base text-zinc-400 font-sans leading-relaxed max-w-3xl mb-6">
+                                {sec.description}
+                              </p>
+                            )}
+                            {sec.items && sec.items.length > 0 && (
+                              <ul className="space-y-3 border border-white/10 bg-[#111114]/90 rounded-xl p-6 sm:p-8">
+                                {sec.items.map((item, idx) => (
+                                  <li key={idx} className="flex items-start gap-3 text-sm text-zinc-200 font-sans">
+                                    <span className="text-[#FF7A1A] font-mono text-xs mt-1">■</span>
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </section>
+                        ))}
+                    </>
+                  );
+                })()}
               </>
             } />
 
@@ -930,12 +1014,12 @@ const AppContent = () => {
         </AnimatePresence>
 
         {/* 3-COLUMN FOOTER */}
-        <footer className="py-8 border-t border-white/10 px-6 md:px-10 lg:px-12 bg-[#070708]/85 backdrop-blur-md">
+        <footer className="no-print py-8 border-t border-white/10 px-6 md:px-10 lg:px-12 bg-[#070708]/85 backdrop-blur-md">
           <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-4 md:gap-6 font-mono text-xs text-zinc-500 uppercase tracking-widest text-center">
             {/* Left Column: Copyright */}
             <div className="md:text-left">
               <span>
-                &copy; {new Date().getFullYear()} {portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED
+                {portfolioData.footer?.copyrightText || `© ${new Date().getFullYear()} ${portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED`}
               </span>
             </div>
 
