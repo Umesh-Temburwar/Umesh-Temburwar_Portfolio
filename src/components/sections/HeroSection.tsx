@@ -124,13 +124,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Studio Cutout Portrait with Soft Orange Glow */}
+          {/* Right Column: Studio Cutout Portrait with Floating Corner ID Card Badge */}
           <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end relative">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, ease: THEME_CONFIG.motion.ease }}
-              className="relative w-full max-w-[260px] sm:max-w-[360px] md:max-w-[440px]"
+              initial={{ opacity: 0, scale: 0.92, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: THEME_CONFIG.motion.ease, delay: 0.2 }}
+              className="relative w-full max-w-[260px] sm:max-w-[380px] md:max-w-[460px]"
             >
               <ParticlePortrait
                 imageSrc={
@@ -140,6 +140,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 }
                 className="w-full h-auto"
               />
+
+              {/* Floating Corner ID Card Badge */}
+              <motion.div
+                initial={{ opacity: 0, x: -20, y: 20 }}
+                animate={{ opacity: 1, x: 0, y: 0 }}
+                transition={{ duration: 0.8, ease: THEME_CONFIG.motion.ease, delay: 0.55 }}
+                className="hidden sm:block absolute -bottom-3 -left-3 bg-[#111114]/95 border border-white/[0.08] p-3.5 rounded-lg shadow-2xl font-mono text-xs backdrop-blur-md z-30"
+              >
+                <div className="text-white font-semibold flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A]" />
+                  {portfolioData.hero.idCard?.line1 || 'B.Tech CSE, 2022-2026'}
+                </div>
+                <div className="text-zinc-500 text-[11px] mt-0.5">
+                  {portfolioData.hero.idCard?.line2 || 'Ambajogai, Maharashtra'}
+                </div>
+              </motion.div>
             </motion.div>
           </div>
         </div>
