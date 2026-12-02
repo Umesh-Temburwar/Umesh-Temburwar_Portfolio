@@ -7,6 +7,7 @@ export interface ShowcaseProjectSlide {
   category: string;
   tech: string[];
   screenPath: string;
+  coverImage?: string;
   project?: ProjectItem;
 }
 
@@ -141,12 +142,13 @@ export async function loadProjectScreenTexture(
   aspect: 'portrait' | 'landscape',
   maxAnisotropy = 4
 ): Promise<THREE.Texture> {
+  const candidateUrl = slide.coverImage || slide.screenPath;
   try {
-    const res = await fetch(slide.screenPath, { method: 'HEAD' });
+    const res = await fetch(candidateUrl, { method: 'HEAD' });
     const ct = res.headers.get('content-type') || '';
     if (res.ok && !ct.includes('text/html')) {
       const loader = new THREE.TextureLoader();
-      const tex = await loader.loadAsync(slide.screenPath);
+      const tex = await loader.loadAsync(candidateUrl);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.flipY = false;
       tex.generateMipmaps = true;

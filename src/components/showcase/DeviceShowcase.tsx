@@ -1,10 +1,8 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Laptop, Smartphone, Compass, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Macbook } from '@/components/ui/animated-3d-mac-book-air';
-import { Iphone18Pro } from '@/components/ui/animated-3d-iphone';
 import type { ProjectItem } from '@/data/portfolio';
-import type { DeviceKind } from './DeviceCanvas3D';
 import type { ShowcaseProjectSlide } from './projectScreenTexture';
 
 const LazyDeviceCanvas3D = React.lazy(() => import('./DeviceCanvas3D'));
@@ -13,12 +11,6 @@ interface DeviceShowcaseProps {
   projects: ProjectItem[];
   onSelectProject: (project: ProjectItem) => void;
   exitPulse?: number;
-}
-
-function detectAutoDevice(): DeviceKind {
-  if (typeof window === 'undefined') return 'macbook';
-  const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-  return coarse || window.innerWidth < 768 ? 'iphone' : 'macbook';
 }
 
 function hasWebGLSupport(): boolean {
@@ -38,48 +30,63 @@ const SLIDE_SCREEN_MAP: Array<{ match: RegExp; screenPath: string }> = [
 ];
 
 /**
- * Fallback live HTML/CSS screen rendered inside CSS Iphone18Pro / Macbook
- * when GLB files are missing, WebGL is unavailable, or reduced-motion is set.
+ * Renders the project's original coverImage inside the MacBook screen
+ * with a clean dark gradient overlay and the project name on top.
  */
-const FallbackDeviceScreen: React.FC<{
+const MacProjectScreen: React.FC<{
   slide: ShowcaseProjectSlide;
-  compact: boolean;
-}> = ({ slide, compact }) => (
-  <div className="w-full h-full bg-[#0a0a0a] flex flex-col justify-between p-4 sm:p-5 text-left relative overflow-hidden">
-    <div
-      className="absolute inset-0 pointer-events-none"
-      style={{
-        background:
-          'radial-gradient(circle at 50% 20%, rgba(255,106,0,0.22) 0%, transparent 65%)',
-      }}
-    />
-    <div className={`relative z-10 ${compact ? 'pt-6' : 'pt-1'}`}>
-      <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#FF6A00] block mb-1.5">
+}> = ({ slide }) => (
+  <div className="w-full h-full bg-[#0a0a0a] relative overflow-hidden flex flex-col justify-between text-left">
+    {slide.coverImage ? (
+      <img
+        src={slide.coverImage}
+        alt={slide.title}
+        className="absolute inset-0 w-full h-full object-cover object-top"
+        onError={(e) => {
+          (e.target as HTMLImageElement).style.display = 'none';
+        }}
+      />
+    ) : (
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 25%, rgba(255,106,0,0.24) 0%, transparent 65%)',
+        }}
+      />
+    )}
+
+    {/* Dark gradient scrim so project name is always crisp over the image */}
+    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/30 pointer-events-none" />
+
+    {/* Top Category Pill */}
+    <div className="relative z-10 p-3 sm:p-4 flex items-center justify-between">
+      <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FF6A00] bg-black/75 border border-[#FF6A00]/35 px-2.5 py-1 rounded-full">
         {slide.category || 'Featured Project'}
       </span>
-      <h4
-        className={`font-sans font-bold text-white leading-tight ${
-          compact ? 'text-base' : 'text-lg sm:text-xl'
-        }`}
-      >
+    </div>
+
+    {/* Project Name & Case Study CTA Overlaid on Image */}
+    <div className="relative z-10 p-3 sm:p-4 mt-auto">
+      <h4 className="font-sans font-bold text-white text-sm sm:text-lg leading-tight drop-shadow-md mb-1.5">
         {slide.title}
       </h4>
-    </div>
-
-    <div className="relative z-10 flex flex-wrap gap-1.5 my-auto py-2">
-      {slide.tech.slice(0, compact ? 4 : 6).map((t) => (
-        <span
-          key={t}
-          className="font-mono text-[9px] text-zinc-200 bg-white/[0.06] border border-[#FF6A00]/30 px-2 py-0.5 rounded-full"
-        >
-          {t}
+      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/15">
+        <div className="flex flex-wrap gap-1 overflow-hidden max-h-[20px]">
+          {slide.tech.slice(0, 3).map((t) => (
+            <span
+              key={t}
+              className="font-mono text-[8px] text-zinc-200 bg-white/10 px-1.5 py-0.5 rounded"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+        <span className="font-mono text-[9px] uppercase tracking-wider text-[#FF6A00] inline-flex items-center gap-1 shrink-0">
+          <span>Open</span>
+          <ExternalLink size={10} />
         </span>
-      ))}
-    </div>
-
-    <div className="relative z-10 flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-[#FF6A00] pt-2 border-t border-white/10">
-      <span>Open Case Study</span>
-      <ExternalLink size={11} />
+      </div>
     </div>
   </div>
 );
@@ -92,30 +99,21 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
   const shouldReduceMotion = Boolean(useReducedMotion());
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const [autoDevice, setAutoDevice] = useState<DeviceKind>(detectAutoDevice);
-  // Default Projects showcase to MacBook (on & stationary) while respecting manual toggle
-  const [manualOverride, setManualOverride] = useState<DeviceKind | null>('macbook');
-  const activeDevice: DeviceKind = manualOverride ?? autoDevice;
-
   const [isInView, setIsInView] = useState(false);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [enteringProject, setEnteringProject] = useState(false);
   const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [gyroTilt, setGyroTilt] = useState<{ x: number; y: number } | null>(null);
-  const [gyroEnabled, setGyroEnabled] = useState(false);
 
   const [webglOk] = useState(hasWebGLSupport);
   const [modelUrl, setModelUrl] = useState<string | null>(null);
-  const [missingNotice, setMissingNotice] = useState<string | null>(null);
   const [modelFailed, setModelFailed] = useState(false);
 
-  // Build project slideshow (Inventory Management System, EdTech, E-Commerce)
+  // Build slideshow from all visible projects using their original coverImage
   const slides = useMemo<ShowcaseProjectSlide[]>(() => {
     const visible = projects.filter((p) => p.visible !== false);
-    const chosen = visible.slice(0, 3);
-    if (chosen.length === 0) {
+    if (visible.length === 0) {
       return [
         {
           id: 'inventory',
@@ -123,24 +121,11 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
           category: 'ERP & POS',
           tech: ['React 19', 'TypeScript', 'Node.js', 'Supabase'],
           screenPath: '/screens/inventory.webp',
-        },
-        {
-          id: 'edtech',
-          title: 'EdTech Learning Platform',
-          category: 'LMS',
-          tech: ['React 18', 'Redux Toolkit', 'Express', 'Razorpay'],
-          screenPath: '/screens/edtech.webp',
-        },
-        {
-          id: 'ecommerce',
-          title: 'E-Commerce Storefront',
-          category: 'Hyperlocal Store',
-          tech: ['React 18', 'TypeScript', 'Zustand', 'PostgreSQL'],
-          screenPath: '/screens/ecommerce.webp',
+          coverImage: '/dairy-inventory-mockup.svg',
         },
       ];
     }
-    return chosen.map((p) => {
+    return visible.map((p) => {
       const matched = SLIDE_SCREEN_MAP.find((m) => m.match.test(p.title));
       return {
         id: p.id,
@@ -148,23 +133,13 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
         category: p.category || 'Full-Stack App',
         tech: p.tech || [],
         screenPath: matched?.screenPath || '/screens/inventory.webp',
+        coverImage: p.coverImage || matched?.screenPath,
         project: p,
       };
     });
   }, [projects]);
 
   const currentSlide = slides[activeSlideIndex % slides.length] || slides[0];
-
-  // Auto-detect device on resize / orientation change
-  useEffect(() => {
-    const update = () => setAutoDevice(detectAutoDevice());
-    window.addEventListener('resize', update, { passive: true });
-    window.addEventListener('orientationchange', update, { passive: true });
-    return () => {
-      window.removeEventListener('resize', update);
-      window.removeEventListener('orientationchange', update);
-    };
-  }, []);
 
   // IntersectionObserver: start loading only when within 1 viewport of entering
   useEffect(() => {
@@ -186,7 +161,7 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
     return () => obs.disconnect();
   }, []);
 
-  // Track scroll progress through the showcase section for scroll-driven rotation
+  // Track scroll progress through the showcase section
   useEffect(() => {
     if (shouldReduceMotion) return;
     const onScroll = () => {
@@ -202,14 +177,11 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, [shouldReduceMotion]);
 
-  // Probe local GLB models only after IntersectionObserver fires
+  // Probe local MacBook GLB model only after IntersectionObserver fires
   useEffect(() => {
     if (!isInView || !webglOk || shouldReduceMotion) return;
     let active = true;
-    const isMobile = activeDevice === 'iphone';
-    const candidates = isMobile
-      ? ['/models/optimized/iphone-mobile.glb', '/models/optimized/iphone.glb', '/models/iphone.glb']
-      : ['/models/optimized/macbook.glb', '/models/macbook.glb'];
+    const candidates = ['/models/optimized/macbook.glb', '/models/macbook.glb'];
 
     const probe = async () => {
       setModelFailed(false);
@@ -218,28 +190,20 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
           const res = await fetch(candidate, { method: 'HEAD' });
           const ct = res.headers.get('content-type') || '';
           if (res.ok && !ct.includes('text/html')) {
-            if (active) {
-              setModelUrl(candidate);
-              setMissingNotice(null);
-            }
+            if (active) setModelUrl(candidate);
             return;
           }
         } catch {
           // try next candidate
         }
       }
-      if (active) {
-        setModelUrl(null);
-        setMissingNotice(
-          isMobile ? 'public/models/iphone.glb' : 'public/models/macbook.glb'
-        );
-      }
+      if (active) setModelUrl(null);
     };
     void probe();
     return () => {
       active = false;
     };
-  }, [isInView, activeDevice, webglOk, shouldReduceMotion]);
+  }, [isInView, webglOk, shouldReduceMotion]);
 
   // Auto-advance project slideshow every 4s
   useEffect(() => {
@@ -249,32 +213,6 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
     }, 4000);
     return () => window.clearInterval(timer);
   }, [paused, slides.length]);
-
-  const handleEnableTilt = useCallback(async () => {
-    try {
-      const DevOrient = window.DeviceOrientationEvent as unknown as {
-        requestPermission?: () => Promise<'granted' | 'denied'>;
-      };
-      if (DevOrient?.requestPermission) {
-        const perm = await DevOrient.requestPermission();
-        if (perm !== 'granted') return;
-      }
-      setGyroEnabled(true);
-    } catch {
-      // ignore unsupported orientation permission
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!gyroEnabled) return;
-    const onOrient = (e: DeviceOrientationEvent) => {
-      const beta = Math.max(-25, Math.min(25, (e.beta ?? 0) - 35));
-      const gamma = Math.max(-25, Math.min(25, e.gamma ?? 0));
-      setGyroTilt({ x: (beta / 25) * 0.14, y: (gamma / 25) * 0.14 });
-    };
-    window.addEventListener('deviceorientation', onOrient, { passive: true });
-    return () => window.removeEventListener('deviceorientation', onOrient);
-  }, [gyroEnabled]);
 
   const handleOpenCurrentProject = useCallback(() => {
     if (!currentSlide?.project || enteringProject) return;
@@ -298,7 +236,6 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
   }, [slides.length]);
 
   const canRenderGLB = Boolean(webglOk && !shouldReduceMotion && modelUrl && !modelFailed);
-  const isTouch = autoDevice === 'iphone';
 
   return (
     <div
@@ -320,58 +257,11 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
         });
       }}
     >
-      {/* Device Toggle Pill ("iPhone | MacBook", 44px tap targets) */}
-      <div className="flex items-center gap-2 mb-4">
-        <div
-          role="group"
-          aria-label="Choose preview device"
-          className="inline-flex items-center p-1 rounded-full border border-white/15 bg-black/60 backdrop-blur-md"
-        >
-          <button
-            type="button"
-            onClick={() => setManualOverride('iphone')}
-            aria-pressed={activeDevice === 'iphone'}
-            className={`min-h-[44px] px-4 rounded-full font-mono text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] ${
-              activeDevice === 'iphone'
-                ? 'bg-[#FF6A00] text-black font-bold'
-                : 'text-zinc-300 hover:text-white'
-            }`}
-          >
-            <Smartphone size={14} />
-            <span>iPhone</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setManualOverride('macbook')}
-            aria-pressed={activeDevice === 'macbook'}
-            className={`min-h-[44px] px-4 rounded-full font-mono text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] ${
-              activeDevice === 'macbook'
-                ? 'bg-[#FF6A00] text-black font-bold'
-                : 'text-zinc-300 hover:text-white'
-            }`}
-          >
-            <Laptop size={14} />
-            <span>MacBook</span>
-          </button>
-        </div>
-
-        {isTouch && !gyroEnabled && canRenderGLB && (
-          <button
-            type="button"
-            onClick={handleEnableTilt}
-            className="min-h-[44px] px-3 rounded-full border border-white/15 bg-black/60 font-mono text-[11px] text-zinc-300 hover:border-[#FF6A00] hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Compass size={13} className="text-[#FF6A00]" />
-            <span>Enable tilt</span>
-          </button>
-        )}
-      </div>
-
-      {/* Fixed-height Showcase Stage with Prev/Next controls flanking the device */}
+      {/* MacBook-only Stage with Prev/Next controls flanking the MacBook */}
       <div
         role="img"
-        aria-label={`Interactive ${activeDevice} preview showing ${currentSlide.title}`}
-        className="relative w-full h-[380px] sm:h-[400px] flex items-center justify-center touch-pan-y"
+        aria-label={`MacBook preview showing ${currentSlide.title}`}
+        className="relative w-full h-[300px] sm:h-[360px] flex items-center justify-center touch-pan-y"
       >
         <button
           type="button"
@@ -384,7 +274,7 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={`${activeDevice}-${exitPulse}`}
+            key={`macbook-${exitPulse}`}
             initial={
               exitPulse > 0 && !shouldReduceMotion
                 ? { opacity: 0.35, scale: 1.32 }
@@ -405,30 +295,25 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
             {canRenderGLB ? (
               <Suspense
                 fallback={
-                  <div
-                    className={`rounded-3xl border border-white/10 bg-white/[0.03] animate-pulse ${
-                      activeDevice === 'iphone' ? 'w-[175px] h-[350px]' : 'w-[340px] h-[220px]'
-                    }`}
-                  />
+                  <div className="rounded-3xl border border-white/10 bg-white/[0.03] animate-pulse w-[340px] h-[220px]" />
                 }
               >
                 <LazyDeviceCanvas3D
-                  device={activeDevice}
+                  device="macbook"
                   modelUrl={modelUrl!}
                   slides={slides}
                   activeSlideIndex={activeSlideIndex}
-                  isTouch={isTouch}
+                  isTouch={false}
                   isInView={isInView}
-                  reducedMotion={activeDevice === 'macbook' ? true : shouldReduceMotion}
+                  reducedMotion={true}
                   scrollProgress={scrollProgress}
                   pointerOffset={pointerOffset}
-                  gyroTilt={gyroTilt}
+                  gyroTilt={null}
                   onSelectProject={handleOpenCurrentProject}
                   onModelError={() => setModelFailed(true)}
                 />
               </Suspense>
             ) : (
-              /* Step 8 Fallback: Static stationary MacBook (on) / iPhone Pro with live project slideshow */
               <div
                 role="button"
                 tabIndex={0}
@@ -441,20 +326,12 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
                 }}
                 className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] rounded-3xl flex items-center justify-center"
               >
-                {activeDevice === 'iphone' ? (
-                  <div className="w-[172px] sm:w-[184px]">
-                    <Iphone18Pro
-                      screenContent={<FallbackDeviceScreen slide={currentSlide} compact />}
-                    />
-                  </div>
-                ) : (
-                  <div className="w-[270px] sm:w-[370px] md:w-[410px]">
-                    <Macbook
-                      variant="static"
-                      screenContent={<FallbackDeviceScreen slide={currentSlide} compact={false} />}
-                    />
-                  </div>
-                )}
+                <div className="w-[260px] sm:w-[370px] md:w-[410px]">
+                  <Macbook
+                    variant="static"
+                    screenContent={<MacProjectScreen slide={currentSlide} />}
+                  />
+                </div>
               </div>
             )}
           </motion.div>
@@ -470,32 +347,24 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
         </button>
       </div>
 
-      {/* Slideshow Dots + Missing Asset Hint (dev/setup notice) */}
-      <div className="mt-3 flex flex-col items-center gap-2">
-        <div className="flex items-center gap-2" role="tablist" aria-label="Featured project slides">
-          {slides.map((slide, idx) => {
-            const isSelected = idx === activeSlideIndex % slides.length;
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-label={`Show ${slide.title}`}
-                onClick={() => setActiveSlideIndex(idx)}
-                className={`h-2.5 rounded-full transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] ${
-                  isSelected ? 'w-7 bg-[#FF6A00]' : 'w-2.5 bg-white/25 hover:bg-white/60'
-                }`}
-              />
-            );
-          })}
-        </div>
-
-        {missingNotice && import.meta.env.DEV && (
-          <p className="font-mono text-[10px] text-zinc-500 text-center">
-            GLB fallback active — place <span className="text-zinc-300">{missingNotice}</span> to enable GLB mesh
-          </p>
-        )}
+      {/* Slideshow Dots */}
+      <div className="mt-3 flex items-center gap-2" role="tablist" aria-label="Featured project slides">
+        {slides.map((slide, idx) => {
+          const isSelected = idx === activeSlideIndex % slides.length;
+          return (
+            <button
+              key={slide.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-label={`Show ${slide.title}`}
+              onClick={() => setActiveSlideIndex(idx)}
+              className={`h-2.5 rounded-full transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] ${
+                isSelected ? 'w-7 bg-[#FF6A00]' : 'w-2.5 bg-white/25 hover:bg-white/60'
+              }`}
+            />
+          );
+        })}
       </div>
     </div>
   );
