@@ -5,6 +5,7 @@ import { FileText } from 'lucide-react';
 import { ParticlePortrait } from '@/components/ParticlePortrait';
 import { SocialLinks } from '@/components/SocialLinks';
 import { THEME_CONFIG } from '@/config/theme';
+import { useIntro } from '@/context/IntroContext';
 import type { PortfolioDataType } from '@/context/PortfolioContext';
 
 interface HeroSectionProps {
@@ -18,6 +19,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   resumeSummary,
   scrollTo,
 }) => {
+  const { introDone } = useIntro();
   // Sanitize & render name once: first name in sans, last name in italic serif
   const rawName = (portfolioData.hero.name || 'Umesh Temburwar').trim().split('\n')[0];
   const words = rawName.split(/\s+/).filter(Boolean);
@@ -128,8 +130,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end relative">
             <motion.div
               initial={{ opacity: 0, scale: 0.92, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: THEME_CONFIG.motion.ease, delay: 0.2 }}
+              animate={introDone ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.92, y: 24 }}
+              transition={{ duration: 0.9, ease: THEME_CONFIG.motion.ease, delay: 0.15 }}
               className="relative w-full max-w-[260px] sm:max-w-[380px] md:max-w-[460px]"
             >
               <ParticlePortrait

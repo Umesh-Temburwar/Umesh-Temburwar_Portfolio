@@ -4,6 +4,7 @@ import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
 import { THEME_3D_CONFIG, getInterpolated3DIntensity } from '@/config/theme3d';
 import { useDeviceCapabilities } from '@/hooks/useDeviceCapabilities';
 import { useScrollRailTracker, scrollRailState } from '@/hooks/useScrollRail';
+import { useIntro } from '@/context/IntroContext';
 import { SceneRig } from './SceneRig';
 import { GridFloor } from './GridFloor';
 import { ParticlesField } from './ParticlesField';
@@ -30,6 +31,7 @@ const LightweightSceneFallback: React.FC = () => (
 
 export const Scene: React.FC = () => {
   const caps = useDeviceCapabilities();
+  const { sceneReady } = useIntro();
   const [isTabVisible, setIsTabVisible] = useState(() =>
     typeof document !== 'undefined' ? document.visibilityState === 'visible' : true
   );
@@ -80,7 +82,7 @@ export const Scene: React.FC = () => {
       <div ref={bgLayerRef} className="w-full h-full will-change-opacity" style={{ opacity: 0.28 }}>
         <Canvas
           dpr={[1, 1.5]}
-          frameloop={isTabVisible ? 'always' : 'never'}
+          frameloop={isTabVisible && sceneReady ? 'always' : 'never'}
           camera={{ position: [0, 1.2, 8.5], fov: 48, near: 0.1, far: 45 }}
           gl={{ antialias: !caps.isMobile, powerPreference: 'high-performance', alpha: false }}
         >

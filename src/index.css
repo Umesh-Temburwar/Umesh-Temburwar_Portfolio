@@ -31,6 +31,15 @@
   }
 }
 
+@keyframes macbookFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js-ready .reveal-initial {
     opacity: 0;
@@ -146,6 +155,15 @@ html.lenis body {
   opacity: 0.94;
 }
 
+@keyframes macbookFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .navbar-gpu-layer,
   .navbar-gpu-layer.navbar-hidden,
@@ -219,6 +237,15 @@ html.lenis body {
   background-size: 60% 100%;
   background-repeat: no-repeat;
   animation: tableRowSweep 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes macbookFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

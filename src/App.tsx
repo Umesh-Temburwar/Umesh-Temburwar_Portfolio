@@ -14,7 +14,8 @@ import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollCon
 import { SkillBadge3D } from '@/components/SkillBadge3D';
 import { TiltCard3D } from '@/components/TiltCard3D';
 import { CustomCursor } from '@/components/CustomCursor';
-import { Preloader } from '@/components/three/Preloader';
+import { IntroProvider } from '@/context/IntroContext';
+import { LaptopIntro } from '@/components/intro/LaptopIntro';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { SectionDotIndicator } from '@/components/SectionDotIndicator';
 import { AnimatedTable } from '@/components/AnimatedTable';
@@ -439,7 +440,7 @@ const AppContent = () => {
   return (
     <LayoutGroup>
       <div className="relative min-h-screen bg-[#0a0a0a] text-[#EDEDED] selection:bg-[#FF6A00]/25 selection:text-[#FF6A00] z-0">
-        <Preloader />
+        <LaptopIntro />
         <Suspense fallback={<div className="fixed inset-0 z-0 bg-[#0a0a0a]" aria-hidden="true" />}>
           <Scene />
         </Suspense>
@@ -1216,11 +1217,13 @@ const AppContent = () => {
 
 const App = () => {
   return (
-    <PortfolioProvider>
-      <SmoothScrollProvider>
-        <AppContent />
-      </SmoothScrollProvider>
-    </PortfolioProvider>
+    <IntroProvider>
+      <PortfolioProvider>
+        <SmoothScrollProvider>
+          <AppContent />
+        </SmoothScrollProvider>
+      </PortfolioProvider>
+    </IntroProvider>
   );
 };
 
