@@ -93,56 +93,64 @@ export const LaptopIntro: React.FC = () => {
       }
 
       if (isMobileDevice) {
-        // Mobile iPhone 18 Pro true 3D intro: start showing rear camera back (165deg),
-        // then smoothly flip 180deg to front OLED screen, boot, and dolly in (~3.8s).
+        // Mobile iPhone 18 Pro 60fps 3D intro: continuous rise + 180deg flip + dolly-in
+        wrapper.style.willChange = 'transform, opacity';
         wrapper.style.transform =
-          'perspective(1200px) translate3d(0px, 48px, 0px) rotateX(10deg) rotateY(165deg) scale(1)';
+          'translate3d(0px, 44px, 0px) rotateX(8deg) rotateY(168deg) scale(0.9)';
         wrapper.style.opacity = '0';
 
         if (glow) {
           controlsList.push(animate(glow, { opacity: [0, 0.85] }, { duration: 0.45, ease: 'easeOut' }));
         }
-        controlsList.push(
-          animate(
-            wrapper,
-            { opacity: [0, 1], y: [48, 0], rotateX: [10, 10], rotateY: [165, 155] },
-            { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
-          )
+
+        // Phase 1 (0 -> 0.55s): Rise in from rear 3/4 angle
+        const riseCtrl = animate(
+          wrapper,
+          { opacity: [0, 1], y: [44, 0], scale: [0.9, 1], rotateX: [8, 6], rotateY: [168, 145] },
+          { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
         );
+        controlsList.push(riseCtrl);
 
         timers.push(
           window.setTimeout(() => {
             if (!cancelledRef.current) setShowSkip(true);
-          }, 500)
+          }, 450)
         );
 
-        // 0.7s: Smooth 3D 180° flip from rear camera back to front OLED display + boot
+        // Phase 2 (0.55s -> 1.45s): Continuous 3D flip to front OLED screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
-            setBootPhase('booting');
-            if (spill) {
-              controlsList.push(animate(spill, { opacity: [0, 0.55] }, { duration: 0.75, ease: 'easeOut' }));
-            }
             controlsList.push(
               animate(
                 wrapper,
                 { rotateX: 0, rotateY: 0 },
-                { duration: 1.05, ease: [0.22, 1, 0.36, 1] }
+                { duration: 0.9, ease: [0.16, 1, 0.3, 1] }
               )
             );
-          }, 700)
+            if (spill) {
+              controlsList.push(animate(spill, { opacity: [0, 0.55] }, { duration: 0.7, ease: 'easeOut' }));
+            }
+          }, 520)
         );
 
-        // 1.65s: Reveal Mobile Hero inside iPhone 18 Pro screen
+        // Wake screen right as iPhone passes 90deg edge-on (~0.85s)
+        timers.push(
+          window.setTimeout(() => {
+            if (cancelledRef.current || skippingRef.current) return;
+            setBootPhase('booting');
+          }, 850)
+        );
+
+        // Phase 3 (1.4s): Reveal Mobile Hero inside OLED screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             setBootPhase('hero');
-          }, 1650)
+          }, 1400)
         );
 
-        // 2.3s: Smooth GPU dolly into OLED screen + fade shadow/spill
+        // Phase 4 (1.9s -> 2.8s): Smooth GPU dolly into OLED screen
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
@@ -151,33 +159,33 @@ export const LaptopIntro: React.FC = () => {
               animate(
                 wrapper,
                 { x, y, scale },
-                { duration: 1.05, ease: [0.65, 0, 0.35, 1] }
+                { duration: 0.9, ease: [0.65, 0, 0.35, 1] }
               )
             );
             if (shadow) {
-              controlsList.push(animate(shadow, { opacity: 0 }, { duration: 0.35, ease: 'easeOut' }));
+              controlsList.push(animate(shadow, { opacity: 0 }, { duration: 0.3, ease: 'easeOut' }));
             }
             if (spill) {
-              controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.35, ease: 'easeOut' }));
+              controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.3, ease: 'easeOut' }));
             }
-          }, 2300)
+          }, 1900)
         );
 
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             markSceneReady();
-          }, 2900)
+          }, 2400)
         );
 
-        // 3.1 - 3.7s: Crossfade cleanly to real mobile Hero
+        // Phase 5 (2.6s -> 3.1s): Seamless crossfade to already-settled mobile Hero
         timers.push(
           window.setTimeout(() => {
             if (cancelledRef.current || skippingRef.current) return;
             const fadeCtrl = animate(
               overlay,
               { opacity: 0 },
-              { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
+              { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
             );
             controlsList.push(fadeCtrl);
             fadeCtrl.finished.then(() => {
@@ -185,7 +193,7 @@ export const LaptopIntro: React.FC = () => {
                 completeIntro();
               }
             });
-          }, 3100)
+          }, 2600)
         );
         return;
       }
@@ -346,51 +354,51 @@ export const LaptopIntro: React.FC = () => {
       {/* Soft Orange Ambient Glow */}
       <div
         ref={glowRef}
-        className="absolute w-[65vw] max-w-[680px] aspect-square rounded-full pointer-events-none opacity-0"
+        className="absolute w-[75vw] max-w-[680px] aspect-square rounded-full pointer-events-none opacity-0"
         style={{
           background:
-            'radial-gradient(circle, rgba(255,106,0,0.22) 0%, rgba(255,106,0,0.05) 45%, transparent 72%)',
-          filter: 'blur(48px)',
+            'radial-gradient(circle, rgba(255,106,0,0.22) 0%, rgba(255,106,0,0.06) 45%, transparent 72%)',
         }}
       />
 
-      {/* Screen Spill Light when lid opens */}
+      {/* Screen Spill Light when lid opens / iPhone flips */}
       <div
         ref={screenSpillRef}
-        className="absolute w-[50vw] max-w-[540px] aspect-square rounded-full pointer-events-none opacity-0"
+        className="absolute w-[60vw] max-w-[540px] aspect-square rounded-full pointer-events-none opacity-0"
         style={{
           background:
-            'radial-gradient(circle, rgba(255,106,0,0.28) 0%, transparent 65%)',
-          filter: 'blur(36px)',
+            'radial-gradient(circle, rgba(255,106,0,0.26) 0%, rgba(255,106,0,0.05) 45%, transparent 70%)',
         }}
       />
 
-      {/* 3D Device Wrapper (iPhone 18 Pro on mobile, MacBook Air on desktop) */}
-      <div
-        ref={laptopWrapperRef}
-        className={
-          isMobileDevice
-            ? 'relative w-[240px] max-w-[68vw] [transform-style:preserve-3d]'
-            : 'relative w-[85vw] md:w-[36vw] md:min-w-[420px] md:max-w-[640px] [transform-style:preserve-3d]'
-        }
-      >
-        {isMobileDevice ? (
-          <Iphone18Pro
-            frameRef={bodyRef}
-            screenRef={screenRef}
-            shadowRef={shadowRef}
-            screenContent={<IntroScreen bootPhase={bootPhase} variant="mobile" />}
-          />
-        ) : (
-          <Macbook
-            variant="intro"
-            lidRef={lidRef}
-            screenRef={screenRef}
-            bodyRef={bodyRef}
-            shadowRef={shadowRef}
-            screenContent={<IntroScreen bootPhase={bootPhase} variant="desktop" />}
-          />
-        )}
+      {/* 3D Device Stage with parent perspective so rotateY + preserve-3d never flattens */}
+      <div className="flex items-center justify-center [perspective:1400px]">
+        <div
+          ref={laptopWrapperRef}
+          className={
+            isMobileDevice
+              ? 'relative w-[240px] max-w-[68vw] [transform-style:preserve-3d]'
+              : 'relative w-[85vw] md:w-[36vw] md:min-w-[420px] md:max-w-[640px] [transform-style:preserve-3d]'
+          }
+        >
+          {isMobileDevice ? (
+            <Iphone18Pro
+              frameRef={bodyRef}
+              screenRef={screenRef}
+              shadowRef={shadowRef}
+              screenContent={<IntroScreen bootPhase={bootPhase} variant="mobile" />}
+            />
+          ) : (
+            <Macbook
+              variant="intro"
+              lidRef={lidRef}
+              screenRef={screenRef}
+              bodyRef={bodyRef}
+              shadowRef={shadowRef}
+              screenContent={<IntroScreen bootPhase={bootPhase} variant="desktop" />}
+            />
+          )}
+        </div>
       </div>
 
       {/* Skip Button (appears at 0.6s, 48px tap target, keyboard focusable) */}

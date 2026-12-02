@@ -119,13 +119,13 @@ export const Iphone18Pro: React.FC<Iphone18ProProps> = ({
         </div>
       </div>
 
-      {/* Soft Floor Shadow */}
+      {/* Soft Floor Shadow (pure radial gradient, no expensive blur filter) */}
       <div
         ref={shadowRef}
-        className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-[76%] h-6 rounded-full pointer-events-none"
+        className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-[80%] h-8 rounded-full pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 72%)',
-          filter: 'blur(10px)',
+          background:
+            'radial-gradient(ellipse at center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.35) 45%, transparent 75%)',
         }}
       />
     </div>
