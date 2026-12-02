@@ -41,10 +41,13 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
 
   const firstName = dedupedWords[0] || 'Umesh';
   const lastName = dedupedWords.slice(1).join(' ') || 'Temburwar';
+  const fullName = `${firstName} ${lastName}`.trim() || 'Umesh Temburwar';
   const activeRole = portfolioData.hero.role || 'Full Stack Developer';
-  const roleLine = portfolioData.hero.subtitle
-    ? `${activeRole} — ${portfolioData.hero.subtitle}`
-    : `${activeRole} — B.Tech Computer Science`;
+  const cleanRole = activeRole.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  const roleWords = cleanRole.split(/\s+/).filter(Boolean);
+  const roleLead = roleWords.length > 1 ? roleWords.slice(0, -1).join(' ') : 'Full Stack';
+  const roleAccent = roleWords.length > 0 ? roleWords[roleWords.length - 1] : 'Developer';
+  const sublineText = portfolioData.hero.subtitle || 'B.TECH CSE STUDENT (2022-2026)';
   const heroStack =
     portfolioData.hero.heroStack && portfolioData.hero.heroStack.length > 0
       ? portfolioData.hero.heroStack
@@ -102,14 +105,19 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
                 <span>{portfolioData.hero.openToWorkBadge || 'Open to software engineering roles'}</span>
               </div>
 
-              <div className="text-[74px] leading-[1.02] text-white tracking-tight mb-3">
-                <span className="block font-sans font-bold">{firstName}</span>
-                <span className="block font-editorial italic font-normal text-[#FF6A00]">{lastName}</span>
+              <div className="flex items-center gap-3 font-sans font-medium text-2xl text-white/90 tracking-tight mb-3">
+                <span className="w-8 h-[2px] bg-[#FF6A00] shrink-0" />
+                <span>{fullName}</span>
               </div>
 
-              <div className="flex items-center gap-2 font-mono text-sm text-zinc-300 uppercase tracking-widest mb-4">
+              <div className="text-[84px] leading-[0.95] tracking-[-0.02em] text-white mb-5">
+                <span className="block font-sans font-bold">{roleLead}</span>
+                <span className="block font-editorial italic font-normal text-[#FF6A00]">{roleAccent}</span>
+              </div>
+
+              <div className="flex items-center gap-2.5 font-mono text-sm text-zinc-300 uppercase tracking-[0.2em] mb-6 whitespace-nowrap">
                 <span className="w-2 h-2 bg-[#FF6A00] shrink-0" />
-                <span>{roleLine}</span>
+                <span>{sublineText}</span>
               </div>
 
               <p className="text-zinc-300 text-base leading-[1.6] font-sans max-w-xl mb-6 line-clamp-3">
@@ -170,14 +178,8 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ bootPhase }) => {
                   <span>Available for roles</span>
                 </div>
 
-                <div className="absolute top-1/2 -left-6 -translate-y-1/2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px]">
-                  <div className="text-white font-semibold flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-                    <span>{portfolioData.hero.idCard?.line1 || 'B.Tech CSE 2022-26'}</span>
-                  </div>
-                  <div className="text-zinc-400 text-[10px]">
-                    {portfolioData.hero.idCard?.line2 || 'Ambajogai, IN'}
-                  </div>
+                <div className="absolute top-1/2 -left-6 -translate-y-1/2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px] text-zinc-200">
+                  {portfolioData.hero.location || 'Ambajogai, MH'}
                 </div>
 
                 <div className="absolute -bottom-3 right-2 z-20 px-3.5 py-2 rounded-2xl bg-black/80 border border-white/15 font-mono text-[11px] text-[#FF6A00]">

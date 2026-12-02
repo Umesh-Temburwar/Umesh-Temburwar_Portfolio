@@ -155,7 +155,7 @@ export const portfolioData = {
   },
   navbar: {
     brandName: "Umesh Temburwar",
-    brandRole: "Computer Science Engineer",
+    brandRole: "Full Stack Developer",
     avatarUrl: "/umesh-cutout.png",
     ctaText: "Let's talk",
     ctaLink: "/contact",

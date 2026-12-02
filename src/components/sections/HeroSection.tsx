@@ -61,8 +61,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ? portfolioData.hero.profilePhoto
       : '/umesh-cutout.png';
 
-  const animState = 'visible';
-  void introDone;
+  const animState = introDone ? 'visible' : 'hidden';
+
+  const fullName = `${firstName} ${lastName}`.trim() || 'Umesh Temburwar';
+  const rawRole = (portfolioData.hero.role || 'Full Stack Developer').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  const roleWords = rawRole.split(/\s+/).filter(Boolean);
+  const roleLead = roleWords.length > 1 ? roleWords.slice(0, -1).join(' ') : 'Full Stack';
+  const roleAccent = roleWords.length > 0 ? roleWords[roleWords.length - 1] : 'Developer';
+  const sublineText = portfolioData.hero.subtitle || 'B.TECH CSE STUDENT (2022-2026)';
 
   const fullStack =
     portfolioData.hero.heroStack && portfolioData.hero.heroStack.length > 0
@@ -70,9 +76,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       : DEFAULT_HERO_CHIPS;
   const visibleChips = fullStack.slice(0, 4);
   const extraChipCount = Math.max(0, fullStack.length - 4);
-  const roleLine = portfolioData.hero.subtitle
-    ? `${portfolioData.hero.role || 'Full Stack Developer'} — ${portfolioData.hero.subtitle}`
-    : portfolioData.hero.role || 'FULL STACK DEVELOPER — B.TECH COMPUTER SCIENCE';
 
   return (
     <section
@@ -86,70 +89,91 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-start text-left">
             {/* 1. Open-to-work pill */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.45, ease: THEME_CONFIG.motion.ease }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+              transition={{ duration: 0.35, ease: THEME_CONFIG.motion.ease }}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/10 font-mono text-[11px] uppercase tracking-wider text-[#FF6A00] mb-5"
             >
               <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
               <span>{portfolioData.hero.openToWorkBadge || 'Open to software engineering roles'}</span>
             </motion.div>
 
-            {/* 2. Fluid clamp() headline with line-by-line mask reveal (80ms stagger) */}
-            <h1
-              className="text-white tracking-tight mb-3 leading-[1.02]"
-              style={{ fontSize: 'clamp(2.75rem, 6.2vw, 5rem)' }}
-            >
-              <span className="block overflow-hidden">
-                <motion.span
-                  className="block font-sans font-bold"
-                  initial={{ y: '100%', opacity: 0 }}
-                  animate={animState === 'visible' ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
-                  transition={{ duration: 0.6, ease: THEME_CONFIG.motion.ease, delay: 0.08 }}
-                >
-                  {firstName}
-                </motion.span>
-              </span>
-              <span className="block overflow-hidden">
-                <motion.span
-                  className="block font-editorial italic font-normal text-[#FF6A00]"
-                  initial={{ y: '100%', opacity: 0 }}
-                  animate={animState === 'visible' ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
-                  transition={{ duration: 0.6, ease: THEME_CONFIG.motion.ease, delay: 0.16 }}
-                >
-                  {lastName}
-                </motion.span>
+            {/* 2 & 3. Single semantic H1: Name Eyebrow + Role Headline */}
+            <h1 className="flex flex-col items-start w-full">
+              <motion.span
+                initial={{ opacity: 0, y: 8 }}
+                animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                transition={{ duration: 0.2, ease: THEME_CONFIG.motion.ease }}
+                className="flex items-center gap-3 font-sans font-medium text-[18px] md:text-[22px] lg:text-[24px] text-white/90 tracking-tight mb-3"
+              >
+                <span className="w-8 h-[2px] bg-[#FF6A00] shrink-0" aria-hidden="true" />
+                <img
+                  src={heroPhoto}
+                  alt=""
+                  aria-hidden="true"
+                  className="w-7 h-7 rounded-full object-cover object-top border border-white/20 md:hidden shrink-0"
+                />
+                <span>{fullName}</span>
+              </motion.span>
+              <span className="sr-only"> - </span>
+
+              <span
+                className="block text-white tracking-[-0.02em] leading-[0.95] mb-5"
+                style={{ fontSize: 'clamp(2.75rem, 7.6vw, 6.75rem)' }}
+              >
+                <span className="block overflow-hidden">
+                  <motion.span
+                    className="block font-sans font-bold whitespace-nowrap"
+                    initial={{ y: '100%', opacity: 0 }}
+                    animate={animState === 'visible' ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
+                    transition={{ duration: 0.45, ease: THEME_CONFIG.motion.ease, delay: 0.2 }}
+                  >
+                    {roleLead}
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden">
+                  <motion.em
+                    className={`block font-editorial italic font-normal whitespace-nowrap ${
+                      introDone && !shouldReduceMotion ? 'hero-accent-shimmer' : 'text-[#FF6A00]'
+                    }`}
+                    initial={{ y: '100%', opacity: 0 }}
+                    animate={animState === 'visible' ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
+                    transition={{ duration: 0.45, ease: THEME_CONFIG.motion.ease, delay: 0.28 }}
+                  >
+                    {roleAccent}
+                  </motion.em>
+                </span>
               </span>
             </h1>
 
-            {/* 3. Role line */}
+            {/* 4. Subline in mono caps */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.5, ease: THEME_CONFIG.motion.ease, delay: 0.24 }}
-              className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-sm text-zinc-300 uppercase tracking-widest mb-4"
+              initial={{ opacity: 0, y: 10 }}
+              animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+              transition={{ duration: 0.35, ease: THEME_CONFIG.motion.ease, delay: 0.36 }}
+              className="flex items-center gap-2.5 font-mono text-xs sm:text-sm text-zinc-300 uppercase tracking-[0.2em] mb-6 lg:whitespace-nowrap"
             >
-              <span className="w-2 h-2 bg-[#FF6A00] shrink-0" />
-              <span>{roleLine}</span>
+              <span className="w-2 h-2 bg-[#FF6A00] shrink-0" aria-hidden="true" />
+              <span>{sublineText}</span>
             </motion.div>
 
-            {/* 4. Concise 2-line value statement */}
+            {/* 5. Concise 2-line value statement */}
             <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.5, ease: THEME_CONFIG.motion.ease, delay: 0.32 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+              transition={{ duration: 0.35, ease: THEME_CONFIG.motion.ease, delay: 0.44 }}
               className="text-zinc-300 text-[15px] sm:text-base leading-[1.6] font-sans max-w-xl mb-6"
             >
               {portfolioData.hero.description ||
                 'I build production-style React, TypeScript & Node.js apps: ERP/POS inventory, hyperlocal e-commerce, and EdTech platforms.'}
             </motion.p>
 
-            {/* 5. Tech chips (4 core + "+N more" scrolling to Skills; horizontal scroll on mobile) */}
+            {/* 6. Tech chips (4 core + "+N more" scrolling to Skills) */}
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-              transition={{ duration: 0.5, ease: THEME_CONFIG.motion.ease, delay: 0.4 }}
-              className="flex items-center gap-2 mb-7 w-full overflow-x-auto pb-1 sm:overflow-visible sm:flex-wrap no-scrollbar"
+              initial={{ opacity: 0, y: 8 }}
+              animate={animState === 'visible' ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.35, ease: THEME_CONFIG.motion.ease, delay: 0.52 }}
+              className="flex items-center gap-2 mb-8 w-full overflow-x-auto pb-1 sm:overflow-visible sm:flex-wrap no-scrollbar"
             >
               {visibleChips.map((tech) => (
                 <span
@@ -237,7 +261,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               >
                 <img
                   src={heroPhoto}
-                  alt="Umesh Temburwar — Full Stack Developer"
+                  alt="Umesh Temburwar, Full Stack Developer"
                   className="w-[92%] h-[92%] object-contain object-bottom pointer-events-none select-none"
                   style={{
                     maskImage: 'linear-gradient(to bottom, black 0%, black 88%, transparent 100%)',
@@ -257,8 +281,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
                 className="absolute -bottom-3 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:bottom-auto sm:top-6 sm:-left-6 z-20 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10 font-mono text-[11px] text-white whitespace-nowrap shadow-xl"
               >
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#FF6A00] mr-2" />
-                {portfolioData.hero.idCard?.line1 || 'B.Tech CSE 2022–2026'}
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2" />
+                Available for roles
               </motion.div>
 
               {/* Floating Chip 2 (Mid-Right, hidden on small mobile to protect face) */}
@@ -286,7 +310,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 className="hidden sm:flex items-center gap-1.5 absolute bottom-8 -left-6 z-20 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#FF6A00]/30 font-mono text-[11px] text-[#FF6A00] whitespace-nowrap shadow-xl"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-                <span>Open for roles</span>
+                <span>{portfolioData.projects.length}+ Full-Stack Apps</span>
               </motion.div>
             </motion.div>
           </div>

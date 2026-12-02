@@ -262,7 +262,7 @@ const FloatingNavBar = ({
                 {portfolioData.navbar?.brandName || portfolioData.hero.name || 'Umesh Temburwar'}
               </span>
               <span className="text-[10px] sm:text-[11px] font-mono text-orange-400 whitespace-nowrap hidden sm:inline-block">
-                {portfolioData.navbar?.brandRole || portfolioData.hero.role || 'Computer Science Engineer'}
+                {portfolioData.navbar?.brandRole || portfolioData.hero.role || 'Full Stack Developer'}
               </span>
             </div>
           </Link>
