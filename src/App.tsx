@@ -609,7 +609,7 @@ const AppContent = () => {
                         {metaMap?.projects?.subtitle || "SELECT CASE STUDIES & PRODUCTION WORK"}
                       </p>
                       <p className="text-sm text-zinc-400 font-sans leading-relaxed">
-                        Browse featured builds on the MacBook display or click the screen to explore the case study.
+                        Inspect featured builds on the 3D iPhone &amp; MacBook showcase, or select any project to explore its case study.
                       </p>
                     </div>
 
