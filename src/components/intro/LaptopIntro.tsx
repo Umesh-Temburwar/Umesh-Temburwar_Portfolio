@@ -91,14 +91,19 @@ export const LaptopIntro: React.FC = () => {
         return;
       }
 
-      // MacBook Air 3D angle (desktop & mobile): rotateX(-20deg) rotateY(-20deg)
-      wrapper.style.transform =
-        'perspective(1200px) translate3d(0px, 40px, 0px) rotateX(-20deg) rotateY(-20deg) scale(1)';
+      // MacBook Air 3D angle (desktop & mobile)
+      wrapper.style.willChange = 'transform, opacity';
+      wrapper.style.transform = isMobileDevice
+        ? 'perspective(1100px) translate3d(0px, 28px, 0px) rotateX(-14deg) rotateY(-16deg) scale(0.95)'
+        : 'perspective(1200px) translate3d(0px, 40px, 0px) rotateX(-20deg) rotateY(-20deg) scale(1)';
       wrapper.style.opacity = '0';
-      if (lid) lid.style.transform = 'rotateX(-90deg)';
+      if (lid) {
+        lid.style.willChange = 'transform';
+        lid.style.transform = 'rotateX(-90deg)';
+      }
 
       // 0.0 - 0.5s: Glow fades in, laptop rises in smoothly at 3/4 angle
-      if (glow) {
+      if (glow && !isMobileDevice) {
         controlsList.push(animate(glow, { opacity: [0, 0.85] }, { duration: 0.5, ease: 'easeOut' }));
       }
       controlsList.push(
@@ -106,11 +111,12 @@ export const LaptopIntro: React.FC = () => {
           wrapper,
           {
             opacity: [0, 1],
-            y: [40, 0],
-            rotateX: [-20, -20],
-            rotateY: [-20, -20],
+            y: [isMobileDevice ? 28 : 40, 0],
+            scale: [isMobileDevice ? 0.95 : 1, 1],
+            rotateX: [isMobileDevice ? -14 : -20, isMobileDevice ? -14 : -20],
+            rotateY: [isMobileDevice ? -16 : -20, isMobileDevice ? -16 : -20],
           },
-          { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+          { duration: isMobileDevice ? 0.45 : 0.55, ease: [0.22, 1, 0.36, 1] }
         )
       );
 
@@ -121,35 +127,45 @@ export const LaptopIntro: React.FC = () => {
         }, 600)
       );
 
-      // 0.45 - 1.45s: Lid opens with authentic MacBook bounce (-90 -> 12 -> -4 -> 0deg)
+      // Lid opens with authentic MacBook bounce (-90 -> 8/12 -> 0deg)
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           controlsList.push(
             animate(
               lid,
-              { rotateX: [-90, 12, -4, 0] },
-              { duration: 1.0, ease: [0.22, 1, 0.36, 1], times: [0, 0.55, 0.82, 1] }
+              { rotateX: isMobileDevice ? [-90, 6, 0] : [-90, 12, -4, 0] },
+              {
+                duration: isMobileDevice ? 0.85 : 1.0,
+                ease: [0.22, 1, 0.36, 1],
+                times: isMobileDevice ? [0, 0.68, 1] : [0, 0.55, 0.82, 1],
+              }
             )
           );
-          if (spill) {
+          if (spill && !isMobileDevice) {
             controlsList.push(animate(spill, { opacity: [0, 0.6] }, { duration: 0.75, ease: 'easeOut' }));
           }
-        }, 450)
+        }, isMobileDevice ? 300 : 450)
       );
 
-      // 0.95 - 2.15s: Full 360° 3D spin showing Apple logo back lid -> lands facing front
+      // Desktop: full 360° 3D spin; Mobile: lightweight front settle (zero lag)
       timers.push(
         window.setTimeout(() => {
           if (cancelledRef.current || skippingRef.current) return;
           controlsList.push(
             animate(
               wrapper,
-              { rotateX: [-20, -8, 0], rotateY: [-20, -180, -360] },
-              { duration: 1.2, ease: [0.22, 1, 0.36, 1], times: [0, 0.5, 1] }
+              isMobileDevice
+                ? { rotateX: [-14, 0], rotateY: [-16, 0] }
+                : { rotateX: [-20, -8, 0], rotateY: [-20, -180, -360] },
+              {
+                duration: isMobileDevice ? 0.75 : 1.2,
+                ease: [0.22, 1, 0.36, 1],
+                times: isMobileDevice ? [0, 1] : [0, 0.5, 1],
+              }
             )
           );
-        }, 950)
+        }, isMobileDevice ? 950 : 950)
       );
 
       // 2.15s: MacBook faces front -> start role typewriter boot clearly visible
