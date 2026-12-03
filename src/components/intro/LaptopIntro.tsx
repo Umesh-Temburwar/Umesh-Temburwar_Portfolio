@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { animate } from 'framer-motion';
 import { Macbook } from '@/components/ui/animated-3d-mac-book-air';
-import { Iphone18Pro } from '@/components/ui/animated-3d-iphone';
 import { IntroScreen } from './IntroScreen';
 import { useIntro } from '@/context/IntroContext';
 import { useSmoothScroll } from '@/context/SmoothScrollContext';
@@ -87,124 +86,12 @@ export const LaptopIntro: React.FC = () => {
       const body = bodyRef.current;
       const shadow = shadowRef.current;
 
-      if (!overlay || !wrapper || (!isMobileDevice && !lid)) {
+      if (!overlay || !wrapper || !lid) {
         completeIntro();
         return;
       }
 
-      if (isMobileDevice) {
-        // Mobile Apple iPhone Pro 360° 3D reveal:
-        // Rises in showing the 3D frosted titanium back (Apple logo + triple camera) -> smooth 360° spin to front OLED.
-        wrapper.style.willChange = 'transform, opacity';
-        wrapper.style.transform = 'translate3d(0px, 44px, 0px) scale(0.88)';
-        wrapper.style.opacity = '0';
-        if (body) {
-          body.style.transform = 'rotateX(12deg) rotateY(220deg)';
-        }
-
-        if (glow) {
-          controlsList.push(animate(glow, { opacity: [0, 0.85] }, { duration: 0.45, ease: 'easeOut' }));
-        }
-
-        // Phase 1 (0 -> 0.55s): Rise in smoothly
-        controlsList.push(
-          animate(
-            wrapper,
-            { opacity: [0, 1], y: [44, 0], scale: [0.88, 1] },
-            { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
-          )
-        );
-
-        timers.push(
-          window.setTimeout(() => {
-            if (!cancelledRef.current) setShowSkip(true);
-          }, 450)
-        );
-
-        // Phase 2 (0.18s -> 1.72s): Smooth 3D rotation from back side (220deg -> 180deg -> 0deg)
-        timers.push(
-          window.setTimeout(() => {
-            if (cancelledRef.current || skippingRef.current) return;
-            if (body) {
-              controlsList.push(
-                animate(
-                  body,
-                  { rotateX: [12, -5, 0], rotateY: [220, 165, 0] },
-                  { duration: 1.54, ease: [0.22, 1, 0.36, 1], times: [0, 0.38, 1] }
-                )
-              );
-            }
-            if (spill) {
-              controlsList.push(animate(spill, { opacity: [0, 0.55] }, { duration: 0.8, ease: 'easeOut' }));
-            }
-          }, 180)
-        );
-
-        // Start typewriter role boot as OLED front lands facing camera (~1.65s)
-        timers.push(
-          window.setTimeout(() => {
-            if (cancelledRef.current || skippingRef.current) return;
-            setBootPhase('booting');
-          }, 1650)
-        );
-
-        // Phase 3 (2.9s): Reveal Mobile Hero inside OLED screen after role finishes typing
-        timers.push(
-          window.setTimeout(() => {
-            if (cancelledRef.current || skippingRef.current) return;
-            setBootPhase('hero');
-          }, 2900)
-        );
-
-        // Phase 4 (3.35s -> 4.25s): Smooth GPU dolly into OLED screen
-        timers.push(
-          window.setTimeout(() => {
-            if (cancelledRef.current || skippingRef.current) return;
-            const { x, y, scale } = computeDollyTarget();
-            controlsList.push(
-              animate(
-                wrapper,
-                { x, y, scale },
-                { duration: 0.9, ease: [0.65, 0, 0.35, 1] }
-              )
-            );
-            if (shadow) {
-              controlsList.push(animate(shadow, { opacity: 0 }, { duration: 0.3, ease: 'easeOut' }));
-            }
-            if (spill) {
-              controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.3, ease: 'easeOut' }));
-            }
-          }, 3350)
-        );
-
-        timers.push(
-          window.setTimeout(() => {
-            if (cancelledRef.current || skippingRef.current) return;
-            markSceneReady();
-          }, 3850)
-        );
-
-        // Phase 5 (4.05s -> 4.6s): Seamless crossfade to already-settled mobile Hero
-        timers.push(
-          window.setTimeout(() => {
-            if (cancelledRef.current || skippingRef.current) return;
-            const fadeCtrl = animate(
-              overlay,
-              { opacity: 0 },
-              { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
-            );
-            controlsList.push(fadeCtrl);
-            fadeCtrl.finished.then(() => {
-              if (!cancelledRef.current && !skippingRef.current) {
-                completeIntro();
-              }
-            });
-          }, 4050)
-        );
-        return;
-      }
-
-      // Desktop MacBook Air 3D angle: rotateX(-20deg) rotateY(-20deg)
+      // MacBook Air 3D angle (desktop & mobile): rotateX(-20deg) rotateY(-20deg)
       wrapper.style.transform =
         'perspective(1200px) translate3d(0px, 40px, 0px) rotateX(-20deg) rotateY(-20deg) scale(1)';
       wrapper.style.opacity = '0';
@@ -388,29 +275,21 @@ export const LaptopIntro: React.FC = () => {
       <div className="flex items-center justify-center [perspective:1400px]">
         <div
           ref={laptopWrapperRef}
-          className={
-            isMobileDevice
-              ? 'relative w-[240px] max-w-[68vw] [transform-style:preserve-3d]'
-              : 'relative w-[85vw] md:w-[36vw] md:min-w-[420px] md:max-w-[640px] [transform-style:preserve-3d]'
-          }
+          className="relative w-[88vw] max-w-[420px] md:w-[36vw] md:min-w-[420px] md:max-w-[640px] [transform-style:preserve-3d]"
         >
-          {isMobileDevice ? (
-            <Iphone18Pro
-              frameRef={bodyRef}
-              screenRef={screenRef}
-              shadowRef={shadowRef}
-              screenContent={<IntroScreen bootPhase={bootPhase} variant="mobile" />}
-            />
-          ) : (
-            <Macbook
-              variant="intro"
-              lidRef={lidRef}
-              screenRef={screenRef}
-              bodyRef={bodyRef}
-              shadowRef={shadowRef}
-              screenContent={<IntroScreen bootPhase={bootPhase} variant="desktop" />}
-            />
-          )}
+          <Macbook
+            variant="intro"
+            lidRef={lidRef}
+            screenRef={screenRef}
+            bodyRef={bodyRef}
+            shadowRef={shadowRef}
+            screenContent={
+              <IntroScreen
+                bootPhase={bootPhase}
+                variant={isMobileDevice ? 'mobile' : 'desktop'}
+              />
+            }
+          />
         </div>
       </div>
 
