@@ -156,8 +156,8 @@ export const LaptopIntro: React.FC = () => {
             animate(
               wrapper,
               isMobileDevice
-                ? { rotateX: [-14, 0], rotateY: [-16, 0] }
-                : { rotateX: [-20, -8, 0], rotateY: [-20, -180, -360] },
+                ? { rotateX: [-14, -10], rotateY: [-16, 0] }
+                : { rotateX: [-20, -10, -8], rotateY: [-20, -180, -360] },
               {
                 duration: isMobileDevice ? 0.75 : 1.2,
                 ease: [0.22, 1, 0.36, 1],
