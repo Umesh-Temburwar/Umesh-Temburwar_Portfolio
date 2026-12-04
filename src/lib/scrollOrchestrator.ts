@@ -62,18 +62,38 @@ export function initSectionScrollOrchestrator(rootEl: HTMLElement | null): () =>
       });
 
       if (headerNum) {
-        tl.fromTo(headerNum, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25 }, 0);
+        tl.fromTo(headerNum, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.35 }, 0);
       }
       if (heading) {
         tl.fromTo(
           heading,
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: fast },
-          0.08
+          { opacity: 0, y: 26 },
+          { opacity: 1, y: 0, duration: fast + 0.1 },
+          0.07
         );
       }
       if (subtitle) {
-        tl.fromTo(subtitle, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: medium * 0.65 }, 0.22);
+        tl.fromTo(subtitle, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: medium * 0.7 }, 0.18);
+      }
+
+      // 3D depth scrubbed parallax as section enters viewport (desktop)
+      if (!isMobile) {
+        gsap.fromTo(
+          section,
+          { y: 28, scale: 0.985 },
+          {
+            y: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              id: `section-depth-${idx}-${id}`,
+              trigger: section,
+              start: 'top 94%',
+              end: 'top 38%',
+              scrub: 0.85,
+            },
+          }
+        );
       }
 
       ScrollTrigger.create({
