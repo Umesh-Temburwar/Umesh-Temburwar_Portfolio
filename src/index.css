@@ -9,10 +9,20 @@
   body {
     overflow-x: clip;
     max-width: 100%;
+    overscroll-behavior-y: none;
   }
 
   body {
     @apply bg-background text-textMain font-sans antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
