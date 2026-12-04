@@ -186,7 +186,7 @@ export const SkillsSection: React.FC<{
   return (
     <section
       id="skills"
-      className="relative py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10"
+      className="relative py-28 md:py-36 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-16 scroll-mt-28 border-t border-white/10"
     >
       {/* Desktop-only lazy 3D orbit accent behind heading */}
       {caps.enableHeavy3D && !shouldReduceMotion && (

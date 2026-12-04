@@ -74,8 +74,8 @@ const SectionHeader = ({ num, title, subtitle }: { num: string; title: string; s
     </div>
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
       <h2
-        className="font-editorial tracking-tight text-white uppercase leading-[1.08]"
-        style={{ fontSize: 'clamp(1.85rem, 4vw, 3.2rem)' }}
+        className="font-editorial italic tracking-tight text-white leading-[1.06]"
+        style={{ fontSize: 'clamp(2.2rem, 5vw, 4.2rem)' }}
       >
         {title}
       </h2>
@@ -617,7 +617,7 @@ const AppContent = () => {
                     projects: (
                       <>
                 {/* 3. FEATURED PROJECTS */}
-                <section id="projects" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
+                <section id="projects" className="py-28 md:py-36 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-16 scroll-mt-28 border-t border-white/10 content-scrim">
                   {/* Projects Intro: Desktop = heading left + DeviceShowcase right; Mobile = DeviceShowcase above heading */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12 md:mb-16">
                     <div className="order-2 lg:order-1 lg:col-span-5">
@@ -775,7 +775,7 @@ const AppContent = () => {
                     experience: (
                       <>
                 {/* 4. WORK EXPERIENCE */}
-                <section id="experience" ref={experienceRef} className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
+                <section id="experience" ref={experienceRef} className="py-28 md:py-36 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-16 scroll-mt-28 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num={metaMap?.experience?.num || "04 / EXPERIENCE"}
                     title={metaMap?.experience?.title || "Work Experience"}
@@ -828,7 +828,7 @@ const AppContent = () => {
                     education: (
                       <>
                 {/* 5. EDUCATION (DEDICATED SECTION) */}
-                <section id="education" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
+                <section id="education" className="py-28 md:py-36 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-16 scroll-mt-28 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num={metaMap?.education?.num || "05 / EDUCATION"}
                     title={metaMap?.education?.title || "Education"}
@@ -899,7 +899,7 @@ const AppContent = () => {
                     certifications: (
                       <>
                 {/* 6. CERTIFICATIONS */}
-                <section id="certifications" className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim">
+                <section id="certifications" className="py-28 md:py-36 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-16 scroll-mt-28 border-t border-white/10 content-scrim">
                   <SectionHeader
                     num={metaMap?.certifications?.num || "06 / CERTIFICATIONS"}
                     title={metaMap?.certifications?.title || "Certifications & Credentials"}
@@ -1053,7 +1053,7 @@ const AppContent = () => {
                           <section
                             key={sec.id}
                             id={sec.id}
-                            className="py-16 md:py-28 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10 content-scrim"
+                            className="py-28 md:py-36 w-full max-w-7xl mx-auto px-6 md:px-10 lg:px-16 scroll-mt-28 border-t border-white/10 content-scrim"
                           >
                             <SectionHeader
                               num={sec.tag}
