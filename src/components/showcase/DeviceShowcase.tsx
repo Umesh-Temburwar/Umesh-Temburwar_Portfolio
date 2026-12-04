@@ -116,7 +116,7 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
   const [debugReport, setDebugReport] = useState<ModelDebugReport | null>(null);
 
   const isDebug3d = useMemo(() => {
-    if (typeof window === 'undefined') return false;
+    if (!import.meta.env.DEV || typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('debug3d') === '1';
   }, []);
 
