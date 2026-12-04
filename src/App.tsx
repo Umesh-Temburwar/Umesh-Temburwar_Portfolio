@@ -921,9 +921,15 @@ const AppContent = () => {
                 {/* 7. CONTACT */}
                 <section
                   id="contact"
-                  className="py-16 md:py-24 w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10"
+                  className="pt-32 pb-20 md:pt-36 md:pb-28 min-h-screen flex flex-col justify-center w-full max-w-6xl mx-auto px-5 md:px-10 scroll-mt-28 border-t border-white/10"
                 >
-                  <div className="w-full max-w-5xl mx-auto px-6 md:px-16 py-16 rounded-3xl border border-white/10 bg-black/60 backdrop-blur-md relative overflow-hidden text-center flex flex-col items-center shadow-2xl">
+                  <div className="w-full max-w-5xl mx-auto px-6 md:px-16 py-14 md:py-16 rounded-3xl border border-white/10 bg-black/60 backdrop-blur-md relative overflow-hidden text-center flex flex-col items-center shadow-2xl">
+                    <div
+                      className="absolute -top-24 left-1/2 -translate-x-1/2 w-[360px] h-[220px] rounded-full pointer-events-none opacity-45 blur-3xl animate-pulse"
+                      style={{
+                        background: 'radial-gradient(circle, rgba(255,106,0,0.28), transparent 70%)',
+                      }}
+                    />
                     <div className="font-mono text-xs text-[#FF6A00] uppercase tracking-[0.3em] mb-6">
                       {metaMap?.contact?.num || portfolioData.contact.tag || '■ 07 / INITIATE A CONVERSATION'}
                     </div>
@@ -1109,7 +1115,7 @@ const AppContent = () => {
           <div className="w-full max-w-6xl mx-auto flex flex-col items-center text-center md:grid md:grid-cols-3 gap-5 md:gap-6 font-mono text-xs text-zinc-500 uppercase tracking-widest">
             {/* Left Column: Copyright */}
             <div className="md:text-left">
-              <span>
+              <span className="md:whitespace-nowrap">
                 {portfolioData.footer?.copyrightText || `© ${new Date().getFullYear()} ${portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED`}
               </span>
             </div>
