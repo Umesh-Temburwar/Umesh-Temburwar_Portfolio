@@ -135,6 +135,24 @@ describe('/api/portfolio security & fallback handler', () => {
       if (prevSupaKey) process.env.SUPABASE_SERVICE_ROLE_KEY = prevSupaKey;
     }
   });
+
+  it('rejects oversized POST payloads with 413', async () => {
+    vi.spyOn(authModule, 'authenticateRequest').mockResolvedValue({
+      username: 'admin',
+    });
+    vi.spyOn(authModule, 'verifyCsrf').mockReturnValue(true);
+
+    const req = {
+      method: 'POST',
+      url: '/api/portfolio',
+      headers: {},
+      body: 'x'.repeat(2 * 1024 * 1024 + 64),
+    } as unknown as VercelRequest;
+    const mock = createMockRes();
+
+    await portfolioHandler(req, mock.res);
+    expect(mock.statusCode).toBe(413);
+  });
 });
 
 describe('adminApi client helpers', () => {

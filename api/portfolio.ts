@@ -11,9 +11,16 @@ function getServerSupabase() {
   });
 }
 
+const MAX_PORTFOLIO_BODY_BYTES = 2 * 1024 * 1024; // 2 MB cap against oversized payload stress
+
 async function parseBody(req: VercelRequest): Promise<Record<string, unknown>> {
-  if (req.body && typeof req.body === 'object') return req.body as Record<string, unknown>;
+  if (req.body && typeof req.body === 'object') {
+    const approxLen = JSON.stringify(req.body).length;
+    if (approxLen > MAX_PORTFOLIO_BODY_BYTES) return { __tooLarge: true };
+    return req.body as Record<string, unknown>;
+  }
   if (typeof req.body === 'string') {
+    if (req.body.length > MAX_PORTFOLIO_BODY_BYTES) return { __tooLarge: true };
     try {
       return JSON.parse(req.body);
     } catch {
@@ -22,10 +29,17 @@ async function parseBody(req: VercelRequest): Promise<Record<string, unknown>> {
   }
   return new Promise((resolve) => {
     let data = '';
+    let exceeded = false;
     req.on('data', (chunk: Buffer | string) => {
+      if (exceeded) return;
       data += chunk;
+      if (data.length > MAX_PORTFOLIO_BODY_BYTES) {
+        exceeded = true;
+        resolve({ __tooLarge: true });
+      }
     });
     req.on('end', () => {
+      if (exceeded) return;
       try {
         resolve(JSON.parse(data));
       } catch {
@@ -59,6 +73,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Cache-Control', 'no-store');
 
   try {
@@ -96,6 +111,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       const body = await parseBody(req);
+      if ((body as { __tooLarge?: boolean }).__tooLarge) {
+        return res.status(413).json({ error: 'Portfolio payload exceeds 2 MB safety limit' });
+      }
       const { data, label } = body as { data?: unknown; label?: string };
       if (!data || typeof data !== 'object' || Array.isArray(data)) {
         return res.status(400).json({ error: 'Invalid portfolio data payload' });

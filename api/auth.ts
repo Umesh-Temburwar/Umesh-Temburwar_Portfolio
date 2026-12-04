@@ -11,7 +11,10 @@ const DEFAULT_PASSWORD_HASH =
   '5dd6744bb6202abc61fe17e0483cd754:03cc63ab52cd894759e2036e4bdb92c3789b0bbac2d6e8e2a20cf3febc7b08db7fb638475ce8f1198a2ca3b3beb1d8bffc81c44716969d47450320c224926dbd';
 const DEFAULT_SESSION_SECRET = '4ce080a01c164e6fd88fb30f06c56ee70273ba42cd481845e4d9af8c19a9aad0';
 
-// In-memory rate limiting map
+// In-memory rate limiting map (bounded to prevent memory exhaustion under stress tests)
+const MAX_TRACKED_IPS = 2000;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const MAX_AUTH_BODY_BYTES = 64 * 1024;
 const loginAttempts = new Map<string, { count: number; lastAttempt: number }>();
 
 function getClientIp(req: VercelRequest): string {
@@ -24,13 +27,25 @@ function getClientIp(req: VercelRequest): string {
 
 function checkRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
   const now = Date.now();
+  if (loginAttempts.size >= MAX_TRACKED_IPS) {
+    for (const [trackedIp, tracked] of loginAttempts.entries()) {
+      if (now - tracked.lastAttempt > RATE_LIMIT_WINDOW_MS) {
+        loginAttempts.delete(trackedIp);
+      }
+    }
+    if (loginAttempts.size >= MAX_TRACKED_IPS) {
+      const oldestKey = loginAttempts.keys().next().value;
+      if (oldestKey) loginAttempts.delete(oldestKey);
+    }
+  }
+
   const entry = loginAttempts.get(ip);
   if (!entry) {
     loginAttempts.set(ip, { count: 1, lastAttempt: now });
     return { allowed: true };
   }
 
-  if (now - entry.lastAttempt > 15 * 60 * 1000) {
+  if (now - entry.lastAttempt > RATE_LIMIT_WINDOW_MS) {
     loginAttempts.set(ip, { count: 1, lastAttempt: now });
     return { allowed: true };
   }
@@ -175,12 +190,22 @@ export function verifyCsrf(req: VercelRequest): boolean {
 async function parseBody(req: VercelRequest): Promise<Record<string, unknown>> {
   if (req.body && typeof req.body === 'object') return req.body as Record<string, unknown>;
   if (typeof req.body === 'string') {
+    if (req.body.length > MAX_AUTH_BODY_BYTES) return { __tooLarge: true };
     try { return JSON.parse(req.body); } catch { return {}; }
   }
   return new Promise((resolve) => {
     let data = '';
-    req.on('data', (chunk: Buffer | string) => { data += chunk; });
+    let exceeded = false;
+    req.on('data', (chunk: Buffer | string) => {
+      if (exceeded) return;
+      data += chunk;
+      if (data.length > MAX_AUTH_BODY_BYTES) {
+        exceeded = true;
+        resolve({ __tooLarge: true });
+      }
+    });
     req.on('end', () => {
+      if (exceeded) return;
       try { resolve(JSON.parse(data)); } catch { resolve({}); }
     });
   });
@@ -260,6 +285,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const body = await parseBody(req);
+    if ((body as { __tooLarge?: boolean }).__tooLarge) {
+      return res.status(413).json({ error: 'Payload too large' });
+    }
     const { username, password } = body as { username?: string; password?: string };
 
     const expectedUsername = process.env.ADMIN_USERNAME || DEFAULT_USERNAME;
