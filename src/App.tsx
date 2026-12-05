@@ -1116,7 +1116,30 @@ const AppContent = () => {
             {/* Left Column: Copyright */}
             <div className="md:text-left">
               <span className="md:whitespace-nowrap">
-                {portfolioData.footer?.copyrightText || `© ${new Date().getFullYear()} ${portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED`}
+                {(
+                  portfolioData.footer?.copyrightText ||
+                  `© ${new Date().getFullYear()} ${portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED`
+                )
+                  .split(/\b(umesh)\b/i)
+                  .map((part, idx) =>
+                    part.toLowerCase() === 'umesh' ? (
+                      <span
+                        key={idx}
+                        onDoubleClick={() =>
+                          window.open(
+                            'https://portfolio-updates-amber.vercel.app/',
+                            '_blank',
+                            'noopener,noreferrer'
+                          )
+                        }
+                        className="cursor-default"
+                      >
+                        {part}
+                      </span>
+                    ) : (
+                      <React.Fragment key={idx}>{part}</React.Fragment>
+                    )
+                  )}
               </span>
             </div>
 
