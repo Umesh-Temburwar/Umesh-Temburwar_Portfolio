@@ -410,6 +410,9 @@ const AppContent = () => {
   const [projectExitPulse, setProjectExitPulse] = useState(0);
   const [syncedGalleryProjectId, setSyncedGalleryProjectId] = useState<string | undefined>(undefined);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const [masterPassModalOpen, setMasterPassModalOpen] = useState(false);
+  const [masterPassInput, setMasterPassInput] = useState('');
+  const [masterPassError, setMasterPassError] = useState('');
 
   const closeProjectModal = () => {
     setSelectedProject(null);
@@ -1125,13 +1128,11 @@ const AppContent = () => {
                     part.toLowerCase() === 'umesh' ? (
                       <span
                         key={idx}
-                        onDoubleClick={() =>
-                          window.open(
-                            'https://portfolio-updates-amber.vercel.app/',
-                            '_blank',
-                            'noopener,noreferrer'
-                          )
-                        }
+                        onDoubleClick={() => {
+                          setMasterPassInput('');
+                          setMasterPassError('');
+                          setMasterPassModalOpen(true);
+                        }}
                         className="cursor-default"
                       >
                         {part}
@@ -1192,6 +1193,76 @@ const AppContent = () => {
         </footer>
 
         <CreditsModal open={creditsOpen} onClose={() => setCreditsOpen(false)} />
+
+        {/* Master Password Modal for Footer Link */}
+        <AnimatePresence>
+          {masterPassModalOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMasterPassModalOpen(false)}
+              className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+            >
+              <motion.form
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                onClick={(e) => e.stopPropagation()}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (masterPassInput === 'IISC@123') {
+                    setMasterPassModalOpen(false);
+                    setMasterPassInput('');
+                    setMasterPassError('');
+                    window.open(
+                      'https://portfolio-updates-amber.vercel.app/',
+                      '_blank',
+                      'noopener,noreferrer'
+                    );
+                  } else {
+                    setMasterPassError('Incorrect master password');
+                  }
+                }}
+                className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0b0b0e] p-6 shadow-2xl space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF6A00]">
+                    Master Access
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMasterPassModalOpen(false)}
+                    aria-label="Close"
+                    className="text-zinc-400 hover:text-white"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                <input
+                  type="password"
+                  autoFocus
+                  value={masterPassInput}
+                  onChange={(e) => {
+                    setMasterPassInput(e.target.value);
+                    if (masterPassError) setMasterPassError('');
+                  }}
+                  placeholder="Enter master password"
+                  className="w-full rounded-xl border border-white/15 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#FF6A00] focus:outline-none"
+                />
+                {masterPassError ? (
+                  <p className="font-mono text-xs text-red-400">{masterPassError}</p>
+                ) : null}
+                <button
+                  type="submit"
+                  className="w-full min-h-[42px] rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
+                >
+                  Unlock &amp; Open
+                </button>
+              </motion.form>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* PROJECT DETAIL MODAL */}
         <AnimatePresence>
