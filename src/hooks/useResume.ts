@@ -20,9 +20,10 @@ export function useResume() {
     if (!pdfUrl) return '';
     if (pdfUrl.startsWith('data:')) return pdfUrl;
     const separator = pdfUrl.includes('?') ? '&' : '?';
-    const version = lastSaved ? encodeURIComponent(lastSaved) : 'latest';
+    const rawVersion = data.resume?.syncedAt || lastSaved;
+    const version = rawVersion ? encodeURIComponent(rawVersion) : 'latest';
     return `${pdfUrl}${separator}v=${version}`;
-  }, [pdfUrl, lastSaved]);
+  }, [pdfUrl, data.resume?.syncedAt, lastSaved]);
 
   return {
     url: cacheBustedUrl || pdfUrl,

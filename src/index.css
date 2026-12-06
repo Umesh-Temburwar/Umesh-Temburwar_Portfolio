@@ -563,3 +563,56 @@ html.lenis body {
     height: min(64vh, 480px);
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 12.7mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  nav,
+  footer,
+  .no-print,
+  header:not(#resume-a4-sheet header) {
+    display: none !important;
+  }
+
+  #resume-a4-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+    transform: none !important;
+  }
+
+  #resume-a4-sheet a {
+    color: #000000 !important;
+    text-decoration: underline !important;
+  }
+
+  .a4-scale-viewport {
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .a4-scale-inner {
+    transform: none !important;
+    width: 100% !important;
+  }
+
+  #resume-a4-sheet section,
+  #resume-a4-sheet .ats-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

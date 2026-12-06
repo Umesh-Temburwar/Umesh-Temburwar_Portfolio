@@ -324,6 +324,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
           const updated: PortfolioDataType = {
             ...dataRef.current,
             resume: {
+              ...dataRef.current.resume,
               pdfUrl: uploadRes.url,
               exists: true,
             },
@@ -348,6 +349,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
           const updated: PortfolioDataType = {
             ...dataRef.current,
             resume: {
+              ...dataRef.current.resume,
               pdfUrl: base64Url,
               exists: true,
             },
