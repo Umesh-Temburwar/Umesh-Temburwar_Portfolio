@@ -230,8 +230,9 @@ describe('adminApi client helpers', () => {
 });
 
 describe('Multi-theme & UI layout configuration', () => {
-  it('provides 6 built-in themes including dark and light modes with valid tokens', () => {
-    expect(PORTFOLIO_THEMES.length).toBe(6);
+  it('provides 9 built-in themes including OLED black, dark, and light modes with valid tokens', () => {
+    expect(PORTFOLIO_THEMES.length).toBe(9);
+    expect(PORTFOLIO_THEMES.some((t) => t.tokens.base === '#000000')).toBe(true);
     expect(PORTFOLIO_THEMES.some((t) => t.mode === 'dark')).toBe(true);
     expect(PORTFOLIO_THEMES.some((t) => t.mode === 'light')).toBe(true);
     expect(portfolioData.themeSettings).toMatchObject(DEFAULT_THEME_SETTINGS);

@@ -191,7 +191,7 @@ export function AdminThemeLayoutTab({ draft, onChange }: Props) {
 
       <AdminCard
         title="Portfolio Color Themes"
-        description="Choose from 6 curated dark & light professional palettes. Click Save & Publish to apply live for all visitors."
+        description="Choose from 9 curated OLED black, dark & light professional palettes. Click Save & Publish to apply live for all visitors."
       >
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {PORTFOLIO_THEMES.map((theme) => {
