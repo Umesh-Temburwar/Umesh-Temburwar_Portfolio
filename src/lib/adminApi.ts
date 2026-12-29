@@ -23,6 +23,19 @@ export interface AuthSessionStatus {
   csrfToken: string | null;
 }
 
+function extractUsername(rawUser: unknown): string | null {
+  if (typeof rawUser === 'string' && rawUser.trim()) {
+    return rawUser.trim();
+  }
+  if (rawUser && typeof rawUser === 'object' && 'username' in rawUser) {
+    const uname = (rawUser as { username?: unknown }).username;
+    if (typeof uname === 'string' && uname.trim()) {
+      return uname.trim();
+    }
+  }
+  return null;
+}
+
 export interface ApiResumeStatus {
   url: string;
   downloadUrl?: string;
@@ -56,10 +69,14 @@ export async function getAuthStatus(): Promise<AuthSessionStatus> {
     if (!res.ok) {
       return { authenticated: false, user: null, csrfToken: null };
     }
-    const json = (await res.json()) as Partial<AuthSessionStatus>;
+    const json = (await res.json()) as {
+      authenticated?: unknown;
+      user?: unknown;
+      csrfToken?: string | null;
+    };
     return {
       authenticated: Boolean(json.authenticated),
-      user: json.user ?? null,
+      user: extractUsername(json.user),
       csrfToken: json.csrfToken ?? null,
     };
   } catch {
@@ -81,7 +98,7 @@ export async function loginAdmin(
     });
     const json = (await res.json().catch(() => ({}))) as {
       success?: boolean;
-      user?: string;
+      user?: unknown;
       csrfToken?: string;
       error?: string;
     };
@@ -93,7 +110,7 @@ export async function loginAdmin(
     }
     return {
       success: true,
-      user: json.user,
+      user: extractUsername(json.user) ?? undefined,
       csrfToken: json.csrfToken,
     };
   } catch (err) {

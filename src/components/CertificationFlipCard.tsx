@@ -67,7 +67,10 @@ export const CertificationFlipCard: React.FC<{ cert: CertificationItem }> = ({ c
         </div>
 
         {/* Back Face: Issuer, Date, Verify Link */}
-        <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] border border-[#FF7A1A]/40 bg-[#141418] rounded-xl p-7 flex flex-col justify-between shadow-[0_0_25px_rgba(255,122,26,0.12)]">
+        <div
+          className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] border border-[#FF7A1A]/40 bg-[#141418] rounded-xl p-7 flex flex-col justify-between"
+          style={{ boxShadow: '0 0 25px var(--theme-accent-glow)' }}
+        >
           <div>
             <span className="font-mono text-[10px] text-[#FF7A1A] uppercase tracking-widest block mb-2">
               VERIFIED CREDENTIAL

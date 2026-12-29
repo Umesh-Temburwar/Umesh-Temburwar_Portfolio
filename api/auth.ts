@@ -130,17 +130,28 @@ function parseCookies(req: VercelRequest): Record<string, string> {
   return list;
 }
 
-function setSessionCookie(res: VercelResponse, token: string) {
-  const isProd = process.env.NODE_ENV === 'production';
-  const cookieValue = `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; Max-Age=${SESSION_EXPIRY_SECONDS}; HttpOnly; SameSite=Strict${
-    isProd ? '; Secure' : ''
-  }`;
+function isSecureRequest(req?: VercelRequest): boolean {
+  if (!req) return process.env.NODE_ENV === 'production';
+  const proto = req.headers?.['x-forwarded-proto'];
+  if (typeof proto === 'string') {
+    return proto.split(',')[0].trim().toLowerCase() === 'https';
+  }
+  const socket = req.socket as { encrypted?: boolean } | undefined;
+  if (socket?.encrypted) return true;
+  const host = (req.headers?.host || '').toLowerCase();
+  if (host.startsWith('localhost') || host.startsWith('127.0.0.1')) return false;
+  return process.env.NODE_ENV === 'production';
+}
+
+function setSessionCookie(res: VercelResponse, token: string, req?: VercelRequest) {
+  const secureFlag = isSecureRequest(req) ? '; Secure' : '';
+  const cookieValue = `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; Max-Age=${SESSION_EXPIRY_SECONDS}; HttpOnly; SameSite=Strict${secureFlag}`;
   res.setHeader('Set-Cookie', cookieValue);
 }
 
-function clearSessionCookie(res: VercelResponse) {
-  const isProd = process.env.NODE_ENV === 'production';
-  const cookieValue = `${COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict${isProd ? '; Secure' : ''}`;
+function clearSessionCookie(res: VercelResponse, req?: VercelRequest) {
+  const secureFlag = isSecureRequest(req) ? '; Secure' : '';
+  const cookieValue = `${COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict${secureFlag}`;
   res.setHeader('Set-Cookie', cookieValue);
 }
 
@@ -260,7 +271,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     return res.status(200).json({
       authenticated: true,
-      user: { username: session.username },
+      user: session.username,
       csrfToken,
     });
   }
@@ -307,14 +318,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     clearRateLimit(ip);
-    const token = await createSessionToken(username || '');
-    setSessionCookie(res, token);
+    const normalizedUser = (username || '').trim() || expectedUsername;
+    const token = await createSessionToken(normalizedUser);
+    setSessionCookie(res, token, req);
     const csrfToken = generateCsrfToken(token);
 
     return res.status(200).json({
       success: true,
       csrfToken,
-      user: { username },
+      user: normalizedUser,
     });
   }
 
@@ -329,7 +341,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(403).json({ error: 'CSRF verification failed' });
     }
 
-    clearSessionCookie(res);
+    clearSessionCookie(res, req);
     return res.status(200).json({ success: true, message: 'Logged out successfully' });
   }
 

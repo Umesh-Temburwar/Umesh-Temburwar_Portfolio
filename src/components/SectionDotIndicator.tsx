@@ -53,9 +53,14 @@ export const SectionDotIndicator: React.FC<SectionDotIndicatorProps> = ({
             <span
               className={`block rounded-full transition-all duration-300 ${
                 isActive
-                  ? 'w-3 h-3 bg-[#FF6A00] shadow-[0_0_10px_rgba(255,106,0,0.65)]'
-                  : 'w-1.5 h-1.5 bg-white/30 group-hover:bg-white/75'
+                  ? 'w-3 h-3 bg-[#FF6A00]'
+                  : 'w-1.5 h-1.5 bg-white/20'
               }`}
+              style={
+                isActive
+                  ? { boxShadow: '0 0 10px var(--theme-accent-glow)' }
+                  : undefined
+              }
             />
           </button>
         );

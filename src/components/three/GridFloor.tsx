@@ -4,13 +4,25 @@ import * as THREE from 'three';
 import { THEME_3D_CONFIG, getInterpolated3DIntensity } from '@/config/theme3d';
 import { scrollRailState } from '@/hooks/useScrollRail';
 
-export const GridFloor: React.FC = () => {
+interface GridFloorProps {
+  baseColor?: string;
+  warmFloorColor?: string;
+  gridHex?: string;
+  secondaryGridHex?: string;
+}
+
+export const GridFloor: React.FC<GridFloorProps> = ({
+  baseColor = THEME_3D_CONFIG.colors.base,
+  warmFloorColor = THEME_3D_CONFIG.colors.warmFloor,
+  gridHex = THEME_3D_CONFIG.colors.gridAccentHex,
+  secondaryGridHex = '#2A221D',
+}) => {
   const gridRef = useRef<THREE.GridHelper>(null);
   const floorMatRef = useRef<THREE.ShaderMaterial>(null);
 
   const floorGeo = useMemo(() => new THREE.PlaneGeometry(60, 60), []);
 
-  // Subtle dark gradient (#0A0A0B -> #140A04) with zero solid orange fill
+  // Subtle radial gradient floor synced to active theme
   const floorShader = useMemo(
     () => ({
       uniforms: {
@@ -40,6 +52,13 @@ export const GridFloor: React.FC = () => {
     }),
     []
   );
+
+  useEffect(() => {
+    if (floorMatRef.current) {
+      floorMatRef.current.uniforms.uColorOuter.value.set(baseColor);
+      floorMatRef.current.uniforms.uColorInner.value.set(warmFloorColor);
+    }
+  }, [baseColor, warmFloorColor]);
 
   useEffect(() => {
     return () => {
@@ -83,10 +102,11 @@ export const GridFloor: React.FC = () => {
         />
       </mesh>
 
-      {/* Thin grid lines at crisp orange (~28-42% opacity), fading into fog */}
+      {/* Thin grid lines synced to active theme, fading into fog */}
       <gridHelper
+        key={`${gridHex}-${secondaryGridHex}`}
         ref={gridRef}
-        args={[64, 56, THEME_3D_CONFIG.colors.gridAccentHex, '#2A221D']}
+        args={[64, 56, gridHex, secondaryGridHex]}
         position={[0, 0, 0]}
       />
     </group>

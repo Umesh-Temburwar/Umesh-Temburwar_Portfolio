@@ -162,7 +162,7 @@ export const ProjectsCoverflowGallery: React.FC<ProjectsCoverflowGalleryProps> =
         onSlideOpen={handleSlideOpen}
         onFirstInteract={handleFirstInteract}
         renderBadge={(slide) => (
-          <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 font-mono text-[11px] font-semibold text-[#FF7A1A] backdrop-blur-md">
+          <span className="preserve-dark absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 font-mono text-[11px] font-semibold text-[#FF7A1A] backdrop-blur-md">
             {slide.badge}
           </span>
         )}
@@ -236,7 +236,7 @@ export const ProjectsCoverflowGallery: React.FC<ProjectsCoverflowGalleryProps> =
                   href={activeProject.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] px-5 rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold inline-flex items-center gap-2 transition-colors"
+                  className="min-h-[44px] px-5 rounded-full bg-[#FF6A00] hover:opacity-90 text-black font-mono text-xs uppercase tracking-widest font-semibold inline-flex items-center gap-2 transition-colors"
                 >
                   <ExternalLink size={14} />
                   <span>Live demo</span>

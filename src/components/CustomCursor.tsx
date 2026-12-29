@@ -80,11 +80,11 @@ export const CustomCursor: React.FC = () => {
       }`}
       aria-hidden="true"
     >
-      {/* Inner sharp orange dot */}
+      {/* Inner sharp accent dot */}
       <div
         ref={dotRef}
         className="fixed top-0 left-0 -ml-1 -mt-1 w-2 h-2 rounded-full will-change-transform"
-        style={{ backgroundColor: THEME_CONFIG.colors.accent }}
+        style={{ backgroundColor: 'var(--theme-accent, ' + THEME_CONFIG.colors.accent + ')' }}
       />
       {/* Trailing ring */}
       <div
@@ -97,10 +97,12 @@ export const CustomCursor: React.FC = () => {
           marginTop: -ringSize / 2,
           borderColor:
             cursorMode === 'default'
-              ? 'rgba(255, 122, 26, 0.45)'
-              : 'rgba(255, 122, 26, 0.9)',
+              ? 'rgba(var(--theme-accent-rgb, 255, 122, 26), 0.45)'
+              : 'rgba(var(--theme-accent-rgb, 255, 122, 26), 0.9)',
           backgroundColor:
-            cursorMode === 'project' ? 'rgba(255, 122, 26, 0.08)' : 'transparent',
+            cursorMode === 'project'
+              ? 'rgba(var(--theme-accent-rgb, 255, 122, 26), 0.08)'
+              : 'transparent',
         }}
       />
     </div>

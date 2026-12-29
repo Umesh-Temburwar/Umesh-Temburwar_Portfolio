@@ -140,6 +140,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(500).json({ error: upsertErr.message });
       }
 
+      // Sync site_theme_settings if present in payload (non-fatal if 1_phase.sql isn't run yet)
+      try {
+        const ts = (data as { themeSettings?: Record<string, unknown> }).themeSettings;
+        if (ts && typeof ts === 'object') {
+          await adminClient.from('site_theme_settings').upsert(
+            {
+              id: 'main',
+              active_theme_id: typeof ts.activeThemeId === 'string' ? ts.activeThemeId : 'obsidian-ember',
+              active_layout: typeof ts.activeLayout === 'string' ? ts.activeLayout : 'editorial-cinematic',
+              custom_accent: typeof ts.customAccent === 'string' && ts.customAccent ? ts.customAccent : null,
+              card_style: typeof ts.cardStyle === 'string' ? ts.cardStyle : 'glass',
+              border_radius: typeof ts.borderRadius === 'string' ? ts.borderRadius : 'rounded',
+              scene_mode: typeof ts.sceneMode === 'string' ? ts.sceneMode : 'full',
+              font_scale: typeof ts.fontScale === 'string' ? ts.fontScale : 'standard',
+              allow_visitor_switch: false,
+              visitor_theme_ids: Array.isArray(ts.visitorThemeIds) ? ts.visitorThemeIds : undefined,
+              updated_by: session.username,
+              updated_at: now,
+            },
+            { onConflict: 'id' }
+          );
+        }
+      } catch {
+        // ignore missing table until 1_phase.sql is run
+      }
+
       // Snapshot revision (non-fatal if revisions table isn't migrated yet)
       try {
         await adminClient.from('portfolio_revisions').insert({

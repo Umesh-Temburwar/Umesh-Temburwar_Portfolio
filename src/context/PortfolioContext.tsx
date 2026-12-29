@@ -1,6 +1,15 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { portfolioData as defaultPortfolioData } from '../data/portfolio';
 import {
+  applyThemeToDocument,
+  mergeThemeSettings,
+  PORTFOLIO_THEMES,
+  resolveThemeTokens,
+  type PortfolioThemeDefinition,
+  type PortfolioThemeSettings,
+  type ThemeId,
+} from '../config/themes';
+import {
   getSupabaseClient,
   isSupabaseConfigured,
   uploadResumeToSupabase,
@@ -8,6 +17,35 @@ import {
 } from '../lib/supabase';
 
 export type PortfolioDataType = typeof defaultPortfolioData;
+
+interface SiteThemeSettingsRow {
+  active_theme_id?: string | null;
+  active_layout?: string | null;
+  custom_accent?: string | null;
+  card_style?: string | null;
+  border_radius?: string | null;
+  scene_mode?: string | null;
+  font_scale?: string | null;
+  allow_visitor_switch?: boolean | null;
+  visitor_theme_ids?: unknown;
+}
+
+function rowToThemeSettings(row: SiteThemeSettingsRow): PortfolioThemeSettings {
+  return mergeThemeSettings({
+    activeThemeId: row.active_theme_id as PortfolioThemeSettings['activeThemeId'],
+    activeLayout: row.active_layout as PortfolioThemeSettings['activeLayout'],
+    customAccent: row.custom_accent ?? '',
+    cardStyle: row.card_style as PortfolioThemeSettings['cardStyle'],
+    borderRadius: row.border_radius as PortfolioThemeSettings['borderRadius'],
+    sceneMode: row.scene_mode as PortfolioThemeSettings['sceneMode'],
+    fontScale: row.font_scale as PortfolioThemeSettings['fontScale'],
+    allowVisitorThemeSwitch:
+      typeof row.allow_visitor_switch === 'boolean' ? row.allow_visitor_switch : undefined,
+    visitorThemeIds: Array.isArray(row.visitor_theme_ids)
+      ? (row.visitor_theme_ids as ThemeId[])
+      : undefined,
+  });
+}
 
 function mergePortfolio(cloud: Partial<PortfolioDataType> | null | undefined): PortfolioDataType {
   if (!cloud) return defaultPortfolioData;
@@ -35,6 +73,7 @@ function mergePortfolio(cloud: Partial<PortfolioDataType> | null | undefined): P
     header: { ...defaultPortfolioData.header, ...cloud.header },
     navbar: mergedNavbar,
     footer: { ...defaultPortfolioData.footer, ...cloud.footer },
+    themeSettings: mergeThemeSettings(cloud.themeSettings),
     sectionOrder: cloud.sectionOrder?.length ? cloud.sectionOrder : defaultPortfolioData.sectionOrder,
     sectionVisibility: { ...defaultPortfolioData.sectionVisibility, ...cloud.sectionVisibility },
     sectionMeta: { ...defaultPortfolioData.sectionMeta, ...cloud.sectionMeta },
@@ -61,6 +100,10 @@ function persistLocal(next: PortfolioDataType) {
 
 interface PortfolioContextType {
   data: PortfolioDataType;
+  themeSettings: PortfolioThemeSettings;
+  activeTheme: PortfolioThemeDefinition;
+  availableThemes: PortfolioThemeDefinition[];
+  setPreviewThemeSettings: (next: PortfolioThemeSettings | null) => void;
   isLoading: boolean;
   isSaving: boolean;
   isCloudSynced: boolean;
@@ -74,6 +117,7 @@ interface PortfolioContextType {
 }
 
 const LOCAL_STORAGE_KEY = 'portfolio_custom_data_v1';
+const VISITOR_THEME_KEY = 'portfolio_visitor_theme_v1';
 const UPDATE_EVENT_NAME = 'portfolio_data_updated';
 
 const PortfolioContext = createContext<PortfolioContextType | null>(null);
@@ -100,10 +144,38 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   const [isCloudSynced, setIsCloudSynced] = useState<boolean>(false);
   const [cloudStatusText, setCloudStatusText] = useState<string>('Checking cloud sync...');
   const [lastSaved, setLastSaved] = useState<string | null>(null);
+  const [availableThemes, setAvailableThemes] = useState<PortfolioThemeDefinition[]>(PORTFOLIO_THEMES);
+  const [previewThemeSettings, setPreviewThemeSettings] = useState<PortfolioThemeSettings | null>(null);
+
+  // Admin-only theme control: clear any legacy visitor theme override in localStorage
+  useEffect(() => {
+    try {
+      localStorage.removeItem(VISITOR_THEME_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const setVisitorThemeIdRef = useRef(0);
+  void setVisitorThemeIdRef;
+
   const dataRef = useRef(data);
   useEffect(() => {
     dataRef.current = data;
   }, [data]);
+
+  const effectiveThemeSettings = previewThemeSettings ?? mergeThemeSettings(data.themeSettings);
+  const effectiveVisitorThemeId: ThemeId | null = null;
+
+  const { theme: activeTheme } = resolveThemeTokens(
+    effectiveThemeSettings,
+    effectiveVisitorThemeId,
+    availableThemes
+  );
+
+  useEffect(() => {
+    applyThemeToDocument(effectiveThemeSettings, effectiveVisitorThemeId, availableThemes);
+  }, [effectiveThemeSettings, effectiveVisitorThemeId, availableThemes]);
 
   // Fetch data from Supabase cloud
   const fetchFromCloud = useCallback(async (): Promise<boolean> => {
@@ -140,7 +212,56 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
         Object.keys(cloudData as object).length > 0;
 
       if (hasCloudData) {
-        const mergedData = mergePortfolio(cloudData as Partial<PortfolioDataType>);
+        let mergedData = mergePortfolio(cloudData as Partial<PortfolioDataType>);
+
+        // Also sync dedicated site_theme_settings & portfolio_themes if 1_phase.sql is applied
+        try {
+          const [themeSettingsRes, themesRes] = await Promise.all([
+            client
+              .from('site_theme_settings')
+              .select(
+                'active_theme_id, active_layout, custom_accent, card_style, border_radius, scene_mode, font_scale, allow_visitor_switch, visitor_theme_ids'
+              )
+              .eq('id', 'main')
+              .maybeSingle(),
+            client
+              .from('portfolio_themes')
+              .select('id, name, description, mode, tokens, is_enabled, sort_order')
+              .eq('is_enabled', true)
+              .order('sort_order', { ascending: true }),
+          ]);
+
+          if (!themeSettingsRes.error && themeSettingsRes.data) {
+            mergedData = {
+              ...mergedData,
+              themeSettings: rowToThemeSettings(themeSettingsRes.data as SiteThemeSettingsRow),
+            };
+          }
+
+          if (!themesRes.error && Array.isArray(themesRes.data) && themesRes.data.length > 0) {
+            const loadedThemes: PortfolioThemeDefinition[] = themesRes.data
+              .filter((r) => r && typeof r.id === 'string' && r.tokens && typeof r.tokens === 'object')
+              .map((r) => {
+                const fallback = PORTFOLIO_THEMES.find((t) => t.id === r.id);
+                return {
+                  id: r.id as ThemeId,
+                  name: String(r.name || fallback?.name || r.id),
+                  tagline: String(r.description || fallback?.tagline || ''),
+                  mode: r.mode === 'light' ? 'light' : 'dark',
+                  tokens: {
+                    ...(fallback?.tokens || PORTFOLIO_THEMES[0].tokens),
+                    ...(r.tokens as Partial<PortfolioThemeDefinition['tokens']>),
+                  },
+                };
+              });
+            if (loadedThemes.length > 0) {
+              setAvailableThemes(loadedThemes);
+            }
+          }
+        } catch {
+          // Non-fatal if 1_phase.sql tables are not yet created
+        }
+
         setData(mergedData);
         persistLocal(mergedData);
         setIsCloudSynced(true);
@@ -239,6 +360,20 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
           }
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'site_theme_settings', filter: 'id=eq.main' },
+        (payload) => {
+          const row = payload.new as SiteThemeSettingsRow | undefined;
+          if (!row?.active_theme_id) return;
+          const nextThemeSettings = rowToThemeSettings(row);
+          setData((prev) => {
+            const next = { ...prev, themeSettings: nextThemeSettings };
+            persistLocal(next);
+            return next;
+          });
+        }
+      )
       .subscribe();
 
     return () => {
@@ -292,6 +427,29 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
             success: false,
             error: `Not published live: ${error.message}`,
           };
+        }
+
+        // Sync site_theme_settings table (non-fatal if 1_phase.sql is not run yet)
+        try {
+          const ts = mergeThemeSettings(newData.themeSettings);
+          await client.from('site_theme_settings').upsert(
+            {
+              id: 'main',
+              active_theme_id: ts.activeThemeId,
+              active_layout: ts.activeLayout,
+              custom_accent: ts.customAccent || null,
+              card_style: ts.cardStyle,
+              border_radius: ts.borderRadius,
+              scene_mode: ts.sceneMode,
+              font_scale: ts.fontScale,
+              allow_visitor_switch: false,
+              visitor_theme_ids: ts.visitorThemeIds,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'id' }
+          );
+        } catch {
+          // ignore if site_theme_settings table hasn't been created yet
         }
 
         setIsSaving(false);
@@ -450,6 +608,10 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     <PortfolioContext.Provider
       value={{
         data,
+        themeSettings: effectiveThemeSettings,
+        activeTheme,
+        availableThemes,
+        setPreviewThemeSettings,
         isLoading,
         isSaving,
         isCloudSynced,

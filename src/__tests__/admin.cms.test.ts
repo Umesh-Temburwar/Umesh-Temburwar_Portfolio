@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { portfolioData } from '@/data/portfolio';
 import {
+  DEFAULT_THEME_SETTINGS,
+  PORTFOLIO_THEMES,
+  mergeThemeSettings,
+  resolveThemeTokens,
+} from '@/config/themes';
+import {
   getAuthStatus,
   getResumeStatus,
   loginAdmin,
@@ -200,5 +206,50 @@ describe('adminApi client helpers', () => {
     const status = await getResumeStatus();
     expect(status?.isFallback).toBe(false);
     expect(status?.url).toBe('https://blob.example/resume.pdf');
+  });
+
+  it('normalizes legacy { username } object responses from auth endpoints to a string', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        authenticated: true,
+        success: true,
+        user: { username: 'UMESH' },
+        csrfToken: 'tok-obj',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const auth = await getAuthStatus();
+    expect(auth.user).toBe('UMESH');
+
+    const login = await loginAdmin('UMESH', '08092002', 'tok-obj');
+    expect(login.user).toBe('UMESH');
+  });
+});
+
+describe('Multi-theme & UI layout configuration', () => {
+  it('provides 6 built-in themes including dark and light modes with valid tokens', () => {
+    expect(PORTFOLIO_THEMES.length).toBe(6);
+    expect(PORTFOLIO_THEMES.some((t) => t.mode === 'dark')).toBe(true);
+    expect(PORTFOLIO_THEMES.some((t) => t.mode === 'light')).toBe(true);
+    expect(portfolioData.themeSettings).toMatchObject(DEFAULT_THEME_SETTINGS);
+    expect(portfolioData.themeSettings.allowVisitorThemeSwitch).toBe(false);
+  });
+
+  it('merges partial theme settings safely and resolves custom accent overrides', () => {
+    const merged = mergeThemeSettings({
+      activeThemeId: 'midnight-sapphire',
+      activeLayout: 'executive-bento',
+      customAccent: '#22C55E',
+    });
+    expect(merged.activeThemeId).toBe('midnight-sapphire');
+    expect(merged.activeLayout).toBe('executive-bento');
+
+    const resolved = resolveThemeTokens(merged);
+    expect(resolved.theme.id).toBe('midnight-sapphire');
+    expect(resolved.tokens.accent).toBe('#22C55E');
+    expect(resolved.accentRgb).toBe('34, 197, 94');
   });
 });

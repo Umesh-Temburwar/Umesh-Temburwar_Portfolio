@@ -147,7 +147,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
               <Link
                 to="/contact"
-                className="hero-cta-btn h-12 px-7 rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs tracking-wider uppercase font-bold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-all shadow-[0_0_24px_rgba(255,106,0,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="hero-cta-btn h-12 px-7 rounded-full bg-[#FF6A00] hover:opacity-90 text-black font-mono text-xs tracking-wider uppercase font-bold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                style={{ boxShadow: '0 0 24px var(--theme-accent-glow)' }}
               >
                 <span>Hire me</span>
                 <span>↗</span>
@@ -178,12 +179,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             animate={{ opacity: 1, scale: 1 }}
             className="relative w-[70%] max-w-[260px] sm:max-w-[310px] lg:w-full lg:max-w-[380px] flex items-center justify-center"
           >
-            {/* Soft radial orange glow behind arch */}
+            {/* Soft radial theme glow behind arch */}
             <div
               className="absolute inset-0 rounded-full pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 45%, rgba(255,106,0,0.22) 0%, rgba(255,106,0,0.04) 55%, transparent 72%)',
+                  'radial-gradient(circle at 50% 45%, rgba(var(--theme-accent-rgb), 0.24) 0%, rgba(var(--theme-accent-rgb), 0.05) 55%, transparent 72%)',
                 filter: 'blur(28px)',
               }}
             />

@@ -524,10 +524,12 @@ export const CoverflowCarousel: React.FC<CoverflowCarouselProps> = ({
                 top: '50%',
                 transform: 'translate3d(-50%, -50%, 0px)',
                 willChange: 'transform, opacity',
+                boxShadow:
+                  idx === activeIndex ? '0 0 32px var(--theme-accent-glow)' : undefined,
               }}
               className={cn(
                 'group absolute rounded-2xl border border-white/10 bg-[#0d0d11] shadow-2xl shadow-black/60 overflow-hidden transition-[box-shadow,border-color] duration-300',
-                'data-[active=true]:border-[#FF6A00]/80 data-[active=true]:ring-1 data-[active=true]:ring-[#FF6A00]/80 data-[active=true]:shadow-[0_0_32px_rgba(255,106,0,0.22)]'
+                'data-[active=true]:border-[#FF6A00] data-[active=true]:ring-1 data-[active=true]:ring-[var(--theme-accent)]'
               )}
             >
               <img

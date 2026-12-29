@@ -263,9 +263,10 @@ export const SkillsSection: React.FC<{
               onClick={() => setActiveTab(tab)}
               className={`min-h-[42px] shrink-0 px-4 rounded-full font-mono text-[11px] uppercase tracking-wider transition-all cursor-pointer border ${
                 isActive
-                  ? 'bg-[#FF6A00] text-black border-[#FF6A00] font-bold shadow-[0_0_18px_rgba(255,106,0,0.28)]'
+                  ? 'bg-[#FF6A00] text-black border-[#FF6A00] font-bold'
                   : 'bg-[#0b0b0e]/85 text-zinc-300 border-white/10 hover:border-[#FF6A00]/50 hover:text-white'
               }`}
+              style={isActive ? { boxShadow: '0 0 18px var(--theme-accent-glow)' } : undefined}
             >
               {tab === 'Databases' ? 'Databases & Cloud' : tab}
             </button>

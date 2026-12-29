@@ -1,3 +1,5 @@
+import { DEFAULT_THEME_SETTINGS, type PortfolioThemeSettings } from '../config/themes';
+
 // TODO: Replace with your actual URLs, emails, and file paths. 
 // Look for "TODO:" comments throughout this file.
 
@@ -182,6 +184,7 @@ export const portfolioData = {
   footer: {
     copyrightText: "© 2026 Umesh Temburwar • ALL RIGHTS RESERVED",
   },
+  themeSettings: DEFAULT_THEME_SETTINGS as PortfolioThemeSettings,
   sectionOrder: ['about', 'skills', 'projects', 'experience', 'education', 'certifications', 'contact'],
   projectsGallery: {
     effect: 'coverflow' as 'coverflow' | 'flat' | 'grid',

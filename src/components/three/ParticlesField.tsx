@@ -7,21 +7,23 @@ import { scrollRailState } from '@/hooks/useScrollRail';
 interface ParticlesFieldProps {
   count?: number;
   reducedMotion?: boolean;
+  colorHex?: string;
 }
 
 export const ParticlesField: React.FC<ParticlesFieldProps> = ({
   count = THEME_3D_CONFIG.particles.maxCount,
   reducedMotion = false,
+  colorHex = THEME_3D_CONFIG.colors.particleTeal,
 }) => {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  // Tiny 1-2px spherical dots, single muted teal color family
+  // Tiny 1-2px spherical dots, single theme secondary color family
   const { geometry, material, seeds } = useMemo(() => {
     const geo = new THREE.SphereGeometry(0.012, 6, 6);
     const mat = new THREE.MeshBasicMaterial({
-      color: THEME_3D_CONFIG.colors.particleTeal,
+      color: colorHex,
       transparent: true,
       opacity: THEME_3D_CONFIG.particles.baseOpacity,
       depthWrite: false,
@@ -47,7 +49,13 @@ export const ParticlesField: React.FC<ParticlesFieldProps> = ({
     });
 
     return { geometry: geo, material: mat, seeds: seedData };
-  }, [count]);
+  }, [count, colorHex]);
+
+  useEffect(() => {
+    if (materialRef.current) {
+      materialRef.current.color.set(colorHex);
+    }
+  }, [colorHex]);
 
   useEffect(() => {
     const mesh = meshRef.current;
@@ -116,7 +124,7 @@ export const ParticlesField: React.FC<ParticlesFieldProps> = ({
     >
       <meshBasicMaterial
         ref={materialRef}
-        color={THEME_3D_CONFIG.colors.particleTeal}
+        color={colorHex}
         transparent
         opacity={THEME_3D_CONFIG.particles.baseOpacity}
         depthWrite={false}

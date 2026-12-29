@@ -46,7 +46,7 @@ async function probeModelExists(url: string): Promise<boolean> {
 }
 
 const MacProjectScreen: React.FC<{ slide: ShowcaseProjectSlide }> = ({ slide }) => (
-  <div className="w-full h-full bg-[#0a0a0a] relative overflow-hidden flex flex-col justify-between p-4 sm:p-6 select-none text-left">
+  <div className="device-screen-dark w-full h-full bg-[#0a0a0a] relative overflow-hidden flex flex-col justify-between p-4 sm:p-6 select-none text-left">
     {slide.coverImage ? (
       <img
         src={slide.coverImage}

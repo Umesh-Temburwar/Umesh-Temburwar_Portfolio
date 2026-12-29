@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform, useMotionValue, useAnimationFrame, LayoutGroup } from 'framer-motion';
-import { ArrowRight, ExternalLink, X, Menu, Mail, Phone, Copy, Check } from 'lucide-react';
+import { ArrowRight, ExternalLink, X, Menu, Mail, Phone, Copy, Check, Lock, ShieldCheck } from 'lucide-react';
 import { IconLinkedin } from './components/icons/BrandIcons';
 import { useLocation, Link, Routes, Route, useNavigate } from 'react-router-dom';
 import Projects from './pages/Projects';
@@ -413,6 +413,14 @@ const AppContent = () => {
   const [masterPassModalOpen, setMasterPassModalOpen] = useState(false);
   const [masterPassInput, setMasterPassInput] = useState('');
   const [masterPassError, setMasterPassError] = useState('');
+  const [masterUnlocked, setMasterUnlocked] = useState(false);
+
+  const openMasterModal = () => {
+    setMasterPassInput('');
+    setMasterPassError('');
+    setMasterUnlocked(false);
+    setMasterPassModalOpen(true);
+  };
 
   const closeProjectModal = () => {
     setSelectedProject(null);
@@ -456,7 +464,7 @@ const AppContent = () => {
   }, [location, scrollTo]);
 
   useEffect(() => {
-    if (selectedProject) {
+    if (selectedProject || masterPassModalOpen) {
       document.body.style.overflow = 'hidden';
       stop();
     } else {
@@ -467,7 +475,21 @@ const AppContent = () => {
       document.body.style.overflow = 'unset';
       start();
     };
-  }, [selectedProject, stop, start]);
+  }, [selectedProject, masterPassModalOpen, stop, start]);
+
+  // Desktop keyboard shortcut (Ctrl+Shift+A or Alt+Shift+A) & Escape close for Master / Admin Access
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey || e.altKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        openMasterModal();
+      } else if (e.key === 'Escape' && masterPassModalOpen) {
+        setMasterPassModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [masterPassModalOpen]);
 
   const allTech = portfolioData.projects.flatMap(p => p.tech).filter((v, i, a) => a.indexOf(v) === i);
 
@@ -509,7 +531,7 @@ const AppContent = () => {
 
   return (
     <LayoutGroup>
-      <div className="relative min-h-screen bg-[#0a0a0a] text-[#EDEDED] selection:bg-[#FF6A00]/25 selection:text-[#FF6A00] z-0">
+      <div className="portfolio-themed-root relative min-h-screen bg-[#0a0a0a] text-[#EDEDED] selection:bg-[#FF6A00]/25 selection:text-[#FF6A00] z-0">
         <LaptopIntro />
         <Suspense fallback={<div className="fixed inset-0 z-0 bg-[#0a0a0a]" aria-hidden="true" />}>
           <Scene />
@@ -518,8 +540,12 @@ const AppContent = () => {
 
         {/* Global Scroll Progress Bar */}
         <motion.div
-          className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#FF7A1A] via-amber-400 to-[#FF7A1A] origin-left z-[100] pointer-events-none"
-          style={{ scaleX: scrollYProgress }}
+          className="fixed top-0 left-0 right-0 h-[2px] origin-left z-[100] pointer-events-none"
+          style={{
+            scaleX: scrollYProgress,
+            background:
+              'linear-gradient(90deg, var(--theme-accent), var(--theme-secondary), var(--theme-accent))',
+          }}
         />
 
         <FloatingNavBar activeSection={activeSection} setActiveSection={setActiveSection} />
@@ -695,7 +721,13 @@ const AppContent = () => {
                                     (e.target as HTMLElement).style.display = 'none';
                                   }}
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-transparent to-transparent" />
+                                <div
+                                  className="absolute inset-0 pointer-events-none"
+                                  style={{
+                                    background:
+                                      'linear-gradient(to top, var(--theme-surface), transparent 65%)',
+                                  }}
+                                />
                               </div>
                             )}
 
@@ -802,7 +834,10 @@ const AppContent = () => {
                             data-table-row
                             className="relative flex flex-col md:flex-row items-start justify-between w-full rounded-xl p-4"
                           >
-                            <div className="absolute left-0 md:left-1/2 top-4 w-3.5 h-3.5 bg-[#0A0A0B] border-2 border-[#FF7A1A] rounded-full -translate-x-1/2 mt-1.5 z-10 shadow-[0_0_8px_rgba(255,122,26,0.7)]" />
+                            <div
+                              className="absolute left-0 md:left-1/2 top-4 w-3.5 h-3.5 bg-[#0A0A0B] border-2 border-[#FF7A1A] rounded-full -translate-x-1/2 mt-1.5 z-10"
+                              style={{ boxShadow: '0 0 8px var(--theme-accent-glow)' }}
+                            />
 
                             <div className="w-full md:w-[45%] pl-8 md:pl-0 md:pr-12 text-left md:text-right mb-4 md:mb-0">
                               <h3 className="font-editorial text-2xl md:text-3xl text-white mb-1">{exp.role}</h3>
@@ -930,7 +965,7 @@ const AppContent = () => {
                     <div
                       className="absolute -top-24 left-1/2 -translate-x-1/2 w-[360px] h-[220px] rounded-full pointer-events-none opacity-45 blur-3xl animate-pulse"
                       style={{
-                        background: 'radial-gradient(circle, rgba(255,106,0,0.28), transparent 70%)',
+                        background: 'radial-gradient(circle, rgba(var(--theme-accent-rgb), 0.26), transparent 70%)',
                       }}
                     />
                     <div className="font-mono text-xs text-[#FF6A00] uppercase tracking-[0.3em] mb-6">
@@ -952,7 +987,8 @@ const AppContent = () => {
                       <MagneticButton className="w-full sm:w-auto">
                         <Link
                           to="/contact"
-                          className="min-h-[48px] px-8 rounded-full bg-[#FF6A00] text-black font-mono text-xs md:text-sm uppercase tracking-wider font-bold hover:bg-[#ff7f24] transition-all shadow-[0_0_24px_rgba(255,106,0,0.35)] flex items-center justify-center gap-2 w-full sm:w-auto"
+                          className="min-h-[48px] px-8 rounded-full bg-[#FF6A00] text-black font-mono text-xs md:text-sm uppercase tracking-wider font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2 w-full sm:w-auto"
+                          style={{ boxShadow: '0 0 24px var(--theme-accent-glow)' }}
                         >
                           <span>Send a message</span>
                           <span className="text-base">↗</span>
@@ -1114,11 +1150,14 @@ const AppContent = () => {
         </AnimatePresence>
 
         {/* 3-COLUMN FOOTER (Centered & stacked on mobile) */}
-        <footer className="no-print relative z-10 py-10 border-t border-white/10 px-5 md:px-10 bg-black/75 backdrop-blur-md">
+        <footer className="no-print relative z-20 py-10 border-t border-white/10 px-5 md:px-10 bg-black/75 backdrop-blur-md">
           <div className="w-full max-w-6xl mx-auto flex flex-col items-center text-center md:grid md:grid-cols-3 gap-5 md:gap-6 font-mono text-xs text-zinc-500 uppercase tracking-widest">
-            {/* Left Column: Copyright */}
+            {/* Left Column: Copyright (double-click Umesh or copyright line to open Master/Admin modal) */}
             <div className="md:text-left">
-              <span className="md:whitespace-nowrap">
+              <span
+                className="md:whitespace-nowrap select-none"
+                onDoubleClick={openMasterModal}
+              >
                 {(
                   portfolioData.footer?.copyrightText ||
                   `© ${new Date().getFullYear()} ${portfolioData.hero.name || 'Umesh Temburwar'} • ALL RIGHTS RESERVED`
@@ -1128,12 +1167,12 @@ const AppContent = () => {
                     part.toLowerCase() === 'umesh' ? (
                       <span
                         key={idx}
-                        onDoubleClick={() => {
-                          setMasterPassInput('');
-                          setMasterPassError('');
-                          setMasterPassModalOpen(true);
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          openMasterModal();
                         }}
-                        className="cursor-default"
+                        title="Double-click for Master / Admin Access"
+                        className="cursor-pointer select-none hover:text-[#FF7A1A] transition-colors"
                       >
                         {part}
                       </span>
@@ -1144,8 +1183,8 @@ const AppContent = () => {
               </span>
             </div>
 
-            {/* Center Column: GitHub · LinkedIn · Resume */}
-            <div className="flex items-center justify-center gap-6 text-zinc-400">
+            {/* Center Column: GitHub · LinkedIn · Resume · Credits */}
+            <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-6 text-zinc-400">
               {portfolioData.hero.githubUrl && (
                 <a
                   href={portfolioData.hero.githubUrl}
@@ -1178,8 +1217,18 @@ const AppContent = () => {
               </button>
             </div>
 
-            {/* Right Column: Back to Top */}
-            <div className="flex items-center justify-center md:justify-end">
+            {/* Right Column: Admin/Master Trigger & Back to Top */}
+            <div className="flex items-center justify-center md:justify-end gap-4">
+              <button
+                type="button"
+                onClick={openMasterModal}
+                aria-label="Open Master Password and Admin CMS"
+                title="Admin & Master Access (Ctrl+Shift+A)"
+                className="inline-flex items-center gap-1.5 text-zinc-500 hover:text-[#FF7A1A] transition-colors cursor-pointer p-1.5 rounded-lg"
+              >
+                <Lock size={13} />
+                <span className="text-[11px]">Admin</span>
+              </button>
               <button
                 onClick={() => scrollTo(0, { duration: 1.1 })}
                 className="hover:text-white transition-colors flex items-center gap-2 group cursor-pointer"
@@ -1194,7 +1243,7 @@ const AppContent = () => {
 
         <CreditsModal open={creditsOpen} onClose={() => setCreditsOpen(false)} />
 
-        {/* Master Password Modal for Footer Link */}
+        {/* Master Password & Admin Access Modal */}
         <AnimatePresence>
           {masterPassModalOpen && (
             <motion.div
@@ -1202,64 +1251,134 @@ const AppContent = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMasterPassModalOpen(false)}
-              className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+              className="fixed inset-0 z-[250] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
             >
-              <motion.form
-                initial={{ opacity: 0, scale: 0.94, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: 12 }}
-                onClick={(e) => e.stopPropagation()}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (masterPassInput === 'IISC@123') {
-                    setMasterPassModalOpen(false);
-                    setMasterPassInput('');
-                    setMasterPassError('');
-                    window.open(
-                      'https://portfolio-updates-amber.vercel.app/',
-                      '_blank',
-                      'noopener,noreferrer'
-                    );
-                  } else {
-                    setMasterPassError('Incorrect master password');
-                  }
-                }}
-                className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0b0b0e] p-6 shadow-2xl space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF6A00]">
-                    Master Access
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setMasterPassModalOpen(false)}
-                    aria-label="Close"
-                    className="text-zinc-400 hover:text-white"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-                <input
-                  type="password"
-                  autoFocus
-                  value={masterPassInput}
-                  onChange={(e) => {
-                    setMasterPassInput(e.target.value);
-                    if (masterPassError) setMasterPassError('');
-                  }}
-                  placeholder="Enter master password"
-                  className="w-full rounded-xl border border-white/15 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#FF6A00] focus:outline-none"
-                />
-                {masterPassError ? (
-                  <p className="font-mono text-xs text-red-400">{masterPassError}</p>
-                ) : null}
-                <button
-                  type="submit"
-                  className="w-full min-h-[42px] rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
+              {masterUnlocked ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#0b0b0e] p-6 shadow-2xl space-y-4 text-white"
                 >
-                  Unlock &amp; Open
-                </button>
-              </motion.form>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-emerald-400">
+                      <ShieldCheck size={15} />
+                      Master Access Unlocked
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMasterPassModalOpen(false)}
+                      aria-label="Close"
+                      className="text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <p className="font-sans text-xs text-zinc-400 leading-relaxed">
+                    Choose your destination below. Direct links avoid desktop popup blockers.
+                  </p>
+                  <div className="space-y-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMasterPassModalOpen(false);
+                        navigate('/admin');
+                      }}
+                      className="w-full min-h-[44px] rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>Open Admin CMS</span>
+                      <ArrowRight size={14} />
+                    </button>
+                    <a
+                      href="https://portfolio-updates-amber.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMasterPassModalOpen(false)}
+                      className="w-full min-h-[44px] rounded-full border border-white/20 hover:border-[#FF6A00] text-white font-mono text-xs uppercase tracking-widest font-semibold transition-colors flex items-center justify-center gap-2"
+                    >
+                      <span>Portfolio Updates Portal</span>
+                      <ExternalLink size={14} />
+                    </a>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.form
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                  onClick={(e) => e.stopPropagation()}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (masterPassInput === 'IISC@123') {
+                      setMasterPassInput('');
+                      setMasterPassError('');
+                      setMasterUnlocked(true);
+                      try {
+                        window.open(
+                          'https://portfolio-updates-amber.vercel.app/',
+                          '_blank',
+                          'noopener,noreferrer'
+                        );
+                      } catch {
+                        // Fallback action button remains visible in unlocked panel
+                      }
+                    } else {
+                      setMasterPassError('Incorrect master password');
+                    }
+                  }}
+                  className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#0b0b0e] p-6 shadow-2xl space-y-4 text-white"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF6A00]">
+                      Master &amp; Admin Access
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMasterPassModalOpen(false)}
+                      aria-label="Close"
+                      className="text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <input
+                    type="password"
+                    autoFocus
+                    value={masterPassInput}
+                    onChange={(e) => {
+                      setMasterPassInput(e.target.value);
+                      if (masterPassError) setMasterPassError('');
+                    }}
+                    placeholder="Enter master password"
+                    className="w-full rounded-xl border border-white/15 bg-black/70 px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-[#FF6A00] focus:outline-none"
+                  />
+                  {masterPassError ? (
+                    <p className="font-mono text-xs text-red-400">{masterPassError}</p>
+                  ) : null}
+                  <button
+                    type="submit"
+                    className="w-full min-h-[42px] rounded-full bg-[#FF6A00] hover:bg-[#ff7f24] text-black font-mono text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
+                  >
+                    Unlock &amp; Open
+                  </button>
+                  <div className="pt-2 border-t border-white/10 flex items-center justify-between">
+                    <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-wider">
+                      CMS Dashboard
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMasterPassModalOpen(false);
+                        navigate('/admin');
+                      }}
+                      className="font-mono text-[11px] text-zinc-300 hover:text-[#FF6A00] transition-colors cursor-pointer"
+                    >
+                      Go to /admin →
+                    </button>
+                  </div>
+                </motion.form>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
