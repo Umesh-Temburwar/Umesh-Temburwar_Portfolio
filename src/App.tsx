@@ -14,7 +14,7 @@ import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollContext';
 import { TiltCard3D } from '@/components/TiltCard3D';
 import { CustomCursor } from '@/components/CustomCursor';
-import { IntroProvider } from '@/context/IntroContext';
+import { IntroProvider, useIntro } from '@/context/IntroContext';
 import { LaptopIntro } from '@/components/intro/LaptopIntro';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { SkillsSection } from '@/components/sections/SkillsSection';
@@ -405,6 +405,7 @@ const FloatingNavBar = ({
 // --- MAIN APP CONTENT ---
 const AppContent = () => {
   const { data: portfolioData } = usePortfolio();
+  const { sceneReady } = useIntro();
   const { scrollTo, stop, start } = useSmoothScroll();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | typeof portfolioData.projects[0] | null>(null);
   const [projectExitPulse, setProjectExitPulse] = useState(0);
@@ -533,9 +534,13 @@ const AppContent = () => {
     <LayoutGroup>
       <div className="portfolio-themed-root relative min-h-screen bg-[#0a0a0a] text-[#EDEDED] selection:bg-[#FF6A00]/25 selection:text-[#FF6A00] z-0">
         <LaptopIntro />
-        <Suspense fallback={<div className="fixed inset-0 z-0 bg-[#0a0a0a]" aria-hidden="true" />}>
-          <Scene />
-        </Suspense>
+        {sceneReady ? (
+          <Suspense fallback={<div className="fixed inset-0 z-0 bg-[#0a0a0a]" aria-hidden="true" />}>
+            <Scene />
+          </Suspense>
+        ) : (
+          <div className="fixed inset-0 z-0 bg-[#0a0a0a]" aria-hidden="true" />
+        )}
         <CustomCursor />
 
         {/* Global Scroll Progress Bar */}
@@ -664,7 +669,7 @@ const AppContent = () => {
                         {metaMap?.projects?.subtitle || "SELECT CASE STUDIES & PRODUCTION WORK"}
                       </p>
                       <p className="text-sm text-zinc-400 font-sans leading-relaxed">
-                        Browse featured builds on the MacBook display or click the screen to explore the case study.
+                        Browse featured builds on the ASUS TUF display or click the screen to explore the case study.
                       </p>
                     </div>
 

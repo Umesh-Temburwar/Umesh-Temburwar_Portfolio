@@ -18,14 +18,35 @@ const IntroContext = createContext<IntroContextType>({
 
 export const useIntro = () => useContext(IntroContext);
 
+function hasWebGLContext(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext('webgl2') ||
+          canvas.getContext('webgl') ||
+          canvas.getContext('experimental-webgl'))
+    );
+  } catch {
+    return false;
+  }
+}
+
 function evaluateShouldPlayIntro(): boolean {
   if (typeof window === 'undefined') return false;
 
   const params = new URLSearchParams(window.location.search);
-  const forceReplay = params.get('intro') === '1';
+  const introParam = params.get('intro');
+  if (introParam === '0') return false;
+  const forceReplay = introParam === '1';
 
   // Respect prefers-reduced-motion
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return false;
+  }
+
+  // Respect missing WebGL
+  if (!hasWebGLContext()) {
     return false;
   }
 

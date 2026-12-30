@@ -1,12 +1,13 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Macbook } from '@/components/ui/animated-3d-mac-book-air';
+import { resolveThemeTokens } from '@/config/themes';
+import { usePortfolio } from '@/context/PortfolioContext';
 import type { ProjectItem } from '@/data/portfolio';
-import type { ModelDebugReport } from './DeviceCanvas3D';
 import type { ShowcaseProjectSlide } from './projectScreenTexture';
 
-const LazyDeviceCanvas3D = React.lazy(() => import('./DeviceCanvas3D'));
+const LazyAsusTufShowcaseCanvas = React.lazy(() => import('./AsusTufShowcaseCanvas'));
 
 interface DeviceShowcaseProps {
   projects: ProjectItem[];
@@ -16,9 +17,11 @@ interface DeviceShowcaseProps {
 }
 
 const SLIDE_SCREEN_MAP: { match: RegExp; screenPath: string }[] = [
-  { match: /inventory|erp|pos/i, screenPath: '/screens/inventory.webp' },
-  { match: /edtech|learning|education/i, screenPath: '/screens/edtech.webp' },
-  { match: /e-?commerce|storefront|commerce|shop/i, screenPath: '/screens/ecommerce.webp' },
+  { match: /job|apply|bot|automation/i, screenPath: '/universal-job-apply-bot.png' },
+  { match: /edtech|learning|education/i, screenPath: '/EdTech Learning Platform.png' },
+  { match: /bytefest|event|fest/i, screenPath: '/bytefest2k25.png' },
+  { match: /inventory|erp|pos/i, screenPath: '/inventory-mockup.jpg' },
+  { match: /e-?commerce|storefront|commerce|shop/i, screenPath: '/dairy-ecommerce-mockup.svg' },
 ];
 
 function hasWebGLSupport(): boolean {
@@ -45,51 +48,24 @@ async function probeModelExists(url: string): Promise<boolean> {
   }
 }
 
+void probeModelExists;
+
 const MacProjectScreen: React.FC<{ slide: ShowcaseProjectSlide }> = ({ slide }) => (
-  <div className="device-screen-dark w-full h-full bg-[#0a0a0a] relative overflow-hidden flex flex-col justify-between p-4 sm:p-6 select-none text-left">
+  <div className="device-screen-dark w-full h-full bg-[#0a0a0a] relative overflow-hidden flex items-center justify-center select-none">
     {slide.coverImage ? (
       <img
         src={slide.coverImage}
         alt={slide.title}
-        className="absolute inset-0 w-full h-full object-cover opacity-50"
+        className="w-full h-full object-cover object-top"
       />
-    ) : null}
-    <div
-      className="absolute inset-0 pointer-events-none"
-      style={{
-        background:
-          'linear-gradient(180deg, rgba(10,10,10,0.45) 0%, rgba(10,10,10,0.18) 38%, rgba(10,10,10,0.88) 78%, rgba(10,10,10,0.98) 100%)',
-      }}
-    />
-
-    <div className="relative z-10 flex items-center justify-between gap-2">
-      <span className="px-2 py-0.5 rounded bg-black/75 border border-[#FF6A00]/45 font-mono text-[9px] uppercase tracking-[0.2em] text-[#FF7A1A]">
-        {slide.category}
-      </span>
-      <span className="font-mono text-[9px] text-zinc-300/80 uppercase tracking-widest">
-        Live Build
-      </span>
-    </div>
-
-    <div className="relative z-10 mt-auto">
-      <h4 className="font-editorial text-base sm:text-lg font-bold text-white leading-tight mb-2">
-        {slide.title}
-      </h4>
-      <div className="flex flex-wrap gap-1 mb-2.5">
-        {slide.tech.slice(0, 3).map((t) => (
-          <span
-            key={t}
-            className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 font-mono text-[8px] sm:text-[9px] text-zinc-200"
-          >
-            {t}
-          </span>
-        ))}
+    ) : (
+      <div className="p-4 text-center">
+        <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#FF7A1A]">
+          {slide.category}
+        </span>
+        <h4 className="mt-1 font-editorial text-base font-bold text-white">{slide.title}</h4>
       </div>
-      <div className="flex items-center gap-1.5 font-mono text-[9px] sm:text-[10px] uppercase tracking-widest text-[#FF7A1A]">
-        <span>Click to explore</span>
-        <ExternalLink size={10} />
-      </div>
-    </div>
+    )}
   </div>
 );
 
@@ -101,19 +77,17 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const shouldReduceMotion = Boolean(prefersReducedMotion);
+  const { themeSettings, availableThemes } = usePortfolio();
+  const { tokens } = resolveThemeTokens(themeSettings, null, availableThemes);
+  const accentHex = tokens.accent || '#FF7A1A';
 
   const [webglOk] = useState(() => hasWebGLSupport());
   const [isInView, setIsInView] = useState(false);
   const [paused, setPaused] = useState(false);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [enteringProject, setEnteringProject] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0.5);
   const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
-
-  const [modelUrl, setModelUrl] = useState<string | null>(null);
   const [modelFailed, setModelFailed] = useState(false);
-  const [probeSummary, setProbeSummary] = useState<Record<string, 'found' | 'missing'>>({});
-  const [debugReport, setDebugReport] = useState<ModelDebugReport | null>(null);
 
   const isDebug3d = useMemo(() => {
     if (!import.meta.env.DEV || typeof window === 'undefined') return false;
@@ -127,40 +101,55 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
     if (visible.length === 0) {
       return [
         {
+          id: 'fallback-bot',
+          title: 'Universal Job Apply Bot',
+          category: 'Browser Automation',
+          tech: ['Python', 'Selenium', 'FastAPI', 'React'],
+          screenPath: '/universal-job-apply-bot.png',
+          coverImage: '/universal-job-apply-bot.png',
+        },
+        {
           id: 'fallback-inv',
           title: 'Inventory Management System',
           category: 'ERP & POS',
           tech: ['React 19', 'TypeScript', 'Node.js', 'Supabase'],
-          screenPath: '/screens/inventory.webp',
-          coverImage: '/dairy-inventory-mockup.svg',
+          screenPath: '/inventory-mockup.jpg',
+          coverImage: '/inventory-mockup.jpg',
         },
         {
           id: 'fallback-edtech',
           title: 'EdTech Learning Platform',
           category: 'EdTech SaaS',
           tech: ['React', 'TypeScript', 'Supabase', 'Tailwind'],
-          screenPath: '/screens/edtech.webp',
+          screenPath: '/EdTech Learning Platform.png',
           coverImage: '/EdTech Learning Platform.png',
         },
         {
-          id: 'fallback-ecom',
-          title: 'E-commerce Storefront',
-          category: 'Hyperlocal Commerce',
-          tech: ['React', 'Express', 'PostgreSQL', 'Razorpay'],
-          screenPath: '/screens/ecommerce.webp',
-          coverImage: '/dairy-ecommerce-mockup.svg',
+          id: 'fallback-bytefest',
+          title: 'ByteFest 2K25 Website',
+          category: 'Event Platform',
+          tech: ['React.js', 'Tailwind CSS'],
+          screenPath: '/bytefest2k25.png',
+          coverImage: '/bytefest2k25.png',
         },
       ];
     }
     return visible.map((p) => {
       const matched = SLIDE_SCREEN_MAP.find((m) => m.match.test(p.title));
+      const exactCover = p.coverImage?.trim() || '';
+      const firstScreenshot =
+        Array.isArray(p.screenshots) && p.screenshots.length > 0
+          ? p.screenshots[0]?.trim() || ''
+          : '';
+      // Match the exact original image used in the gallery cards right below the laptop
+      const primaryImage = exactCover || firstScreenshot || matched?.screenPath || '';
       return {
         id: p.id,
         title: p.title,
         category: p.category || 'Full-Stack App',
         tech: p.tech || [],
-        screenPath: matched?.screenPath || '/screens/inventory.webp',
-        coverImage: p.coverImage || matched?.screenPath,
+        screenPath: exactCover || firstScreenshot || matched?.screenPath || '',
+        coverImage: primaryImage,
         project: p,
       };
     });
@@ -197,54 +186,6 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
     return () => obs.disconnect();
   }, []);
 
-  // Track scroll progress through the showcase section
-  useEffect(() => {
-    if (shouldReduceMotion) return;
-    const onScroll = () => {
-      const el = wrapperRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 900;
-      const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.85)));
-      setScrollProgress(progress);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [shouldReduceMotion]);
-
-  // Probe local MacBook GLB model only when in view
-  useEffect(() => {
-    if (!isInView || !webglOk || shouldReduceMotion) return;
-    let active = true;
-    const candidates = ['/models/optimized/macbook.glb', '/models/macbook.glb'];
-
-    const probe = async () => {
-      setModelFailed(false);
-      setDebugReport(null);
-      const summary: Record<string, 'found' | 'missing'> = {};
-      let resolved: string | null = null;
-
-      for (const candidate of candidates) {
-        const ok = await probeModelExists(candidate);
-        summary[candidate] = ok ? 'found' : 'missing';
-        if (ok && !resolved) {
-          resolved = candidate;
-        }
-      }
-
-      if (active) {
-        setModelUrl(resolved);
-        setProbeSummary(summary);
-      }
-    };
-
-    void probe();
-    return () => {
-      active = false;
-    };
-  }, [isInView, webglOk, shouldReduceMotion]);
-
   // Auto-advance project slideshow every 4s
   useEffect(() => {
     if (paused || slides.length <= 1) return;
@@ -275,7 +216,7 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
     setActiveSlideIndex((i) => (i + 1) % slides.length);
   }, [slides.length]);
 
-  const canRenderGLB = Boolean(webglOk && !shouldReduceMotion && modelUrl && !modelFailed);
+  const canRender3D = Boolean(webglOk && !shouldReduceMotion && !modelFailed);
 
   return (
     <div
@@ -297,10 +238,10 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
         });
       }}
     >
-      {/* Enlarged MacBook-only Stage with Prev/Next controls */}
+      {/* Enlarged ASUS TUF 3D Stage with Prev/Next controls */}
       <div
         role="region"
-        aria-label={`MacBook showcase displaying ${currentSlide.title}`}
+        aria-label={`ASUS TUF showcase displaying ${currentSlide.title}`}
         className="relative w-full h-[300px] sm:h-[390px] lg:h-[430px] flex items-center justify-center touch-pan-y"
       >
         <button
@@ -341,28 +282,23 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
               }}
             />
 
-            {canRenderGLB ? (
+            {canRender3D ? (
               <Suspense
                 fallback={
                   <div className="rounded-3xl border border-white/10 bg-white/[0.03] animate-pulse w-[380px] h-[250px]" />
                 }
               >
-                <LazyDeviceCanvas3D
-                  device="macbook"
-                  modelUrl={modelUrl!}
-                  slides={slides}
-                  activeSlideIndex={activeSlideIndex}
-                  isTouch={false}
-                  isInView={isInView}
-                  reducedMotion={true}
-                  scrollProgress={scrollProgress}
-                  pointerOffset={pointerOffset}
-                  gyroTilt={null}
-                  onSelectProject={handleOpenCurrentProject}
-                  onNextSlide={handleNextSlide}
-                  onModelError={() => setModelFailed(true)}
-                  onDebugReport={setDebugReport}
-                />
+                <div className="w-full h-full">
+                  <LazyAsusTufShowcaseCanvas
+                    slide={currentSlide}
+                    slides={slides}
+                    accentHex={accentHex}
+                    isInView={isInView}
+                    pointerOffset={pointerOffset}
+                    onSelectProject={handleOpenCurrentProject}
+                    onError={() => setModelFailed(true)}
+                  />
+                </div>
               </Suspense>
             ) : (
               <div
@@ -429,42 +365,18 @@ export const DeviceShowcase: React.FC<DeviceShowcaseProps> = ({
               3D Showcase Diagnostics (?debug3d=1)
             </span>
             <span className="px-2 py-0.5 rounded bg-white/10 text-white uppercase">
-              macbook
+              asus-tuf-a15
             </span>
           </div>
           <div>
             <span className="text-zinc-500">Renderer Path:</span>{' '}
             <span className="text-emerald-400">
-              {canRenderGLB ? '(a) 3D GLB MacBook' : '(b) Static CSS MacBook Fallback'}
+              {canRender3D ? '(a) 3D ASUS TUF A15/A16 RGB' : '(b) Static CSS Fallback'}
             </span>
           </div>
-          <div className="mt-1.5 text-zinc-500">Probed Asset Paths:</div>
-          <ul className="pl-3 space-y-0.5">
-            {Object.entries(probeSummary).map(([path, status]) => (
-              <li key={path}>
-                <span className={status === 'found' ? 'text-emerald-400' : 'text-amber-400'}>
-                  [{status.toUpperCase()}]
-                </span>{' '}
-                public{path}
-              </li>
-            ))}
-          </ul>
-          {debugReport ? (
-            <div className="mt-2 pt-2 border-t border-white/10 space-y-0.5">
-              <div>
-                <span className="text-zinc-500">Loaded GLB:</span> {debugReport.modelUrl}
-              </div>
-              <div>
-                <span className="text-zinc-500">Screen Mesh:</span>{' '}
-                {debugReport.screenMeshName || 'none matched'}
-              </div>
-              <div>
-                <span className="text-zinc-500">Fitted Units (W×H×D):</span>{' '}
-                {debugReport.fittedSize.x.toFixed(3)} × {debugReport.fittedSize.y.toFixed(3)} ×{' '}
-                {debugReport.fittedSize.z.toFixed(3)}
-              </div>
-            </div>
-          ) : null}
+          <div className="mt-1">
+            <span className="text-zinc-500">Active Slide:</span> {currentSlide.title}
+          </div>
         </div>
       ) : null}
     </div>

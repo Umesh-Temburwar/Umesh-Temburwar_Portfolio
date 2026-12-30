@@ -1,49 +1,111 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { animate } from 'framer-motion';
-import { Macbook } from '@/components/ui/animated-3d-mac-book-air';
-import { IntroScreen } from './IntroScreen';
+import { resolveThemeTokens } from '@/config/themes';
 import { useIntro } from '@/context/IntroContext';
+import { usePortfolio } from '@/context/PortfolioContext';
 import { useSmoothScroll } from '@/context/SmoothScrollContext';
+
+const LazyLaptopIntroScene = React.lazy(() => import('./LaptopIntroScene'));
+
+class IntroBoundary extends React.Component<
+  { onFail: () => void; children: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onFail();
+  }
+
+  render() {
+    if (this.state.failed) return null;
+    return this.props.children;
+  }
+}
 
 export const LaptopIntro: React.FC = () => {
   const { shouldPlayIntro, introDone, markSceneReady, completeIntro } = useIntro();
+  const { data: portfolioData, themeSettings, availableThemes } = usePortfolio();
   const { stop, start } = useSmoothScroll();
 
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-  const screenSpillRef = useRef<HTMLDivElement>(null);
-  const laptopWrapperRef = useRef<HTMLDivElement>(null);
-  const lidRef = useRef<HTMLDivElement>(null);
-  const screenRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const shadowRef = useRef<HTMLDivElement>(null);
+  const { theme, tokens, accentRgb, baseRgb } = useMemo(
+    () => resolveThemeTokens(themeSettings, null, availableThemes),
+    [themeSettings, availableThemes]
+  );
+  const introBaseBg = theme.mode === 'dark' ? tokens.base : '#0a0a0a';
+  const rimAccentHex = tokens.accent;
 
-  const [bootPhase, setBootPhase] = useState<'off' | 'booting' | 'hero'>('off');
-  const [showSkip, setShowSkip] = useState(false);
-  const [isMobileDevice] = useState(() =>
+  const { ownerName, heroPreview } = useMemo(() => {
+    const rawName = (portfolioData.hero?.name || 'Umesh Temburwar').trim().split('\n')[0];
+    const nameWords = rawName.split(/\s+/).filter(Boolean);
+    const half = Math.floor(nameWords.length / 2);
+    const dedupedWords =
+      nameWords.length >= 4 &&
+      nameWords.length % 2 === 0 &&
+      nameWords.slice(0, half).join(' ').toLowerCase() === nameWords.slice(half).join(' ').toLowerCase()
+        ? nameWords.slice(0, half)
+        : nameWords;
+    const resolvedName = dedupedWords.join(' ') || 'Umesh Temburwar';
+
+    const rawRole = (portfolioData.hero?.role || 'Full Stack Developer').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+    const roleWords = rawRole.split(/\s+/).filter(Boolean);
+    const roleLead = roleWords.length > 1 ? roleWords.slice(0, -1).join(' ') : 'Full Stack';
+    const roleAccent = roleWords.length > 0 ? roleWords[roleWords.length - 1] : 'Developer';
+    const fullStack =
+      portfolioData.hero?.heroStack && portfolioData.hero.heroStack.length > 0
+        ? portfolioData.hero.heroStack
+        : ['JavaScript', 'TypeScript', 'SQL', 'Python'];
+
+    return {
+      ownerName: resolvedName,
+      heroPreview: {
+        fullName: resolvedName,
+        brandName: portfolioData.navbar?.brandName || resolvedName,
+        roleLead,
+        roleAccent,
+        subtitle: portfolioData.hero?.subtitle || 'B.TECH CSE STUDENT (2022-2026)',
+        description:
+          portfolioData.hero?.description ||
+          'I build production-style React, TypeScript & Node.js apps: ERP/POS inventory, hyperlocal e-commerce, and EdTech platforms.',
+        openToWorkBadge: portfolioData.hero?.openToWorkBadge || 'Open to software engineering roles',
+        chips: fullStack.slice(0, 4),
+        extraChipCount: Math.max(0, fullStack.length - 4),
+        photoUrl:
+          portfolioData.hero?.profilePhoto && portfolioData.hero.profilePhoto !== '/umesh.jpg'
+            ? portfolioData.hero.profilePhoto
+            : '/umesh-cutout.png',
+      },
+    };
+  }, [portfolioData.hero, portfolioData.navbar?.brandName]);
+
+  const hostName =
+    typeof window !== 'undefined' &&
+    window.location.hostname &&
+    window.location.hostname !== 'localhost' &&
+    !/^\d+\.\d+\.\d+\.\d+$/.test(window.location.hostname)
+      ? window.location.hostname
+      : 'umeshtemburwar.dev';
+
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const [isMobileDevice, setIsMobileDevice] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
   const skippingRef = useRef(false);
+  const finishingRef = useRef(false);
   const cancelledRef = useRef(false);
+  const readyRef = useRef(false);
 
-  const computeDollyTarget = useCallback(() => {
-    const screenEl = screenRef.current;
-    const wrapperEl = laptopWrapperRef.current;
-    if (!screenEl || !wrapperEl) return { x: 0, y: 0, scale: 3 };
-
-    const rect = screenEl.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0, scale: 3 };
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    const scale = Math.max(vw / rect.width, vh / rect.height) * 1.04;
-    const screenCx = rect.left + rect.width / 2;
-    const screenCy = rect.top + rect.height / 2;
-    const dx = vw / 2 - screenCx;
-    const dy = vh / 2 - screenCy;
-
-    return { x: dx, y: dy, scale };
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = () => setIsMobileDevice(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   const handleSkip = useCallback(() => {
@@ -57,7 +119,7 @@ export const LaptopIntro: React.FC = () => {
       return;
     }
 
-    animate(overlay, { opacity: 0 }, { duration: 0.4, ease: [0.16, 1, 0.3, 1] }).finished.then(
+    animate(overlay, { opacity: 0 }, { duration: 0.35, ease: [0.22, 1, 0.36, 1] }).finished.then(
       () => {
         if (!cancelledRef.current) {
           completeIntro();
@@ -66,160 +128,56 @@ export const LaptopIntro: React.FC = () => {
     );
   }, [completeIntro, markSceneReady]);
 
+  const handleSceneReady = useCallback(() => {
+    if (readyRef.current || cancelledRef.current || skippingRef.current) return;
+    readyRef.current = true;
+    const stage = stageRef.current;
+    if (stage) {
+      animate(stage, { opacity: [0, 1] }, { duration: 0.5, ease: [0.42, 0, 0.58, 1] });
+    }
+  }, []);
+
+  const handleFinish = useCallback(() => {
+    if (finishingRef.current || skippingRef.current || cancelledRef.current) return;
+    finishingRef.current = true;
+    markSceneReady();
+
+    const overlay = overlayRef.current;
+    if (!overlay) {
+      completeIntro();
+      return;
+    }
+
+    animate(overlay, { opacity: 0 }, { duration: 0.3, ease: [0.42, 0, 0.58, 1] }).finished.then(
+      () => {
+        if (!cancelledRef.current && !skippingRef.current) {
+          completeIntro();
+        }
+      }
+    );
+  }, [completeIntro, markSceneReady]);
+
+  const stopRef = useRef(stop);
+  const startRef = useRef(start);
+  useEffect(() => {
+    stopRef.current = stop;
+    startRef.current = start;
+  }, [stop, start]);
+
   useEffect(() => {
     if (!shouldPlayIntro || introDone) return;
 
     cancelledRef.current = false;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    stop();
+    stopRef.current();
 
-    const timers: number[] = [];
-    const controlsList: Array<{ stop: () => void }> = [];
-
-    const runTimeline = async () => {
-      const overlay = overlayRef.current;
-      const glow = glowRef.current;
-      const spill = screenSpillRef.current;
-      const wrapper = laptopWrapperRef.current;
-      const lid = lidRef.current;
-      const body = bodyRef.current;
-      const shadow = shadowRef.current;
-
-      if (!overlay || !wrapper || !lid) {
-        completeIntro();
-        return;
+    // Safety fallback: never leave the site blocked if model/WebGL fails to report ready
+    const safetyTimer = window.setTimeout(() => {
+      if (!readyRef.current && !cancelledRef.current && !skippingRef.current) {
+        handleSkip();
       }
-
-      // MacBook Air 3D angle (desktop & mobile): rotateX(-20deg) rotateY(-20deg)
-      wrapper.style.transform =
-        'perspective(1200px) translate3d(0px, 40px, 0px) rotateX(-20deg) rotateY(-20deg) scale(1)';
-      wrapper.style.opacity = '0';
-      if (lid) lid.style.transform = 'rotateX(-90deg)';
-
-      // 0.0 - 0.5s: Glow fades in, laptop rises in smoothly at 3/4 angle
-      if (glow) {
-        controlsList.push(animate(glow, { opacity: [0, 0.85] }, { duration: 0.5, ease: 'easeOut' }));
-      }
-      controlsList.push(
-        animate(
-          wrapper,
-          {
-            opacity: [0, 1],
-            y: [40, 0],
-            rotateX: [-20, -20],
-            rotateY: [-20, -20],
-          },
-          { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
-        )
-      );
-
-      // Show skip button at 0.6s
-      timers.push(
-        window.setTimeout(() => {
-          if (!cancelledRef.current) setShowSkip(true);
-        }, 600)
-      );
-
-      // 0.45 - 1.45s: Lid opens with authentic MacBook bounce (-90 -> 12 -> -4 -> 0deg)
-      timers.push(
-        window.setTimeout(() => {
-          if (cancelledRef.current || skippingRef.current) return;
-          controlsList.push(
-            animate(
-              lid,
-              { rotateX: [-90, 12, -4, 0] },
-              { duration: 1.0, ease: [0.22, 1, 0.36, 1], times: [0, 0.55, 0.82, 1] }
-            )
-          );
-          if (spill) {
-            controlsList.push(animate(spill, { opacity: [0, 0.6] }, { duration: 0.75, ease: 'easeOut' }));
-          }
-        }, 450)
-      );
-
-      // 0.95 - 2.15s: Full 360° 3D spin showing Apple logo back lid -> lands facing front
-      timers.push(
-        window.setTimeout(() => {
-          if (cancelledRef.current || skippingRef.current) return;
-          controlsList.push(
-            animate(
-              wrapper,
-              { rotateX: [-20, -8, 0], rotateY: [-20, -180, -360] },
-              { duration: 1.2, ease: [0.22, 1, 0.36, 1], times: [0, 0.5, 1] }
-            )
-          );
-        }, 950)
-      );
-
-      // 2.15s: MacBook faces front -> start role typewriter boot clearly visible
-      timers.push(
-        window.setTimeout(() => {
-          if (cancelledRef.current || skippingRef.current) return;
-          setBootPhase('booting');
-        }, 2150)
-      );
-
-      // 3.45s: Transition screen to Full Hero + Photo layout after role finishes typing
-      timers.push(
-        window.setTimeout(() => {
-          if (cancelledRef.current || skippingRef.current) return;
-          setBootPhase('hero');
-        }, 3450)
-      );
-
-      // 3.9 - 5.2s: Smooth GPU dolly into screen + fade body/shadow
-      timers.push(
-        window.setTimeout(() => {
-          if (cancelledRef.current || skippingRef.current) return;
-          const { x, y, scale } = computeDollyTarget();
-          controlsList.push(
-            animate(
-              wrapper,
-              { x, y, scale },
-              { duration: 1.3, ease: [0.65, 0, 0.35, 1] }
-            )
-          );
-          if (body) {
-            controlsList.push(animate(body, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' }));
-          }
-          if (shadow) {
-            controlsList.push(animate(shadow, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' }));
-          }
-          if (spill) {
-            controlsList.push(animate(spill, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' }));
-          }
-        }, 3900)
-      );
-
-      // ~60% of zoom (~4.65s): wake R3F background canvas
-      timers.push(
-        window.setTimeout(() => {
-          if (cancelledRef.current || skippingRef.current) return;
-          markSceneReady();
-        }, 4650)
-      );
-
-      // 4.8 - 5.5s: Seamless crossfade overlay 1 -> 0, then unmount
-      timers.push(
-        window.setTimeout(() => {
-          if (cancelledRef.current || skippingRef.current) return;
-          const fadeCtrl = animate(
-            overlay,
-            { opacity: 0 },
-            { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
-          );
-          controlsList.push(fadeCtrl);
-          fadeCtrl.finished.then(() => {
-            if (!cancelledRef.current && !skippingRef.current) {
-              completeIntro();
-            }
-          });
-        }, 4800)
-      );
-    };
-
-    void runTimeline();
+    }, 8000);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') handleSkip();
@@ -232,81 +190,78 @@ export const LaptopIntro: React.FC = () => {
 
     return () => {
       cancelledRef.current = true;
-      timers.forEach((id) => window.clearTimeout(id));
-      controlsList.forEach((c) => c.stop());
+      window.clearTimeout(safetyTimer);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('wheel', onScrollAttempt);
       window.removeEventListener('touchmove', onScrollAttempt);
       document.body.style.overflow = prevOverflow;
-      start();
+      startRef.current();
     };
-  }, [shouldPlayIntro, introDone, isMobileDevice, computeDollyTarget, completeIntro, handleSkip, markSceneReady, stop, start]);
+  }, [shouldPlayIntro, introDone, handleSkip]);
 
   if (!shouldPlayIntro || introDone) return null;
 
   return (
     <div
       ref={overlayRef}
-      onClick={handleSkip}
-      className="fixed inset-0 z-[100] bg-[#0a0a0a] flex items-center justify-center overflow-hidden select-none"
-      aria-hidden="true"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden select-none"
+      style={{ backgroundColor: introBaseBg }}
+      aria-label="3D Laptop Intro"
     >
-      {/* Soft Orange Ambient Glow */}
+      {/* Subtle Ambient Glow */}
       <div
-        ref={glowRef}
-        className="absolute w-[75vw] max-w-[680px] aspect-square rounded-full pointer-events-none opacity-0"
+        className="absolute w-[75vw] max-w-[680px] aspect-square rounded-full pointer-events-none opacity-65"
         style={{
-          background:
-            'radial-gradient(circle, rgba(255,106,0,0.22) 0%, rgba(255,106,0,0.06) 45%, transparent 72%)',
+          background: `radial-gradient(circle, rgba(${accentRgb}, 0.16) 0%, transparent 70%)`,
         }}
+        aria-hidden="true"
       />
 
-      {/* Screen Spill Light when lid opens / iPhone flips */}
+      {/* Lazy-Loaded 3D R3F Canvas Stage */}
       <div
-        ref={screenSpillRef}
-        className="absolute w-[60vw] max-w-[540px] aspect-square rounded-full pointer-events-none opacity-0"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,106,0,0.26) 0%, rgba(255,106,0,0.05) 45%, transparent 70%)',
-        }}
-      />
-
-      {/* 3D Device Stage with parent perspective so rotateY + preserve-3d never flattens */}
-      <div className="flex items-center justify-center [perspective:1400px]">
-        <div
-          ref={laptopWrapperRef}
-          className="relative w-[88vw] max-w-[420px] md:w-[36vw] md:min-w-[420px] md:max-w-[640px] [transform-style:preserve-3d]"
-        >
-          <Macbook
-            variant="intro"
-            lidRef={lidRef}
-            screenRef={screenRef}
-            bodyRef={bodyRef}
-            shadowRef={shadowRef}
-            screenContent={
-              <IntroScreen
-                bootPhase={bootPhase}
-                variant={isMobileDevice ? 'mobile' : 'desktop'}
-              />
-            }
-          />
-        </div>
+        ref={stageRef}
+        className="relative w-full h-full opacity-0"
+        style={{ willChange: 'opacity' }}
+      >
+        <IntroBoundary onFail={handleSkip}>
+          <Suspense fallback={null}>
+            <LazyLaptopIntroScene
+              accentHex={rimAccentHex}
+              accentRgb={accentRgb}
+              baseHex={introBaseBg}
+              baseRgb={baseRgb}
+              themeMode={theme.mode}
+              themeTokens={tokens}
+              heroPreview={heroPreview}
+              ownerName={ownerName}
+              domainLabel={hostName}
+              isMobile={isMobileDevice}
+              onReady={handleSceneReady}
+              onWakeScene={markSceneReady}
+              onFinish={handleFinish}
+              onError={handleSkip}
+            />
+          </Suspense>
+        </IntroBoundary>
       </div>
 
-      {/* Skip Button (appears at 0.6s, 48px tap target, keyboard focusable) */}
-      {showSkip && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleSkip();
-          }}
-          className="fixed bottom-6 right-6 z-[110] min-h-[48px] px-5 rounded-full border border-white/20 bg-black/70 backdrop-blur-md text-zinc-300 hover:text-white hover:border-[#FF6A00] font-mono text-xs uppercase tracking-widest transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00]"
-          aria-label="Skip intro"
-        >
-          Skip →
-        </button>
-      )}
+      {/* Skip Intro Button — visible from frame 1, high-contrast on both dark and light themes */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleSkip();
+        }}
+        style={{
+          backgroundColor: 'rgba(10, 10, 12, 0.84)',
+          color: '#F4F4F5',
+          borderColor: 'rgba(255, 255, 255, 0.24)',
+        }}
+        className="fixed bottom-6 right-6 z-[110] min-h-[48px] px-5 rounded-full border backdrop-blur-md font-mono text-xs uppercase tracking-widest transition-colors cursor-pointer hover:border-[var(--theme-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+        aria-label="Skip intro"
+      >
+        Skip intro →
+      </button>
     </div>
   );
 };
